@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مكتب الصباغ" />
+  <title>مكتب الصباغ للمحاماة</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: #1e293b;
+      padding: 28px 22px;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      border: 1px solid #334155;
+    }
+    h1 { color: #fbbf24; margin-top: 0; font-size: 24px; }
+    p { color: #cbd5e1; line-height: 1.6; }
+    button {
+      background: #fbbf24;
+      color: #0f172a;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+    }
+    #status {
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚖️ مكتب الصباغ للمحاماة</h1>
+    <p>التطبيق جاهز للتشغيل على الآيفون والأندرويد والكمبيوتر.</p>
+    <button id="testBtn">اختبار الاتصال بقاعدة البيانات</button>
+    <div id="status"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-RQfUyyWcPDztqf8oAzEOiEI6P94GYtU",
+      authDomain: "el-sabbagh.firebaseapp.com",
+      projectId: "el-sabbagh",
+      storageBucket: "el-sabbagh.firebasestorage.app",
+      messagingSenderId: "532483336130",
+      appId: "1:532483336130:web:482ff1b02920131981585b",
+      measurementId: "G-KV18GP6K4E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const statusEl = document.getElementById("status");
+    document.getElementById("testBtn").addEventListener("click", async () => {
+      statusEl.style.color = "#fbbf24";
+      statusEl.textContent = "جاري الاختبار...";
+      try {
+        await addDoc(collection(db, "test_connection"), {
+          message: "تم الربط بنجاح",
+          createdAt: new Date().toISOString()
+        });
+        statusEl.style.color = "#4ade80";
+        statusEl.textContent = "✅ تم الاتصال والحفظ في Firebase بنجاح!";
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "❌ خطأ: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
