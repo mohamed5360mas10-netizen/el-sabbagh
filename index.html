@@ -6,61 +6,731 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مكتب الصباغ" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text y='.9em' x='50%' text-anchor='middle' font-size='65'>⚖️</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text y='.9em' x='50%' text-anchor='middle' font-size='65'>⚖️</text></svg>" />
   <title>مكتب الصباغ للمحاماة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 85px;
+    }
+
+    /* شاشة الدخول */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
       padding: 20px;
+      z-index: 1000;
+    }
+
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 380px;
       text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
     }
-    .card {
-      background: #1e293b;
-      padding: 28px 22px;
-      border-radius: 16px;
-      max-width: 400px;
-      width: 100%;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      border: 1px solid #334155;
+
+    .login-logo { font-size: 52px; margin-bottom: 8px; }
+    .login-box h1 { margin: 0 0 6px; color: var(--gold-light); font-size: 24px; }
+    .login-box p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+
+    /* الهيدر العلوي */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    h1 { color: #fbbf24; margin-top: 0; font-size: 24px; }
-    p { color: #cbd5e1; line-height: 1.6; }
-    button {
-      background: #fbbf24;
-      color: #0f172a;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { font-size: 26px; }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--gold-light); line-height: 1.2; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 18px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main { max-width: 780px; margin: 0 auto; padding: 16px; }
+
+    .tab-section { display: none; animation: fadeIn 0.2s ease; }
+    .tab-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* كروت الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-value.gold { color: var(--gold-light); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+
+    /* عناوين الأقسام */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 12px;
+      gap: 10px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 17px; color: var(--gold-light); }
+
+    /* المدخلات والأزرار */
+    input, select, textarea {
       width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    .search-box { margin-bottom: 12px; }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--gold);
+      color: #0b1120;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--gold); color: #0b1120; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .btn-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .btn-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-full { width: 100%; }
+
+    /* كروت البيانات */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card.today { border-right: 4px solid var(--red); }
+    .card.upcoming { border-right: 4px solid var(--gold); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 0; }
+    .card-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-gold { background: rgba(245, 158, 11, 0.18); color: var(--gold-light); }
+    .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-blue { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      font-size: 13px;
+      margin: 10px 0;
+      padding: 10px;
+      background: rgba(11, 17, 32, 0.55);
+      border-radius: 10px;
+    }
+
+    .meta-item span { color: var(--muted); font-size: 12px; }
+    .notes-box {
+      font-size: 13px;
+      color: #cbd5e1;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.3);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
     }
-    #status {
-      margin-top: 16px;
-      font-weight: bold;
-      font-size: 15px;
+
+    .empty-state {
+      text-align: center;
+      padding: 38px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      font-size: 14px;
     }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 60;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item.active { color: var(--gold-light); background: rgba(245, 158, 11, 0.1); }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 200;
+      padding: 12px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; }
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 { margin: 0; color: var(--gold-light); font-size: 17px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    /* إشعار سريع */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--green);
+      color: #052e16;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 2000;
+      transition: transform 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.error { background: var(--red); color: #fff; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>⚖️ مكتب الصباغ للمحاماة</h1>
-    <p>التطبيق جاهز للتشغيل على الآيفون والأندرويد والكمبيوتر.</p>
-    <button id="testBtn">اختبار الاتصال بقاعدة البيانات</button>
-    <div id="status"></div>
+
+  <div id="toast"></div>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">⚖️</div>
+      <h1>مكتب الصباغ للمحاماة</h1>
+      <p>أدخل كلمة المرور للدخول إلى نظام إدارة المكتب</p>
+      <div class="form-group">
+        <input type="password" id="loginPassword" placeholder="كلمة المرور" inputmode="text" />
+      </div>
+      <button class="btn btn-primary btn-full" id="loginBtn">دخول للنظام</button>
+      <div id="loginError" style="color:#f87171; font-size:13px; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="mainApp" style="display:none;">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1>مكتب الصباغ للمحاماة</h1>
+          <span id="todayHeaderDate"></span>
+        </div>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn" title="الإعدادات">⚙️</button>
+    </header>
+
+    <main>
+      <!-- 1. تبويب الأجندة والرئيسية -->
+      <section id="tab-agenda" class="tab-section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">إجمالي القضايا</div>
+            <div class="stat-value gold" id="statTotalCases">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">جلسات اليوم</div>
+            <div class="stat-value red" id="statTodaySessions">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">عدد الموكلين</div>
+            <div class="stat-value" id="statTotalClients">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">متبقي أتعاب (ج.م)</div>
+            <div class="stat-value green" id="statRemainingFees">0</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>📅 أجندة الجلسات القادمة</h2>
+          <button class="btn btn-primary btn-sm" onclick="app.openCaseModal()">+ قضية جديدة</button>
+        </div>
+        <div id="agendaList"></div>
+      </section>
+
+      <!-- 2. تبويب القضايا -->
+      <section id="tab-cases" class="tab-section">
+        <div class="section-head">
+          <h2>📂 سجل القضايا</h2>
+          <button class="btn btn-primary btn-sm" onclick="app.openCaseModal()">+ إضافة قضية</button>
+        </div>
+        <div class="search-box">
+          <input type="search" id="caseSearch" placeholder="🔍 ابحث برقم القضية، اسم الموكل، الخصم، المحكمة..." />
+        </div>
+        <div class="pills" id="caseStatusPills">
+          <button class="pill active" data-status="all">الكل</button>
+          <button class="pill" data-status="متداولة">متداولة</button>
+          <button class="pill" data-status="محجوزة للحكم">محجوزة للحكم</button>
+          <button class="pill" data-status="منتهية">منتهية</button>
+        </div>
+        <div id="casesList"></div>
+      </section>
+
+      <!-- 3. تبويب الموكلين -->
+      <section id="tab-clients" class="tab-section">
+        <div class="section-head">
+          <h2>👥 دليل الموكلين</h2>
+          <button class="btn btn-primary btn-sm" onclick="app.openClientModal()">+ إضافة موكل</button>
+        </div>
+        <div class="search-box">
+          <input type="search" id="clientSearch" placeholder="🔍 ابحث باسم الموكل، رقم الموبايل، رقم التوكيل..." />
+        </div>
+        <div id="clientsList"></div>
+      </section>
+
+      <!-- 4. تبويب الأتعاب -->
+      <section id="tab-fees" class="tab-section">
+        <div class="section-head">
+          <h2>💰 حسابات الأتعاب</h2>
+        </div>
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card" style="padding:10px;">
+            <div class="stat-label">الإجمالي</div>
+            <div class="stat-value gold" style="font-size:16px;" id="feesTotal">0</div>
+          </div>
+          <div class="stat-card" style="padding:10px;">
+            <div class="stat-label">المحصّل</div>
+            <div class="stat-value green" style="font-size:16px;" id="feesPaid">0</div>
+          </div>
+          <div class="stat-card" style="padding:10px;">
+            <div class="stat-label">المتبقي</div>
+            <div class="stat-value red" style="font-size:16px;" id="feesRemain">0</div>
+          </div>
+        </div>
+        <div class="pills" id="feesFilterPills">
+          <button class="pill active" data-filter="all">الكل</button>
+          <button class="pill" data-filter="remaining">عليه متبقي</button>
+          <button class="pill" data-filter="paid">خالص</button>
+        </div>
+        <div id="feesList"></div>
+      </section>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="agenda">
+        <span class="nav-icon">📅</span>
+        <span>الجلسات</span>
+      </button>
+      <button class="nav-item" data-tab="cases">
+        <span class="nav-icon">📂</span>
+        <span>القضايا</span>
+      </button>
+      <button class="nav-item" data-tab="clients">
+        <span class="nav-icon">👥</span>
+        <span>الموكلين</span>
+      </button>
+      <button class="nav-item" data-tab="fees">
+        <span class="nav-icon">💰</span>
+        <span>الأتعاب</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة إضافة/تعديل قضية -->
+  <div class="modal-overlay" id="caseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="caseModalTitle">إضافة قضية جديدة</h3>
+        <button class="icon-btn" onclick="app.closeModal('caseModal')">✕</button>
+      </div>
+      <form id="caseForm">
+        <input type="hidden" id="caseId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>رقم القضية *</label>
+            <input type="text" id="caseNumber" required placeholder="مثال: 1450" />
+          </div>
+          <div class="form-group">
+            <label>السنة *</label>
+            <input type="number" id="caseYear" required placeholder="2026" />
+          </div>
+          <div class="form-group">
+            <label>نوع القضية</label>
+            <select id="caseType">
+              <option value="مدني">مدني</option>
+              <option value="جنائي / جنح">جنائي / جنح</option>
+              <option value="أسرة">أسرة</option>
+              <option value="مجلس دولة / إداري">مجلس دولة / إداري</option>
+              <option value="تجاري / اقتصادي">تجاري / اقتصادي</option>
+              <option value="عمالي">عمالي</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>حالة القضية</label>
+            <select id="caseStatus">
+              <option value="متداولة">متداولة</option>
+              <option value="محجوزة للحكم">محجوزة للحكم</option>
+              <option value="منتهية">منتهية</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>المحكمة *</label>
+            <input type="text" id="caseCourt" required placeholder="مثال: محكمة الزقازيق الكلية" />
+          </div>
+          <div class="form-group">
+            <label>الدائرة</label>
+            <input type="text" id="caseCircuit" placeholder="مثال: الدائرة الثالثة مدني" />
+          </div>
+          <div class="form-group">
+            <label>اسم الموكل *</label>
+            <input type="text" id="caseClientName" list="clientsDatalist" required placeholder="اسم الموكل" />
+            <datalist id="clientsDatalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label>موبايل الموكل</label>
+            <input type="tel" id="caseClientPhone" placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label>صفة الموكل</label>
+            <select id="caseClientRole">
+              <option value="مدعي">مدعي</option>
+              <option value="مدعى عليه">مدعى عليه</option>
+              <option value="متهم">متهم</option>
+              <option value="مجني عليه">مجني عليه</option>
+              <option value="مستأنف">مستأنف</option>
+              <option value="مستأنف ضده">مستأنف ضده</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>اسم الخصم</label>
+            <input type="text" id="caseOpponent" placeholder="اسم الخصم" />
+          </div>
+          <div class="form-group full">
+            <label>تاريخ الجلسة القادمة</label>
+            <input type="date" id="caseNextSession" />
+          </div>
+          <div class="form-group">
+            <label>إجمالي الأتعاب (ج.م)</label>
+            <input type="number" id="caseTotalFees" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>المدفوع حتى الآن (ج.م)</label>
+            <input type="number" id="casePaidFees" min="0" value="0" />
+          </div>
+          <div class="form-group full">
+            <label>موضوع القضية / آخر قرار وملاحظات</label>
+            <textarea id="caseNotes" rows="3" placeholder="اكتب موضوع الدعوى أو قرار آخر جلسة..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">حفظ القضية</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة/تعديل موكل -->
+  <div class="modal-overlay" id="clientModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="clientModalTitle">إضافة موكل جديد</h3>
+        <button class="icon-btn" onclick="app.closeModal('clientModal')">✕</button>
+      </div>
+      <form id="clientForm">
+        <input type="hidden" id="clientId" />
+        <div class="form-group">
+          <label>اسم الموكل بالكامل *</label>
+          <input type="text" id="clientName" required placeholder="الاسم الرباعي" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>رقم الموبايل *</label>
+            <input type="tel" id="clientPhone" required placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label>رقم التوكيل</label>
+            <input type="text" id="clientPoa" placeholder="مثال: 2345 حرف أ" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>نوع التوكيل</label>
+          <select id="clientPoaType">
+            <option value="توكيل عام قضايا">توكيل عام قضايا</option>
+            <option value="توكيل خاص">توكيل خاص</option>
+            <option value="بدون توكيل حالياً">بدون توكيل حالياً</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>العنوان / الرقم القومي / ملاحظات</label>
+          <textarea id="clientNotes" rows="3" placeholder="أي تفاصيل إضافية عن الموكل..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">حفظ بيانات الموكل</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تحديث جلسة/قرار سريع -->
+  <div class="modal-overlay" id="decisionModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📝 تحديث قرار وموعد الجلسة</h3>
+        <button class="icon-btn" onclick="app.closeModal('decisionModal')">✕</button>
+      </div>
+      <form id="decisionForm">
+        <input type="hidden" id="decCaseId" />
+        <p id="decCaseLabel" style="margin-top:0; color:var(--muted); font-size:13px;"></p>
+        <div class="form-group">
+          <label>تاريخ الجلسة الجديدة (التأجيل)</label>
+          <input type="date" id="decNextDate" />
+        </div>
+        <div class="form-group">
+          <label>حالة القضية</label>
+          <select id="decStatus">
+            <option value="متداولة">متداولة</option>
+            <option value="محجوزة للحكم">محجوزة للحكم</option>
+            <option value="منتهية">منتهية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>قرار الجلسة / الملاحظات</label>
+          <textarea id="decNotes" rows="3" placeholder="مثال: تأجلت للإعلان / تقديم مستندات..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">حفظ التحديث</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة دفعة أتعاب سريعة -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>💵 تسجيل دفعة أتعاب</h3>
+        <button class="icon-btn" onclick="app.closeModal('paymentModal')">✕</button>
+      </div>
+      <form id="paymentForm">
+        <input type="hidden" id="payCaseId" />
+        <p id="payCaseLabel" style="margin-top:0; color:var(--muted); font-size:13px;"></p>
+        <div class="form-group">
+          <label>المبلغ المدفوع الآن (ج.م) *</label>
+          <input type="number" id="payAmount" min="1" required placeholder="مثال: 1000" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">إضافة الدفعة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ إعدادات المكتب</h3>
+        <button class="icon-btn" onclick="app.closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>تغيير كلمة مرور التطبيق</label>
+        <input type="password" id="newPasswordInput" placeholder="اكتب كلمة المرور الجديدة" />
+      </div>
+      <button class="btn btn-primary btn-full" id="savePasswordBtn" style="margin-bottom:14px;">حفظ كلمة المرور الجديدة</button>
+
+      <button class="btn btn-blue btn-full" id="exportBackupBtn" style="margin-bottom:10px;">📥 تحميل نسخة احتياطية (Backup)</button>
+      <button class="btn btn-red btn-full" id="logoutBtn">🚪 تسجيل الخروج</button>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc,
+      doc, setDoc, getDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC-RQfUyyWcPDztqf8oAzEOiEI6P94GYtU",
@@ -72,25 +742,585 @@
       measurementId: "G-KV18GP6K4E"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(fbApp);
 
-    const statusEl = document.getElementById("status");
-    document.getElementById("testBtn").addEventListener("click", async () => {
-      statusEl.style.color = "#fbbf24";
-      statusEl.textContent = "جاري الاختبار...";
+    let allCases = [];
+    let allClients = [];
+    let caseFilterStatus = "all";
+    let feesFilter = "all";
+    let listenersStarted = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatWaPhone(phone) {
+      let p = String(phone || "").replace(/[^\d+]/g, "");
+      if (p.startsWith("+")) p = p.slice(1);
+      if (p.startsWith("01") && p.length === 11) p = "2" + p;
+      else if (p.startsWith("00")) p = p.slice(2);
+      return p;
+    }
+
+    function formatTel(phone) {
+      return String(phone || "").replace(/[^\d+]/g, "");
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString("ar-EG");
+    }
+
+    function showToast(msg, isError = false) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.className = isError ? "show error" : "show";
+      setTimeout(() => { t.className = ""; }, 2600);
+    }
+
+    // عرض تاريخ اليوم في الهيدر
+    $("todayHeaderDate").textContent = new Date().toLocaleDateString("ar-EG", {
+      weekday: "long", year: "numeric", month: "long", day: "numeric"
+    });
+
+    // التحقق من كلمة المرور
+    async function getStoredPassword() {
       try {
-        await addDoc(collection(db, "test_connection"), {
-          message: "تم الربط بنجاح",
-          createdAt: new Date().toISOString()
-        });
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = "✅ تم الاتصال والحفظ في Firebase بنجاح!";
-      } catch (err) {
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = "❌ خطأ: " + err.message;
+        const snap = await getDoc(doc(db, "settings", "auth"));
+        if (snap.exists() && snap.data().password) {
+          return String(snap.data().password);
+        }
+      } catch (e) { console.error(e); }
+      return "1234";
+    }
+
+    function enterApp() {
+      $("loginScreen").style.display = "none";
+      $("mainApp").style.display = "block";
+      if (!listenersStarted) {
+        listenersStarted = true;
+        startRealtimeListeners();
+      }
+    }
+
+    if (localStorage.getItem("sabbagh_auth") === "1") {
+      enterApp();
+    }
+
+    async function handleLogin() {
+      const entered = $("loginPassword").value.trim();
+      if (!entered) return;
+      $("loginBtn").textContent = "جاري التحقق...";
+      const realPass = await getStoredPassword();
+      $("loginBtn").textContent = "دخول للنظام";
+      if (entered === realPass) {
+        localStorage.setItem("sabbagh_auth", "1");
+        $("loginError").textContent = "";
+        enterApp();
+      } else {
+        $("loginError").textContent = "كلمة المرور غير صحيحة";
+      }
+    }
+
+    $("loginBtn").addEventListener("click", handleLogin);
+    $("loginPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+
+    // المزامنة اللحظية مع Firebase
+    function startRealtimeListeners() {
+      onSnapshot(collection(db, "cases"), (snap) => {
+        allCases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allCases.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        renderAll();
+      }, (err) => showToast("خطأ في تحميل القضايا: " + err.message, true));
+
+      onSnapshot(collection(db, "clients"), (snap) => {
+        allClients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allClients.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+        updateClientsDatalist();
+        renderAll();
+      }, (err) => showToast("خطأ في تحميل الموكلين: " + err.message, true));
+    }
+
+    function updateClientsDatalist() {
+      $("clientsDatalist").innerHTML = allClients
+        .map(c => `<option value="${esc(c.name)}"></option>`)
+        .join("");
+    }
+
+    // ملء تليفون الموكل تلقائياً عند اختيار اسمه في نموذج القضية
+    $("caseClientName").addEventListener("change", () => {
+      const name = $("caseClientName").value.trim();
+      const found = allClients.find(c => c.name === name);
+      if (found && found.phone && !$("caseClientPhone").value.trim()) {
+        $("caseClientPhone").value = found.phone;
       }
     });
+
+    function renderAll() {
+      renderStats();
+      renderAgenda();
+      renderCases();
+      renderClients();
+      renderFees();
+    }
+
+    function renderStats() {
+      const today = getTodayStr();
+      const todayCount = allCases.filter(c => c.nextSession === today && c.status !== "منتهية").length;
+      const totalFees = allCases.reduce((s, c) => s + Number(c.totalFees || 0), 0);
+      const paidFees = allCases.reduce((s, c) => s + Number(c.paidFees || 0), 0);
+      const remainFees = Math.max(0, totalFees - paidFees);
+
+      $("statTotalCases").textContent = allCases.length;
+      $("statTodaySessions").textContent = todayCount;
+      $("statTotalClients").textContent = allClients.length;
+      $("statRemainingFees").textContent = formatMoney(remainFees);
+
+      $("feesTotal").textContent = formatMoney(totalFees);
+      $("feesPaid").textContent = formatMoney(paidFees);
+      $("feesRemain").textContent = formatMoney(remainFees);
+    }
+
+    function renderAgenda() {
+      const today = getTodayStr();
+      const list = allCases
+        .filter(c => c.nextSession && c.status !== "منتهية")
+        .sort((a, b) => a.nextSession.localeCompare(b.nextSession));
+
+      if (!list.length) {
+        $("agendaList").innerHTML = `<div class="empty-state">لا توجد جلسات مسجلة حالياً.<br>اضغط على <b>+ قضية جديدة</b> لإضافة أول قضية وموعد جلستها.</div>`;
+        return;
+      }
+
+      $("agendaList").innerHTML = list.map(c => {
+        const isToday = c.nextSession === today;
+        const isPast = c.nextSession < today;
+        const badgeHtml = isToday
+          ? `<span class="badge badge-red">جلسة اليوم</span>`
+          : isPast
+            ? `<span class="badge badge-red">فات موعدها (${esc(c.nextSession)})</span>`
+            : `<span class="badge badge-gold">📅 ${esc(c.nextSession)}</span>`;
+
+        return `
+          <div class="card ${isToday || isPast ? 'today' : 'upcoming'}">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">قضية ${esc(c.caseNumber)} لسنة ${esc(c.caseYear)} (${esc(c.caseType || 'قضية')})</h3>
+                <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit ? '— ' + esc(c.circuit) : ''}</div>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="meta-grid">
+              <div class="meta-item"><span>الموكل:</span> <b>${esc(c.clientName)}</b></div>
+              <div class="meta-item"><span>الخصم:</span> ${esc(c.opponent || '—')}</div>
+            </div>
+            ${c.notes ? `<div class="notes-box">📝 ${esc(c.notes)}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار / تأجيل</button>
+              ${c.clientPhone ? `<a class="btn btn-blue btn-sm" href="tel:${formatTel(c.clientPhone)}">📞 اتصال</a>` : ''}
+              ${c.clientPhone ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${formatWaPhone(c.clientPhone)}">💬 واتساب</a>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCases() {
+      const q = $("caseSearch").value.trim().toLowerCase();
+      const filtered = allCases.filter(c => {
+        const matchStatus = caseFilterStatus === "all" || c.status === caseFilterStatus;
+        const text = `${c.caseNumber} ${c.caseYear} ${c.clientName} ${c.opponent} ${c.court} ${c.circuit} ${c.notes} ${c.caseType}`.toLowerCase();
+        return matchStatus && (!q || text.includes(q));
+      });
+
+      if (!filtered.length) {
+        $("casesList").innerHTML = `<div class="empty-state">لا توجد قضايا مطابقة للبحث.</div>`;
+        return;
+      }
+
+      $("casesList").innerHTML = filtered.map(c => {
+        const remain = Math.max(0, Number(c.totalFees || 0) - Number(c.paidFees || 0));
+        const statusBadge = c.status === "منتهية" ? "badge-green" : c.status === "محجوزة للحكم" ? "badge-blue" : "badge-gold";
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">رقم ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.caseType || '')}</h3>
+                <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit ? '(' + esc(c.circuit) + ')' : ''}</div>
+              </div>
+              <span class="badge ${statusBadge}">${esc(c.status || 'متداولة')}</span>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-item"><span>الموكل (${esc(c.clientRole || 'موكل')}):</span> <b>${esc(c.clientName)}</b></div>
+              <div class="meta-item"><span>الخصم:</span> ${esc(c.opponent || '—')}</div>
+              <div class="meta-item"><span>الجلسة القادمة:</span> <b>${esc(c.nextSession || 'غير محددة')}</b></div>
+              <div class="meta-item"><span>المتبقي أتعاب:</span> <b>${formatMoney(remain)} ج.م</b></div>
+            </div>
+            ${c.notes ? `<div class="notes-box">📝 ${esc(c.notes)}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار/تأجيل</button>
+              <button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">✏️ تعديل</button>
+              ${c.clientPhone ? `<a class="btn btn-blue btn-sm" href="tel:${formatTel(c.clientPhone)}">📞</a>` : ''}
+              ${c.clientPhone ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${formatWaPhone(c.clientPhone)}">💬</a>` : ''}
+              <button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderClients() {
+      const q = $("clientSearch").value.trim().toLowerCase();
+      const filtered = allClients.filter(c => {
+        const text = `${c.name} ${c.phone} ${c.poa} ${c.poaType} ${c.notes}`.toLowerCase();
+        return !q || text.includes(q);
+      });
+
+      if (!filtered.length) {
+        $("clientsList").innerHTML = `<div class="empty-state">لا يوجد موكلين مسجلين حالياً.</div>`;
+        return;
+      }
+
+      $("clientsList").innerHTML = filtered.map(c => {
+        const casesCount = allCases.filter(cs => (cs.clientName || "").trim() === (c.name || "").trim()).length;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">👤 ${esc(c.name)}</h3>
+                <div class="card-sub">📱 ${esc(c.phone || '—')}</div>
+              </div>
+              <span class="badge badge-gold">${casesCount} قضية</span>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-item"><span>رقم التوكيل:</span> <b>${esc(c.poa || '—')}</b></div>
+              <div class="meta-item"><span>النوع:</span> ${esc(c.poaType || '—')}</div>
+            </div>
+            ${c.notes ? `<div class="notes-box">${esc(c.notes)}</div>` : ''}
+            <div class="card-actions">
+              ${c.phone ? `<a class="btn btn-blue btn-sm" href="tel:${formatTel(c.phone)}">📞 اتصال</a>` : ''}
+              ${c.phone ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${formatWaPhone(c.phone)}">💬 واتساب</a>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="app.openClientModal('${c.id}')">✏️ تعديل</button>
+              <button class="btn btn-red btn-sm" onclick="app.deleteClient('${c.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFees() {
+      const list = allCases.filter(c => {
+        const total = Number(c.totalFees || 0);
+        const paid = Number(c.paidFees || 0);
+        const remain = Math.max(0, total - paid);
+        if (feesFilter === "remaining") return remain > 0;
+        if (feesFilter === "paid") return total > 0 && remain === 0;
+        return total > 0 || paid > 0;
+      });
+
+      if (!list.length) {
+        $("feesList").innerHTML = `<div class="empty-state">لا توجد حسابات أتعاب في هذا القسم.<br>أضف قيمة الأتعاب داخل أي قضية لتظهر هنا.</div>`;
+        return;
+      }
+
+      $("feesList").innerHTML = list.map(c => {
+        const total = Number(c.totalFees || 0);
+        const paid = Number(c.paidFees || 0);
+        const remain = Math.max(0, total - paid);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">${esc(c.clientName)}</h3>
+                <div class="card-sub">قضية ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.court)}</div>
+              </div>
+              <span class="badge ${remain === 0 ? 'badge-green' : 'badge-red'}">
+                ${remain === 0 ? 'خالص ✅' : 'متبقي ' + formatMoney(remain) + ' ج.م'}
+              </span>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-item"><span>إجمالي الأتعاب:</span> <b>${formatMoney(total)} ج.م</b></div>
+              <div class="meta-item"><span>المدفوع:</span> <b style="color:var(--green)">${formatMoney(paid)} ج.م</b></div>
+            </div>
+            <div class="card-actions">
+              ${remain > 0 ? `<button class="btn btn-primary btn-sm" onclick="app.openPaymentModal('${c.id}')">💵 + تسجيل دفعة</button>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل الأتعاب</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // التنقل بين التبويبات
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // فلاتر البحث
+    $("caseSearch").addEventListener("input", renderCases);
+    $("clientSearch").addEventListener("input", renderClients);
+
+    document.querySelectorAll("#caseStatusPills .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#caseStatusPills .pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        caseFilterStatus = p.dataset.status;
+        renderCases();
+      });
+    });
+
+    document.querySelectorAll("#feesFilterPills .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#feesFilterPills .pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        feesFilter = p.dataset.filter;
+        renderFees();
+      });
+    });
+
+    // حفظ قضية
+    $("caseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("caseId").value;
+      const data = {
+        caseNumber: $("caseNumber").value.trim(),
+        caseYear: $("caseYear").value.trim(),
+        caseType: $("caseType").value,
+        status: $("caseStatus").value,
+        court: $("caseCourt").value.trim(),
+        circuit: $("caseCircuit").value.trim(),
+        clientName: $("caseClientName").value.trim(),
+        clientPhone: $("caseClientPhone").value.trim(),
+        clientRole: $("caseClientRole").value,
+        opponent: $("caseOpponent").value.trim(),
+        nextSession: $("caseNextSession").value,
+        totalFees: Number($("caseTotalFees").value || 0),
+        paidFees: Number($("casePaidFees").value || 0),
+        notes: $("caseNotes").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        if (id) {
+          await updateDoc(doc(db, "cases", id), data);
+          showToast("تم تحديث القضية بنجاح");
+        } else {
+          data.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "cases"), data);
+          showToast("تمت إضافة القضية بنجاح");
+        }
+        window.app.closeModal("caseModal");
+      } catch (err) {
+        showToast("خطأ في الحفظ: " + err.message, true);
+      }
+    });
+
+    // حفظ موكل
+    $("clientForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("clientId").value;
+      const data = {
+        name: $("clientName").value.trim(),
+        phone: $("clientPhone").value.trim(),
+        poa: $("clientPoa").value.trim(),
+        poaType: $("clientPoaType").value,
+        notes: $("clientNotes").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        if (id) {
+          await updateDoc(doc(db, "clients", id), data);
+          showToast("تم تحديث بيانات الموكل");
+        } else {
+          data.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "clients"), data);
+          showToast("تمت إضافة الموكل بنجاح");
+        }
+        window.app.closeModal("clientModal");
+      } catch (err) {
+        showToast("خطأ في الحفظ: " + err.message, true);
+      }
+    });
+
+    // تحديث قرار وجلسة سريع
+    $("decisionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("decCaseId").value;
+      try {
+        await updateDoc(doc(db, "cases", id), {
+          nextSession: $("decNextDate").value,
+          status: $("decStatus").value,
+          notes: $("decNotes").value.trim(),
+          updatedAt: new Date().toISOString()
+        });
+        showToast("تم تحديث الجلسة والقرار");
+        window.app.closeModal("decisionModal");
+      } catch (err) {
+        showToast("خطأ: " + err.message, true);
+      }
+    });
+
+    // تسجيل دفعة أتعاب سريعة
+    $("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("payCaseId").value;
+      const amount = Number($("payAmount").value || 0);
+      const found = allCases.find(c => c.id === id);
+      if (!found || amount <= 0) return;
+      try {
+        await updateDoc(doc(db, "cases", id), {
+          paidFees: Number(found.paidFees || 0) + amount,
+          updatedAt: new Date().toISOString()
+        });
+        showToast(`تمت إضافة دفعة ${formatMoney(amount)} ج.م`);
+        window.app.closeModal("paymentModal");
+      } catch (err) {
+        showToast("خطأ: " + err.message, true);
+      }
+    });
+
+    // الإعدادات
+    $("openSettingsBtn").addEventListener("click", () => $("settingsModal").classList.add("open"));
+
+    $("savePasswordBtn").addEventListener("click", async () => {
+      const np = $("newPasswordInput").value.trim();
+      if (np.length < 4) {
+        showToast("كلمة المرور يجب ألا تقل عن 4 أرقام أو حروف", true);
+        return;
+      }
+      try {
+        await setDoc(doc(db, "settings", "auth"), { password: np });
+        $("newPasswordInput").value = "";
+        showToast("تم تغيير كلمة المرور بنجاح");
+        window.app.closeModal("settingsModal");
+      } catch (err) {
+        showToast("خطأ: " + err.message, true);
+      }
+    });
+
+    $("exportBackupBtn").addEventListener("click", () => {
+      const payload = {
+        office: "مكتب الصباغ للمحاماة",
+        exportedAt: new Date().toISOString(),
+        cases: allCases,
+        clients: allClients
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `el-sabbagh-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل النسخة الاحتياطية");
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("sabbagh_auth");
+      location.reload();
+    });
+
+    // دوال عامة للأزرار
+    window.app = {
+      closeModal(id) {
+        $(id).classList.remove("open");
+      },
+      openCaseModal(id = "") {
+        $("caseForm").reset();
+        $("caseId").value = id;
+        if (id) {
+          const c = allCases.find(x => x.id === id);
+          if (!c) return;
+          $("caseModalTitle").textContent = "تعديل بيانات القضية";
+          $("caseNumber").value = c.caseNumber || "";
+          $("caseYear").value = c.caseYear || new Date().getFullYear();
+          $("caseType").value = c.caseType || "مدني";
+          $("caseStatus").value = c.status || "متداولة";
+          $("caseCourt").value = c.court || "";
+          $("caseCircuit").value = c.circuit || "";
+          $("caseClientName").value = c.clientName || "";
+          $("caseClientPhone").value = c.clientPhone || "";
+          $("caseClientRole").value = c.clientRole || "مدعي";
+          $("caseOpponent").value = c.opponent || "";
+          $("caseNextSession").value = c.nextSession || "";
+          $("caseTotalFees").value = c.totalFees || 0;
+          $("casePaidFees").value = c.paidFees || 0;
+          $("caseNotes").value = c.notes || "";
+        } else {
+          $("caseModalTitle").textContent = "إضافة قضية جديدة";
+          $("caseYear").value = new Date().getFullYear();
+        }
+        $("caseModal").classList.add("open");
+      },
+      openClientModal(id = "") {
+        $("clientForm").reset();
+        $("clientId").value = id;
+        if (id) {
+          const c = allClients.find(x => x.id === id);
+          if (!c) return;
+          $("clientModalTitle").textContent = "تعديل بيانات الموكل";
+          $("clientName").value = c.name || "";
+          $("clientPhone").value = c.phone || "";
+          $("clientPoa").value = c.poa || "";
+          $("clientPoaType").value = c.poaType || "توكيل عام قضايا";
+          $("clientNotes").value = c.notes || "";
+        } else {
+          $("clientModalTitle").textContent = "إضافة موكل جديد";
+        }
+        $("clientModal").classList.add("open");
+      },
+      openDecisionModal(id) {
+        const c = allCases.find(x => x.id === id);
+        if (!c) return;
+        $("decCaseId").value = id;
+        $("decCaseLabel").textContent = `قضية ${c.caseNumber}/${c.caseYear} — الموكل: ${c.clientName}`;
+        $("decNextDate").value = c.nextSession || "";
+        $("decStatus").value = c.status || "متداولة";
+        $("decNotes").value = c.notes || "";
+        $("decisionModal").classList.add("open");
+      },
+      openPaymentModal(id) {
+        const c = allCases.find(x => x.id === id);
+        if (!c) return;
+        const remain = Math.max(0, Number(c.totalFees || 0) - Number(c.paidFees || 0));
+        $("payCaseId").value = id;
+        $("payCaseLabel").textContent = `الموكل: ${c.clientName} — المتبقي حالياً: ${formatMoney(remain)} ج.م`;
+        $("payAmount").value = "";
+        $("paymentModal").classList.add("open");
+      },
+      async deleteCase(id) {
+        if (!confirm("هل أنت متأكد من حذف هذه القضية نهائياً؟")) return;
+        try {
+          await deleteDoc(doc(db, "cases", id));
+          showToast("تم حذف القضية");
+        } catch (err) { showToast("خطأ: " + err.message, true); }
+      },
+      async deleteClient(id) {
+        if (!confirm("هل أنت متأكد من حذف هذا الموكل؟")) return;
+        try {
+          await deleteDoc(doc(db, "clients", id));
+          showToast("تم حذف الموكل");
+        } catch (err) { showToast("خطأ: " + err.message, true); }
+      }
+    };
   </script>
 </body>
 </html>
