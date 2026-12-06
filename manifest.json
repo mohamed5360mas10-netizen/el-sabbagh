@@ -1,0 +1,21 @@
+{
+  "name": "مكتب الصباغ للمحاماة",
+  "short_name": "مكتب الصباغ",
+  "description": "نظام إدارة القضايا ومتابعة الموكلين لمكتب الصباغ للمحاماة",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
