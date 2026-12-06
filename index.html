@@ -7,8 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مكتب الصباغ" />
   <meta name="theme-color" id="metaThemeColor" content="#0a0a0a" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <link rel="manifest" href="manifest.json?v=5" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon.png" />
   <title>مكتب الصباغ للمحاماة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,7 +46,8 @@
     #loginScreen { position: fixed; inset: 0; background: var(--bg); display: flex; justify-content: center; align-items: center; padding: 18px; z-index: 1000; overflow-y: auto; }
     .login-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 410px; text-align: center; box-shadow: var(--shadow); }
     .login-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .app-emblem { width: 74px; height: 74px; border-radius: 20px; margin: 0 auto 12px; background: var(--accent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 36px; border: 2px solid var(--border); box-shadow: var(--shadow); }
+    .app-emblem { width: 84px; height: 84px; border-radius: 22px; margin: 0 auto 12px; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border); box-shadow: var(--shadow); }
+    .app-emblem img, .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .login-box h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; }
     .login-box .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.85rem; }
     .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 14px; margin-bottom: 18px; border: 1px solid var(--border); }
@@ -53,7 +55,7 @@
     .role-btn.active { background: var(--accent); color: var(--accent-text); }
     header { position: sticky; top: 0; z-index: 60; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .brand-badge { width: 42px; height: 42px; border-radius: 12px; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -167,7 +169,7 @@
         <button class="icon-btn" id="loginThemeBtn" type="button" onclick="uiToggleTheme()" title="تبديل نهاري / ليلي">☀️</button>
         <button class="btn btn-secondary btn-sm" id="loginInstallBtn" type="button" onclick="app && app.triggerInstall()" style="display:none;">📲 تثبيت التطبيق</button>
       </div>
-      <div class="app-emblem">⚖️</div>
+      <div class="app-emblem"><img src="icon.png" alt="مكتب الصباغ" /></div>
       <h1 id="loginOfficeName">مكتب الصباغ للمحاماة</h1>
       <p class="subtitle">نظام الإدارة الذكي وبوابة متابعة الموكلين</p>
 
@@ -257,7 +259,7 @@
   <div id="adminApp" style="display:none;">
     <header>
       <div class="brand">
-        <div class="brand-badge">⚖️</div>
+        <div class="brand-badge"><img src="icon.png" alt="مكتب الصباغ" /></div>
         <div>
           <h1 id="adminOfficeTitle">مكتب الصباغ للمحاماة</h1>
           <span id="todayHeaderDate"></span>
@@ -353,7 +355,7 @@
   <div id="clientApp" style="display:none;">
     <header>
       <div class="brand">
-        <div class="brand-badge">⚖️</div>
+        <div class="brand-badge"><img src="icon.png" alt="مكتب الصباغ" /></div>
         <div>
           <h1 id="clientOfficeTitle">مكتب الصباغ للمحاماة</h1>
           <span>بوابة متابعة الموكلين</span>
@@ -549,14 +551,7 @@
 
     if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
-    try {
-      const c = document.createElement("canvas"); c.width = 180; c.height = 180;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0a0a0a"; ctx.fillRect(0, 0, 180, 180);
-      ctx.fillStyle = "#ffffff"; ctx.font = "72px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("⚖️", 90, 102); ctx.font = "bold 24px sans-serif"; ctx.fillText("الصباغ", 90, 148);
-      document.getElementById("appleTouchIcon").href = c.toDataURL("image/png");
-    } catch (e) {}
+
 
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1060,11 +1055,12 @@
       async addQuickReport(id) { const txt = $("quickReportInput").value.trim(); if(!txt) return; const c = allCases.find(x=>x.id===id); await updateDoc(doc(db, "cases", id), { reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"" }], notes: txt }); showToast("تم نشر التقرير"); },
       sendClientLoginWa(id) { const c = allClients.find(x=>x.id===id); if(!c||!c.phone) return; const m = `مرحباً أ/ ${c.name}\nلمتابعة قضيتك في *${officeSettings.officeName}* ⚖️:\n🔗 ${getPortalUrl()}\n📱 رقم الدخول: ${c.phone}\n🔐 كلمة المرور: ${c.password||''}`; window.open(`https://wa.me/${formatWaPhone(c.phone)}?text=${encodeURIComponent(m)}`,"_blank"); },
       copyClientLogin(id) { const c = allClients.find(x=>x.id===id); if(!c) return; navigator.clipboard.writeText(`الرابط: ${getPortalUrl()}\nرقم الدخول: ${c.phone}\nكلمة المرور: ${c.password||''}`); showToast("تم النسخ"); },
-      sendCaseWhatsApp(id) { const c = allCases.find(x=>x.id===id); if(!c||!c.clientPhone) return; const m = `تقرير من *${officeSettings.officeName}* ⚖️\nالقضية: ${c.caseNumber}/${c.caseYear} (${c.court})\nالإنجاز: ${c.progress||0}% | الجلسة: ${c.nextSession||'غير محددة'}\nآخر تقرير: ${c.notes||'—'}\nلمتابعة ملفك: ${getPortalUrl()}`; window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(m)}`,"_blank"); },
+      sendCaseWhatsApp(id) { const c = allCases.find(x=>x.id===id); if(!c||!c.clientPhone) return; const st = Array.isArray(c.stages) ? c.stages : []; const done = st.filter(s=>s.done).map(s=>"✅ "+s.text).join("\n"); const todo = st.filter(s=>!s.done).map(s=>"⏳ "+s.text).join("\n"); const m = `تقرير متابعة من *${officeSettings.officeName}* ⚖️\nالموكل: أ/ ${c.clientName}\nالقضية: ${c.caseNumber}/${c.caseYear} (${c.court})\nالحالة: ${c.status||'متداولة'} | الإنجاز: ${c.progress||0}%\n📅 الجلسة القادمة: ${c.nextSession||'غير محددة'}\n\n${done ? "*ما تم إنجازه:*\n"+done+"\n\n" : ""}${todo ? "*المتبقي:*\n"+todo+"\n\n" : ""}${c.notes ? "*آخر تقرير:*\n"+c.notes+"\n\n" : ""}لمتابعة ملفك بالكامل: ${getPortalUrl()}`; window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(m)}`,"_blank"); },
       printCaseReport(id) {
         const c = allCases.find(x=>x.id===id); if(!c) return;
         const st = c.stages||[], done = st.filter(s=>s.done), todo = st.filter(s=>!s.done), reps = [...(c.reports||[])].reverse();
-        $("printArea").innerHTML = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;"><h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1><h3>تقرير قضية رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${getTodayStr()}</h3></div><div class="print-box"><b>الموكل:</b> ${esc(c.clientName)} | <b>الخصم:</b> ${esc(c.opponent||'—')}<br><b>المحكمة:</b> ${esc(c.court)} | <b>الإنجاز:</b> ${c.progress||0}% | <b>الجلسة القادمة:</b> ${esc(c.nextSession||'—')}</div><div class="print-box"><b>✅ تم إنجازه:</b><ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>—</li>'}</ul><b>⏳ المتبقي:</b><ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>مكتملة</li>'}</ul></div><div class="print-box"><b>📜 التقارير:</b>${reps.map(r=>`<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")||`<p>${esc(c.notes||'—')}</p>`}</div>`;
+        const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
+        $("printArea").innerHTML = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;"><h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1><div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div><h3>تقرير متابعة قضية رسمي رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${getTodayStr()}</h3></div><div class="print-box"><b>الموكل:</b> ${esc(c.clientName)} (${esc(c.clientRole||'موكل')}) | <b>الخصم:</b> ${esc(c.opponent||'—')}<br><b>المحكمة:</b> ${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''} | <b>الحالة:</b> ${esc(c.status||'متداولة')} | <b>الإنجاز:</b> ${c.progress||0}% | <b>الجلسة القادمة:</b> ${esc(c.nextSession||'—')}</div><div class="print-box"><b>✅ ما تم إنجازه:</b><ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>جاري بدء الإجراءات</li>'}</ul><b>⏳ المتبقي في القضية:</b><ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>مكتملة</li>'}</ul></div><div class="print-box"><b>📜 سجل التحديثات والقرارات:</b>${reps.map(r=>`<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")||`<p>${esc(c.notes||'لا توجد تقارير مسجلة')}</p>`}</div>${officeSettings.showFeesToClient ? `<div class="print-box"><b>💰 الملخص المالي:</b> إجمالي الأتعاب: ${formatMoney(c.totalFees)} ج.م &nbsp;|&nbsp; المدفوع: ${formatMoney(c.paidFees)} ج.م &nbsp;|&nbsp; المتبقي: ${formatMoney(remain)} ج.م</div>` : ''}`;
         window.print();
       },
       async toggleTask(id, done) { await updateDoc(doc(db, "tasks", id), { done }); },
