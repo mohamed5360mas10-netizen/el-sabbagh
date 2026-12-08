@@ -3909,9 +3909,7 @@
 *تفاصيل التكلفة:*
 ${lines}
 
-💰 *الإجمالي: ${formatMoney(es.totalAmount)} ج.م*${es.notes ? "
-
-📝 " + es.notes : ""}`;
+💰 *الإجمالي: ${formatMoney(es.totalAmount)} ج.م*${es.notes ? "\n\n📝 " + es.notes : ""}`;
         const url = es.clientPhone ? `https://wa.me/${formatWaPhone(es.clientPhone)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
         window.open(url, "_blank");
       },
@@ -3922,8 +3920,7 @@ ${lines}
         $("caseClientName").value = es.clientName || "";
         $("caseClientPhone").value = es.clientPhone || "";
         $("caseTotalFees").value = es.totalAmount || 0;
-        $("caseNotes").value = `${es.subject}${es.notes ? "
-" + es.notes : ""}`;
+        $("caseNotes").value = `${es.subject}${es.notes ? "\n" + es.notes : ""}`;
         showToast("تم تعبئة بيانات القضية من المقايسة — استكمل الرقم والمحكمة واحفظ");
       },
       async deleteEstimate(id) {
