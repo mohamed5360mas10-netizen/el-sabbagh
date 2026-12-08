@@ -67,7 +67,21 @@
     .brand span { font-size: 0.7rem; color: var(--muted); display: block; }
     .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .icon-btn { position: relative; }
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .bell-dot { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; background: var(--red); color: #fff; border-radius: 99px; font-size: 0.64rem; font-weight: 900; display: none; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--surface); }
+    .bell-dot.show { display: inline-flex; }
+    .alert-box { border-radius: 12px; padding: 9px 11px; margin-bottom: 10px; font-size: 0.8rem; line-height: 1.5; border: 1px solid var(--border); display: none; }
+    .alert-box.show { display: block; }
+    .alert-box.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.45); color: var(--text); border-right: 4px solid var(--red); }
+    .alert-box.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.45); color: var(--text); border-right: 4px solid var(--warn); }
+    .alert-box.info { background: var(--blue-soft); border-color: rgba(56,189,248,0.45); color: var(--text); border-right: 4px solid var(--blue); }
+    .critical-strip { background: var(--red-soft); border: 1px solid rgba(239,68,68,0.4); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; cursor: pointer; }
+    .critical-strip.show { display: flex; }
+    .degree-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 5px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; color: var(--text); }
+    .degree-chip.current { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .sub-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 11px; margin: 10px 0; }
+    .sub-section-title { font-size: 0.82rem; font-weight: 800; margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; }
     .role-banner { position: sticky; top: 61px; z-index: 55; background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 12px; font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .undo-bar { display: inline-flex; align-items: center; gap: 4px; }
     .undo-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
@@ -337,6 +351,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="quickLockBtn" onclick="app.lockNow()" title="قفل سريع" style="display:none;">🔒</button>
+        <button class="icon-btn" id="alertsBellBtn" onclick="app.openAlertsModal()" title="صندوق التنبيهات الذكي">🔔<span class="bell-dot" id="alertsBellCount">0</span></button>
         <button class="icon-btn" onclick="app.openActivityLog()" title="سجل النشاط">📋</button>
         <button class="icon-btn" onclick="uiToggleTheme()" id="adminThemeBtn" title="نهاري / ليلي">☀️</button>
         <button class="icon-btn" onclick="app.openSettings()" title="الإعدادات">⚙️</button>
@@ -364,8 +379,12 @@
       </div>
 
       <section id="tab-agenda" class="tab-section active">
+        <div id="agendaCriticalStrip" class="critical-strip" onclick="app.openAlertsModal()">
+          <div id="agendaCriticalText">🔔 لديك تنبيهات عاجلة تحتاج مراجعتك</div>
+          <span class="badge badge-red">عرض التنبيهات ←</span>
+        </div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">إجمالي القضايا</div><div class="stat-value" id="statTotalCases">0</div></div>
+          <div class="stat-card"><div class="stat-label">قضايا شغالة</div><div class="stat-value" id="statTotalCases">0</div></div>
           <div class="stat-card"><div class="stat-label">جلسات اليوم / متأخرة</div><div class="stat-value val-red" id="statUrgentSessions">0</div></div>
           <div class="stat-card"><div class="stat-label">مهام إدارية معلّقة</div><div class="stat-value val-warn" id="statOpenTasks">0</div></div>
           <div class="stat-card"><div class="stat-label">متبقي أتعاب (ج.م)</div><div class="stat-value val-green" id="statRemainingFees">0</div></div>
@@ -375,38 +394,50 @@
           <button class="btn btn-secondary btn-sm" onclick="app.openClientModal()">+ موكل جديد</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openTaskModal()">+ مهمة جديدة</button>
         </div>
-        <div class="section-head">
+        <div class="section-head" style="flex-wrap:wrap;">
           <h2>📅 أجندة الجلسات القادمة</h2>
-          <div class="pills" id="agendaOwnerPills" style="margin:0;padding:0;">
-            <button class="pill active" data-owner="all">كل المكتب</button>
-            <button class="pill" data-owner="mine">جلساتي فقط</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue btn-sm" onclick="app.exportBatchCalendar()" title="تصدير كل الجلسات القادمة ومواعيد الطعون لتقويم الهاتف">📅 تصدير للتقويم</button>
+            <div class="pills" id="agendaOwnerPills" style="margin:0;padding:0;">
+              <button class="pill active" data-owner="all">كل المكتب</button>
+              <button class="pill" data-owner="mine">جلساتي فقط</button>
+            </div>
           </div>
         </div>
         <div id="agendaList"></div>
       </section>
 
       <section id="tab-cases" class="tab-section">
-        <div class="section-head">
+        <div class="section-head" style="flex-wrap:wrap;">
           <h2>📂 سجل القضايا ومتابعة الإنجاز</h2>
-          <button class="btn btn-primary btn-sm edit-only" onclick="app.openCaseModal()">+ قضية</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="app.openConflictModal()" title="فحص تعارض المصالح قبل قبول أي قضية">🔍 تعارض مصالح</button>
+            <button class="btn btn-primary btn-sm edit-only" onclick="app.openCaseModal()">+ قضية</button>
+          </div>
         </div>
-        <div class="search-box"><input type="search" id="caseSearch" placeholder="🔍 ابحث برقم القضية، الموكل، الخصم، المحكمة، المحامي..." /></div>
+        <div class="search-box"><input type="search" id="caseSearch" placeholder="🔍 ابحث برقم القضية، الموكل، الخصم، المحكمة، المحامي، الدرجة..." /></div>
         <div class="pills" id="caseStatusPills">
           <button class="pill active" data-status="all">الكل</button>
           <button class="pill" data-status="mine">👨‍⚖️ قضاياي فقط</button>
           <button class="pill" data-status="متداولة">متداولة</button>
           <button class="pill" data-status="محجوزة للحكم">محجوزة للحكم</button>
+          <button class="pill" data-status="execution">⚖️ قيد التنفيذ</button>
+          <button class="pill" data-status="appeals">⏰ مواعيد طعون</button>
           <button class="pill" data-status="منتهية">منتهية</button>
+          <button class="pill" data-status="archived" id="archivePillBtn">📦 الأرشيف (0)</button>
         </div>
         <div id="casesList"></div>
       </section>
 
       <section id="tab-clients" class="tab-section">
-        <div class="section-head">
+        <div class="section-head" style="flex-wrap:wrap;">
           <h2>👥 الموكلين وحسابات الدخول</h2>
-          <button class="btn btn-primary btn-sm edit-only" onclick="app.openClientModal()">+ موكل</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="app.openConflictModal()">🔍 تعارض مصالح</button>
+            <button class="btn btn-primary btn-sm edit-only" onclick="app.openClientModal()">+ موكل</button>
+          </div>
         </div>
-        <div class="search-box"><input type="search" id="clientSearch" placeholder="🔍 ابحث باسم الموكل، الموبايل، التوكيل..." /></div>
+        <div class="search-box"><input type="search" id="clientSearch" placeholder="🔍 ابحث باسم الموكل، الموبايل، التوكيل، الرقم القومي..." /></div>
         <div id="clientsList"></div>
       </section>
 
@@ -491,20 +522,56 @@
       <div class="modal-head"><h3 id="caseModalTitle">إضافة قضية جديدة</h3><button class="icon-btn" onclick="app.closeModal('caseModal')">✕</button></div>
       <form id="caseForm">
         <input type="hidden" id="caseId" />
+        <input type="hidden" id="caseParentId" />
+        <input type="hidden" id="caseParentLabel" />
+        <div id="caseEscalationBanner" class="alert-box info"></div>
+        <div id="caseConflictAlert" class="alert-box danger"></div>
+        <div id="caseSessionConflictAlert" class="alert-box warn"></div>
         <div class="form-grid">
           <div class="form-group"><label>رقم القضية *</label><input type="text" id="caseNumber" required placeholder="مثال: 1450" /></div>
           <div class="form-group"><label>السنة *</label><input type="number" id="caseYear" required placeholder="2026" /></div>
+          <div class="form-group"><label>درجة التقاضي</label><select id="caseDegree"><option value="أول درجة">أول درجة</option><option value="استئناف">استئناف</option><option value="معارضة">معارضة</option><option value="نقض">نقض</option><option value="إدارية عليا">إدارية عليا</option><option value="تنفيذ">تنفيذ</option></select></div>
           <div class="form-group"><label>نوع القضية</label><select id="caseType"><option value="مدني">مدني</option><option value="جنائي / جنح">جنائي / جنح</option><option value="أسرة">أسرة</option><option value="مجلس دولة / إداري">مجلس دولة / إداري</option><option value="تجاري / اقتصادي">تجاري / اقتصادي</option><option value="عمالي">عمالي</option><option value="أخرى">أخرى</option></select></div>
-          <div class="form-group"><label>حالة القضية</label><select id="caseStatus"><option value="متداولة">متداولة</option><option value="محجوزة للحكم">محجوزة للحكم</option><option value="منتهية">منتهية</option></select></div>
+          <div class="form-group"><label>حالة القضية</label><select id="caseStatus"><option value="متداولة">متداولة</option><option value="محجوزة للحكم">محجوزة للحكم</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="منتهية">منتهية</option></select></div>
           <div class="form-group"><label>المحكمة *</label><input type="text" id="caseCourt" required placeholder="مثال: محكمة الزقازيق الكلية" /></div>
           <div class="form-group"><label>الدائرة</label><input type="text" id="caseCircuit" placeholder="مثال: الدائرة الثالثة" /></div>
+          <div class="form-group"><label>نسبة الإنجاز (%)</label><input type="number" id="caseProgress" min="0" max="100" value="15" /></div>
           <div class="form-group"><label>اسم الموكل *</label><input type="text" id="caseClientName" list="clientsDatalist" required placeholder="اختر أو اكتب اسم الموكل" /><datalist id="clientsDatalist"></datalist></div>
           <div class="form-group"><label>موبايل الموكل (للربط ببوابته) *</label><input type="tel" id="caseClientPhone" required placeholder="01xxxxxxxxx" /></div>
-          <div class="form-group"><label>صفة الموكل</label><select id="caseClientRole"><option value="مدعي">مدعي</option><option value="مدعى عليه">مدعى عليه</option><option value="متهم">متهم</option><option value="مجني عليه">مجني عليه</option><option value="مستأنف">مستأنف</option><option value="مستأنف ضده">مستأنف ضده</option></select></div>
+          <div class="form-group"><label>صفة الموكل</label><select id="caseClientRole"><option value="مدعي">مدعي</option><option value="مدعى عليه">مدعى عليه</option><option value="متهم">متهم</option><option value="مجني عليه">مجني عليه</option><option value="مستأنف">مستأنف</option><option value="مستأنف ضده">مستأنف ضده</option><option value="طاعن">طاعن</option><option value="مطعون ضده">مطعون ضده</option></select></div>
           <div class="form-group"><label>اسم الخصم</label><input type="text" id="caseOpponent" placeholder="اسم الخصم" /></div>
           <div class="form-group"><label>تاريخ الجلسة القادمة</label><input type="date" id="caseNextSession" /></div>
-          <div class="form-group"><label>نسبة الإنجاز (%)</label><input type="number" id="caseProgress" min="0" max="100" value="15" /></div>
+          <div class="form-group"><label>ساعة الجلسة (اختياري)</label><input type="time" id="caseSessionTime" /></div>
           <div class="form-group full"><label>👨‍⚖️ المحامي المسؤول عن القضية</label><select id="caseAssignedTo"></select></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-title"><span>⏰ بيانات الحكم وميعاد الطعن (اختياري)</span><span class="helper-hint" style="margin:0;">يحسب تلقائياً</span></div>
+          <div class="form-grid">
+            <div class="form-group"><label>تاريخ صدور الحكم</label><input type="date" id="caseJudgmentDate" /></div>
+            <div class="form-group">
+              <label>نوع الطعن (الميعاد القانوني)</label>
+              <select id="caseAppealType">
+                <option value="">— بدون طعن حالياً —</option>
+                <option value="استئناف مدني / أسرة / تجاري|40">استئناف مدني / أسرة (40 يوماً)</option>
+                <option value="استئناف مستعجل|15">استئناف مستعجل (15 يوماً)</option>
+                <option value="استئناف جنح|10">استئناف جنح (10 أيام)</option>
+                <option value="معارضة حكم غيابي|10">معارضة حكم غيابي (10 أيام)</option>
+                <option value="نقض / إدارية عليا|60">نقض / إدارية عليا (60 يوماً)</option>
+                <option value="مخصص|0">ميعاد طعن مخصص (يدوي)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>آخر موعد للطعن</label><input type="date" id="caseAppealDeadline" /></div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <label class="switch-row" style="width:100%;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:11px;margin:0;cursor:pointer;">
+                <span style="font-size:0.78rem;color:var(--text);">✅ تم تقديم الطعن</span>
+                <input type="checkbox" id="caseAppealFiled" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
           <div class="form-group"><label>إجمالي الأتعاب (ج.م)</label><input type="number" id="caseTotalFees" min="0" value="0" /></div>
           <div class="form-group"><label>المدفوع حتى الآن (ج.م)</label><input type="number" id="casePaidFees" min="0" value="0" /></div>
           <div class="form-group"><label>مصروفات ورسوم (ج.م)</label><input type="number" id="caseExpenses" min="0" value="0" /></div>
@@ -522,6 +589,7 @@
       <div class="modal-head"><h3 id="clientModalTitle">إضافة موكل وحساب متابعة</h3><button class="icon-btn" onclick="app.closeModal('clientModal')">✕</button></div>
       <form id="clientForm">
         <input type="hidden" id="clientId" />
+        <div id="clientConflictAlert" class="alert-box danger"></div>
         <div class="form-group"><label>اسم الموكل بالكامل *</label><input type="text" id="clientName" required placeholder="الاسم الرباعي" /></div>
         <div class="form-grid">
           <div class="form-group"><label>رقم الموبايل (دخول البوابة) *</label><input type="tel" id="clientPhone" required placeholder="01xxxxxxxxx" /></div>
@@ -535,8 +603,11 @@
           </div>
           <div class="form-group"><label>رقم التوكيل</label><input type="text" id="clientPoa" placeholder="مثال: 2345 حرف أ" /></div>
           <div class="form-group"><label>نوع التوكيل</label><select id="clientPoaType"><option value="توكيل عام قضايا">توكيل عام قضايا</option><option value="توكيل خاص">توكيل خاص</option><option value="بدون توكيل حالياً">بدون توكيل حالياً</option></select></div>
+          <div class="form-group"><label>حالة التوكيل</label><select id="clientPoaStatus"><option value="ساري">✅ ساري</option><option value="يحتاج تجديد">🟠 يحتاج تجديد</option><option value="ملغى">🔴 ملغى</option></select></div>
+          <div class="form-group"><label>تاريخ تحرير التوكيل</label><input type="date" id="clientPoaIssueDate" /></div>
+          <div class="form-group"><label>تاريخ انتهاء/مراجعة التوكيل</label><input type="date" id="clientPoaExpiryDate" /></div>
           <div class="form-group"><label>الرقم القومي</label><input type="text" id="clientNationalId" placeholder="14 رقم" /></div>
-          <div class="form-group"><label>رابط التوكيل (Drive)</label><input type="url" id="clientDocLink" placeholder="اختياري" /></div>
+          <div class="form-group full"><label>رابط التوكيل (Drive)</label><input type="url" id="clientDocLink" placeholder="اختياري" /></div>
         </div>
         <div class="form-group"><label>العنوان وملاحظات</label><textarea id="clientNotes" rows="2"></textarea></div>
         <button type="submit" class="btn btn-primary btn-full" id="saveClientBtn">حفظ بيانات وحساب الموكل</button>
@@ -565,9 +636,30 @@
       <form id="decisionForm">
         <input type="hidden" id="decCaseId" />
         <p id="decCaseLabel" style="margin-top:0; color:var(--muted); font-size:0.82rem;"></p>
+        <div id="decSessionConflictAlert" class="alert-box warn"></div>
         <div class="form-grid">
           <div class="form-group"><label>تاريخ الجلسة القادمة</label><input type="date" id="decNextDate" /></div>
-          <div class="form-group"><label>حالة القضية</label><select id="decStatus"><option value="متداولة">متداولة</option><option value="محجوزة للحكم">محجوزة للحكم</option><option value="منتهية">منتهية</option></select></div>
+          <div class="form-group"><label>ساعة الجلسة (اختياري)</label><input type="time" id="decSessionTime" /></div>
+          <div class="form-group full"><label>حالة القضية</label><select id="decStatus"><option value="متداولة">متداولة</option><option value="محجوزة للحكم">محجوزة للحكم</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="منتهية">منتهية</option></select></div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-section-title"><span>⏰ في حالة صدور حكم اليوم (حساب ميعاد الطعن)</span></div>
+          <div class="form-grid">
+            <div class="form-group"><label>تاريخ الحكم</label><input type="date" id="decJudgmentDate" /></div>
+            <div class="form-group">
+              <label>نوع الطعن</label>
+              <select id="decAppealType">
+                <option value="">— لم يصدر حكم / بدون طعن —</option>
+                <option value="استئناف مدني / أسرة / تجاري|40">استئناف مدني / أسرة (40 يوماً)</option>
+                <option value="استئناف مستعجل|15">استئناف مستعجل (15 يوماً)</option>
+                <option value="استئناف جنح|10">استئناف جنح (10 أيام)</option>
+                <option value="معارضة حكم غيابي|10">معارضة حكم غيابي (10 أيام)</option>
+                <option value="نقض / إدارية عليا|60">نقض / إدارية عليا (60 يوماً)</option>
+                <option value="مخصص|0">ميعاد مخصص</option>
+              </select>
+            </div>
+            <div class="form-group full"><label>آخر موعد للطعن (يُحسب تلقائياً)</label><input type="date" id="decAppealDeadline" /></div>
+          </div>
         </div>
         <div class="form-group"><label>تحديث نسبة الإنجاز: <b id="decProgVal">0%</b></label><input type="range" id="decProgress" min="0" max="100" step="5" oninput="document.getElementById('decProgVal').textContent=this.value+'%'" /></div>
         <div class="form-group"><label>قرار الجلسة / التقرير الجديد *</label><textarea id="decReportText" rows="3" required placeholder="مثال: تم حضور الجلسة وتقديم المستندات..."></textarea></div>
@@ -729,6 +821,71 @@
     </div>
   </div>
 
+  <!-- نافذة صندوق التنبيهات الذكي -->
+  <div class="modal-overlay" id="alertsModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🔔 صندوق التنبيهات الذكي</h3><button class="icon-btn" onclick="app.closeModal('alertsModal')">✕</button></div>
+      <div class="pills" id="alertsFilterPills">
+        <button class="pill active" data-alert="all">الكل</button>
+        <button class="pill" data-alert="appeal">⏰ الطعون</button>
+        <button class="pill" data-alert="conflict">⚠️ تعارض جلسات</button>
+        <button class="pill" data-alert="dormant">💤 قضايا نايمة</button>
+        <button class="pill" data-alert="poa">📜 التوكيلات</button>
+        <button class="pill" data-alert="urgent">📅 جلسات ومهام</button>
+      </div>
+      <div id="alertsModalList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة فحص تعارض المصالح -->
+  <div class="modal-overlay" id="conflictModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🔍 فحص تعارض المصالح</h3><button class="icon-btn" onclick="app.closeModal('conflictModal')">✕</button></div>
+      <div class="helper-hint" style="margin-bottom:10px;">ابحث بأي اسم أو رقم موبايل أو رقم قومي قبل قبول قضية جديدة للتأكد إنه لم يكن خصماً أو موكلاً في قضية سابقة (يشمل القضايا الشغالة والمؤرشفة).</div>
+      <div class="search-box">
+        <input type="search" id="conflictSearchInput" placeholder="اكتب الاسم أو الموبايل أو الرقم القومي..." oninput="app.runConflictSearch(this.value)" />
+      </div>
+      <div id="conflictResultsBox"><div class="empty-state">اكتب 3 حروف أو أرقام على الأقل لبدء الفحص الفوري.</div></div>
+    </div>
+  </div>
+
+  <!-- نافذة متابعة تنفيذ الحكم -->
+  <div class="modal-overlay" id="executionModal">
+    <div class="modal">
+      <div class="modal-head"><h3>⚖️ متابعة تنفيذ الحكم</h3><button class="icon-btn" onclick="app.closeModal('executionModal')">✕</button></div>
+      <form id="executionForm">
+        <input type="hidden" id="execCaseId" />
+        <p id="execCaseLabel" style="margin-top:0;color:var(--muted);font-size:0.82rem;"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>حالة التنفيذ</label>
+            <select id="execStatus">
+              <option value="لم يبدأ">لم يبدأ بعد</option>
+              <option value="جاري التنفيذ">⚖️ جاري التنفيذ</option>
+              <option value="موقوف / إشكال">⏸️ موقوف / إشكال</option>
+              <option value="تم التنفيذ بالكامل">✅ تم التنفيذ بالكامل</option>
+            </select>
+          </div>
+          <div class="form-group"><label>رقم ملف التنفيذ / المحضرين</label><input type="text" id="execNumber" placeholder="مثال: 342 / 2026 محضرين" /></div>
+          <div class="form-group"><label>قلم المحضرين / محكمة التنفيذ</label><input type="text" id="execCourt" placeholder="مثال: قلم محضرين المعادي" /></div>
+          <div class="form-group"><label>اسم المحضر / المعاون</label><input type="text" id="execBailiff" placeholder="اختياري" /></div>
+          <div class="form-group"><label>المبلغ المحكوم به (ج.م)</label><input type="number" id="execAwardAmount" min="0" value="0" /></div>
+          <div class="form-group"><label>المحصّل بالتنفيذ (ج.م)</label><input type="number" id="execCollectedAmount" min="0" value="0" /></div>
+          <div class="form-group full"><label>ملاحظات التنفيذ والحجز</label><textarea id="execNotes" rows="2" placeholder="رقم الإعلان، محضر الحجز، إشكالات التنفيذ..."></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-sm">حفظ بيانات التنفيذ</button>
+      </form>
+      <div class="setting-block" style="margin-top:12px;">
+        <h4>📋 خطوات وإجراءات التنفيذ</h4>
+        <div id="execStepsContainer"></div>
+        <div class="input-row edit-only" style="margin-top:8px;">
+          <input type="text" id="newExecStepInput" placeholder="أضف إجراء تنفيذ جديد..." />
+          <button type="button" class="btn btn-primary btn-sm" onclick="app.addExecStep()">إضافة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة الإعدادات -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal">
@@ -749,6 +906,10 @@
         <div class="form-grid">
           <button class="btn btn-primary btn-sm" onclick="app.openStaffModal()">👥 فريق المكتب</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openActivityLog()">📋 سجل النشاط</button>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <button class="btn btn-warn btn-sm" onclick="app.openAlertsModal()">🔔 صندوق التنبيهات</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.openConflictModal()">🔍 تعارض مصالح</button>
         </div>
         <button class="btn btn-red btn-full btn-sm" style="margin-top:8px;" onclick="app.openRecycleBin()">🗑️ سلة المحذوفات (<span id="settingsBinCount">0</span>)</button>
       </div>
@@ -789,6 +950,7 @@
         <div class="form-group"><label>رسالة الترحيب للموكل</label><textarea id="setWelcomeMsg" rows="2"></textarea></div>
         <div class="switch-row"><span>إظهار الأتعاب للموكل</span><input type="checkbox" id="setShowFees" /></div>
         <div class="switch-row"><span>إظهار اسم الخصم للموكل</span><input type="checkbox" id="setShowOpponent" /></div>
+        <div class="form-group" style="margin-top:8px;"><label>💤 تنبيه «القضية النايمة» بعد عدم تحديث لمدة (يوم)</label><input type="number" id="setDormantDays" min="7" max="365" value="30" /></div>
         <button class="btn btn-primary btn-full btn-sm" id="saveOfficeSettingsBtn" style="margin-top:8px;">حفظ بيانات المكتب</button>
       </div>
 
@@ -890,6 +1052,16 @@
       if (btn) btn.style.display = "inline-flex";
     });
 
+    const DEFAULT_EXEC_STEPS = [
+      { text: "استلام الصورة التنفيذية المذيلة بالصيغة التنفيذية", done: false },
+      { text: "إعلان الخصم بالصورة التنفيذية وتكليفه بالوفاء", done: false },
+      { text: "فتح ملف التنفيذ وتحديد ميعاد النزول مع المحضر", done: false },
+      { text: "تنفيذ الحجز / التسليم / التحصيل الفعلي", done: false },
+      { text: "صرف المبالغ وإغلاق ملف التنفيذ", done: false }
+    ];
+
+    const DEGREE_ORDER = ["أول درجة", "معارضة", "استئناف", "نقض", "إدارية عليا", "تنفيذ"];
+
     const DEFAULT_STAGES = [
       { text: "استلام المستندات والتوكيل ودراسة الملف", done: true },
       { text: "كتابة ورفع صحيفة الدعوى / العريضة", done: false },
@@ -908,7 +1080,7 @@
     let officeSettings = {
       officeName: "مكتب الصباغ للمحاماة", lawyerName: "", phone: "", whatsapp: "", address: "",
       welcomeMsg: "يمكنك متابعة حالة قضاياك، نسبة الإنجاز، ما تم وما هو متبقي، ومواعيد الجلسات لحظة بلحظة.",
-      showFeesToClient: true, showOpponentToClient: true
+      showFeesToClient: true, showOpponentToClient: true, dormantDays: 30
     };
     try {
       const cachedSet = JSON.parse(localStorage.getItem("sabbagh_office_settings_cache") || "null");
@@ -916,9 +1088,9 @@
     } catch (_) {}
 
     let allCasesRaw = [], allClientsRaw = [], allTasksRaw = [];
-    let allCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [];
-    let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null;
-    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all", binFilter = "all";
+    let allCases = [], archivedCases = [], allNonDeletedCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [];
+    let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null, activeExecCaseId = null;
+    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all", binFilter = "all", alertFilter = "all";
     let unsubscribers = [];
     let idleTimer = null, toastTimer = null, autoSnapScheduled = false;
     let oneTimeCredCache = null, pendingRestoreData = null;
@@ -1118,8 +1290,8 @@
     function buildFullBackupObject() {
       const safeClients = allClientsRaw.map(({ password, ...rest }) => rest);
       return {
-        app: "El-Sabbagh v4 (Offline & Safety)",
-        version: 4,
+        app: "El-Sabbagh v5 (Legal Workflow)",
+        version: 5,
         exportedAt: new Date().toISOString(),
         officeSettings,
         cases: allCasesRaw,
@@ -1301,6 +1473,355 @@
       }
     });
 
+    function daysDiffFromToday(dateStr) {
+      if (!dateStr) return null;
+      return Math.round((new Date(dateStr + "T00:00:00") - new Date(getTodayStr() + "T00:00:00")) / 86400000);
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      if (!dateStr || !days || Number(days) <= 0) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      d.setDate(d.getDate() + Number(days));
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function computeAppealDeadlineFromInputs(jDateId, typeId, deadlineId) {
+      const jd = $(jDateId)?.value;
+      const tv = $(typeId)?.value || "";
+      if (!jd || !tv) return;
+      const days = Number((tv.split("|")[1]) || 0);
+      if (days > 0) $(deadlineId).value = addDaysToDateStr(jd, days);
+    }
+
+    function appealBadge(c) {
+      if (!c || !c.appealDeadline) return "";
+      if (c.appealFiled) return `<span class="badge badge-green">✅ تم الطعن</span>`;
+      const diff = daysDiffFromToday(c.appealDeadline);
+      if (diff === null) return "";
+      if (diff < 0) return `<span class="badge badge-red">🚨 سقط ميعاد الطعن منذ ${Math.abs(diff)} يوم</span>`;
+      if (diff === 0) return `<span class="badge badge-red">🚨 آخر يوم للطعن اليوم!</span>`;
+      if (diff <= 7) return `<span class="badge badge-red">⏰ باقي ${diff} يوم للطعن (${esc(c.appealDeadline)})</span>`;
+      if (diff <= 15) return `<span class="badge badge-warn">⏰ طعن خلال ${diff} يوم (${esc(c.appealDeadline)})</span>`;
+      return `<span class="badge badge-blue">⏰ طعن حتى ${esc(c.appealDeadline)}</span>`;
+    }
+
+    function poaValidityBadge(c) {
+      if (!c) return "";
+      if (c.poaStatus === "ملغى") return `<span class="badge badge-red">🔴 توكيل ملغى</span>`;
+      if (c.poaStatus === "يحتاج تجديد") return `<span class="badge badge-warn">🟠 يحتاج تجديد</span>`;
+      if (c.poaExpiryDate) {
+        const diff = daysDiffFromToday(c.poaExpiryDate);
+        if (diff < 0) return `<span class="badge badge-red">🔴 توكيل منتهي (${esc(c.poaExpiryDate)})</span>`;
+        if (diff <= 30) return `<span class="badge badge-warn">🟠 توكيل ينتهي خلال ${diff} يوم</span>`;
+      }
+      return c.poa ? `<span class="badge badge-green">✅ توكيل ساري</span>` : "";
+    }
+
+    function getCaseLastActivityDate(c) {
+      const dates = [];
+      if (c.updatedAt) dates.push(String(c.updatedAt).slice(0, 10));
+      if (c.createdAt) dates.push(String(c.createdAt).slice(0, 10));
+      (c.reports || []).forEach(r => { if (r && r.date) dates.push(String(r.date).slice(0, 10)); });
+      dates.sort();
+      return dates.length ? dates[dates.length - 1] : getTodayStr();
+    }
+
+    function getCaseDormantDays(c) {
+      if (!c || c.archived || c.status === "منتهية") return 0;
+      const last = getCaseLastActivityDate(c);
+      const diff = daysDiffFromToday(last);
+      return diff !== null ? Math.max(0, -diff) : 0;
+    }
+
+    // Detects session conflicts: same lawyer (or unassigned) on same date in DIFFERENT courts (or exact same hour)
+    function findSessionConflicts(targetDate, targetCourt, targetLawyerUid, targetTime = "", excludeCaseId = "") {
+      if (!targetDate) return [];
+      const normCourt = String(targetCourt || "").trim().toLowerCase();
+      return allCases.filter(c => {
+        if (c.id === excludeCaseId || c.status === "منتهية" || !c.nextSession) return false;
+        if (c.nextSession !== targetDate) return false;
+        const sameLawyer = (c.assignedToUid || "") === (targetLawyerUid || "");
+        if (!sameLawyer) return false;
+        const otherCourt = String(c.court || "").trim().toLowerCase();
+        const diffCourt = normCourt && otherCourt && normCourt !== otherCourt;
+        const sameTime = targetTime && c.sessionTime && targetTime === c.sessionTime;
+        return diffCourt || sameTime;
+      });
+    }
+
+    function getAllSessionConflictPairs() {
+      const pairs = [];
+      const seen = new Set();
+      const active = allCases.filter(c => c.nextSession && c.status !== "منتهية" && c.nextSession >= getTodayStr());
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          const a = active[i], b = active[j];
+          if (a.nextSession !== b.nextSession) continue;
+          if ((a.assignedToUid || "") !== (b.assignedToUid || "")) continue;
+          const ca = String(a.court || "").trim().toLowerCase();
+          const cb = String(b.court || "").trim().toLowerCase();
+          const diffCourt = ca && cb && ca !== cb;
+          const sameTime = a.sessionTime && b.sessionTime && a.sessionTime === b.sessionTime;
+          if (diffCourt || sameTime) {
+            const key = [a.id, b.id].sort().join("_");
+            if (!seen.has(key)) { seen.add(key); pairs.push({ a, b, reason: diffCourt ? "محكمتان مختلفتان في نفس اليوم" : "نفس ساعة الجلسة" }); }
+          }
+        }
+      }
+      return pairs;
+    }
+
+    function getConflictingCaseIdSet() {
+      const s = new Set();
+      getAllSessionConflictPairs().forEach(p => { s.add(p.a.id); s.add(p.b.id); });
+      return s;
+    }
+
+    function findConflictMatches(term) {
+      const q = String(term || "").trim().toLowerCase();
+      const qDigits = normPhone(term);
+      if (q.length < 3 && qDigits.length < 5) return { asOpponent: [], asClient: [], clientRecords: [] };
+      const matchText = (val) => {
+        if (!val) return false;
+        const v = String(val).toLowerCase();
+        if (q.length >= 3 && v.includes(q)) return true;
+        if (qDigits.length >= 5 && normPhone(val).includes(qDigits)) return true;
+        return false;
+      };
+      const asOpponent = allNonDeletedCases.filter(c => matchText(c.opponent));
+      const asClient = allNonDeletedCases.filter(c => matchText(c.clientName) || matchText(c.clientPhone));
+      const clientRecords = allClients.filter(c => matchText(c.name) || matchText(c.phone) || matchText(c.nationalId));
+      return { asOpponent, asClient, clientRecords };
+    }
+
+    function checkLiveCaseFormWarnings() {
+      // 1. Conflict of interest live check
+      const cName = $("caseClientName")?.value.trim() || "";
+      const cPhone = $("caseClientPhone")?.value.trim() || "";
+      const opp = $("caseOpponent")?.value.trim() || "";
+      const curId = $("caseId")?.value || "";
+      const warns = [];
+      if (cName.length >= 3 || normPhone(cPhone).length >= 7) {
+        const m = findConflictMatches(cName.length >= 3 ? cName : cPhone);
+        const oppHits = m.asOpponent.filter(x => x.id !== curId);
+        if (oppHits.length) {
+          warns.push(`🚨 تنبيه تعارض مصالح: الاسم «${esc(cName)}» ظهر سابقاً كـ <b>خصم</b> في ${oppHits.length} قضية (${oppHits.slice(0,2).map(x => `${esc(x.caseNumber)}/${esc(x.caseYear)}`).join("، ")})!`);
+        }
+      }
+      if (opp.length >= 3) {
+        const m = findConflictMatches(opp);
+        const clHits = m.asClient.filter(x => x.id !== curId);
+        if (clHits.length || m.clientRecords.length) {
+          warns.push(`🚨 تنبيه تعارض مصالح: الخصم «${esc(opp)}» مسجّل لدينا كـ <b>موكل سابق/حالي</b> (${clHits.length ? clHits.slice(0,2).map(x => `قضية ${esc(x.caseNumber)}/${esc(x.caseYear)}`).join("، ") : "في سجل الموكلين"})!`);
+        }
+      }
+      const box1 = $("caseConflictAlert");
+      if (box1) { box1.innerHTML = warns.join("<br>"); box1.classList.toggle("show", warns.length > 0); }
+
+      // 2. Session conflict live check
+      const sDate = $("caseNextSession")?.value || "";
+      const sCourt = $("caseCourt")?.value || "";
+      const sLawyer = $("caseAssignedTo")?.value || "";
+      const sTime = $("caseSessionTime")?.value || "";
+      const sHits = findSessionConflicts(sDate, sCourt, sLawyer, sTime, curId);
+      const box2 = $("caseSessionConflictAlert");
+      if (box2) {
+        if (sHits.length) {
+          box2.innerHTML = `⚠️ <b>تعارض جلسات في نفس اليوم (${esc(sDate)}):</b> يوجد لنفس المحامي ${sHits.length} جلسة أخرى في:<br>` +
+            sHits.map(x => `• قضية ${esc(x.caseNumber)}/${esc(x.caseYear)} — ${esc(x.court)} ${x.sessionTime ? '('+esc(x.sessionTime)+')' : ''}`).join("<br>");
+          box2.classList.add("show");
+        } else {
+          box2.classList.remove("show");
+        }
+      }
+    }
+
+    function checkLiveClientConflict() {
+      const name = $("clientName")?.value.trim() || "";
+      const phone = $("clientPhone")?.value.trim() || "";
+      const nid = $("clientNationalId")?.value.trim() || "";
+      const warns = [];
+      if (name.length >= 3) {
+        const m = findConflictMatches(name);
+        if (m.asOpponent.length) {
+          warns.push(`🚨 تعارض مصالح محتمل: «${esc(name)}» مسجّل كـ <b>خصم</b> في ${m.asOpponent.length} قضية (${m.asOpponent.slice(0,3).map(x => `${esc(x.caseNumber)}/${esc(x.caseYear)}`).join("، ")})!`);
+        }
+      }
+      if (normPhone(phone).length >= 7) {
+        const curId = $("clientId")?.value || "";
+        const dup = allClients.find(x => x.id !== curId && normPhone(x.phone) === normPhone(phone));
+        if (dup) warns.push(`⚠️ رقم الموبايل مسجّل بالفعل لموكل آخر: <b>${esc(dup.name)}</b>.`);
+      }
+      if (nid.length >= 6) {
+        const curId = $("clientId")?.value || "";
+        const dupN = allClients.find(x => x.id !== curId && x.nationalId && x.nationalId === nid);
+        if (dupN) warns.push(`⚠️ الرقم القومي مسجّل بالفعل للموكل: <b>${esc(dupN.name)}</b>.`);
+      }
+      const box = $("clientConflictAlert");
+      if (box) { box.innerHTML = warns.join("<br>"); box.classList.toggle("show", warns.length > 0); }
+    }
+
+    function checkLiveDecisionConflict() {
+      const id = $("decCaseId")?.value;
+      const c = allNonDeletedCases.find(x => x.id === id);
+      const box = $("decSessionConflictAlert");
+      if (!c || !box) return;
+      const sDate = $("decNextDate")?.value || "";
+      const sTime = $("decSessionTime")?.value || "";
+      const hits = findSessionConflicts(sDate, c.court, c.assignedToUid || "", sTime, id);
+      if (hits.length) {
+        box.innerHTML = `⚠️ <b>تنبيه تعارض جلسات يوم ${esc(sDate)}:</b> نفس المحامي لديه جلسة أخرى في:<br>` +
+          hits.map(x => `• قضية ${esc(x.caseNumber)}/${esc(x.caseYear)} — ${esc(x.court)}`).join("<br>");
+        box.classList.add("show");
+      } else {
+        box.classList.remove("show");
+      }
+    }
+
+    function collectSmartAlerts() {
+      const alerts = [];
+      const today = getTodayStr();
+      const dormantLimit = Math.max(7, Number(officeSettings.dormantDays || 30));
+
+      // 1. Open Appeal Deadlines (within 15 days or expired)
+      allNonDeletedCases.forEach(c => {
+        if (c.appealDeadline && !c.appealFiled) {
+          const diff = daysDiffFromToday(c.appealDeadline);
+          if (diff !== null && diff <= 15) {
+            alerts.push({
+              type: "appeal", severity: diff <= 7 ? "red" : "warn", priority: diff <= 0 ? 1 : 2,
+              badge: diff < 0 ? `سقط منذ ${Math.abs(diff)} يوم` : diff === 0 ? "آخر يوم اليوم!" : `باقي ${diff} يوم`,
+              title: `⏰ ميعاد طعن: قضية ${c.caseNumber}/${c.caseYear}`,
+              desc: `${c.clientName} • ${(c.appealType || "طعن").split("|")[0]} — آخر موعد: ${c.appealDeadline}`,
+              caseId: c.id
+            });
+          }
+        }
+      });
+
+      // 2. Session Conflicts
+      getAllSessionConflictPairs().forEach(p => {
+        alerts.push({
+          type: "conflict", severity: "red", priority: 2,
+          badge: `تعارض يوم ${p.a.nextSession}`,
+          title: `⚠️ تعارض جلستين (${p.reason})`,
+          desc: `قضية ${p.a.caseNumber}/${p.a.caseYear} (${p.a.court}) ↔ قضية ${p.b.caseNumber}/${p.b.caseYear} (${p.b.court})${p.a.assignedToName ? " • 👨‍⚖️ " + p.a.assignedToName : ""}`,
+          caseId: p.a.id
+        });
+      });
+
+      // 3. Urgent Sessions & Overdue Tasks
+      allCases.filter(c => c.nextSession && c.nextSession <= today && c.status !== "منتهية").forEach(c => {
+        alerts.push({
+          type: "urgent", severity: "red", priority: 3,
+          badge: c.nextSession === today ? "جلسة اليوم" : "جلسة متأخرة",
+          title: `📅 قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`,
+          desc: `🏛️ ${c.court} ${c.sessionTime ? "• 🕘 " + c.sessionTime : ""} • التاريخ: ${c.nextSession}`,
+          caseId: c.id
+        });
+      });
+      allTasks.filter(t => !t.done && t.dueDate && t.dueDate <= today).forEach(t => {
+        alerts.push({
+          type: "urgent", severity: "warn", priority: 4,
+          badge: t.priority === "عاجل" ? "مهمة عاجلة" : "مهمة مستحقة",
+          title: `✅ ${t.title}`,
+          desc: `تاريخ الاستحقاق: ${t.dueDate}${t.assignedToName ? " • 👨‍⚖️ " + t.assignedToName : ""}`,
+          taskId: t.id
+        });
+      });
+
+      // 4. POA Expiry / Renewal Alerts
+      allClients.forEach(cl => {
+        if (cl.poaStatus === "ملغى" || cl.poaStatus === "يحتاج تجديد") {
+          alerts.push({
+            type: "poa", severity: cl.poaStatus === "ملغى" ? "red" : "warn", priority: 4,
+            badge: cl.poaStatus === "ملغى" ? "توكيل ملغى" : "يحتاج تجديد",
+            title: `📜 توكيل الموكل: ${cl.name}`,
+            desc: `رقم التوكيل: ${cl.poa || "غير مسجّل"} • موبايل: ${cl.phone || "—"}`,
+            clientId: cl.id
+          });
+        } else if (cl.poaExpiryDate) {
+          const diff = daysDiffFromToday(cl.poaExpiryDate);
+          if (diff !== null && diff <= 30) {
+            alerts.push({
+              type: "poa", severity: diff < 0 ? "red" : "warn", priority: 4,
+              badge: diff < 0 ? `منتهي منذ ${Math.abs(diff)} يوم` : `ينتهي خلال ${diff} يوم`,
+              title: `📜 صلاحية توكيل: ${cl.name}`,
+              desc: `توكيل رقم ${cl.poa || "—"} — تاريخ الانتهاء: ${cl.poaExpiryDate}`,
+              clientId: cl.id
+            });
+          }
+        }
+      });
+
+      // 5. Dormant Cases (no update for dormantLimit days)
+      allCases.forEach(c => {
+        const dDays = getCaseDormantDays(c);
+        if (dDays >= dormantLimit) {
+          alerts.push({
+            type: "dormant", severity: "warn", priority: 5,
+            badge: `نايمة منذ ${dDays} يوم`,
+            title: `💤 قضية نايمة: ${c.caseNumber}/${c.caseYear}`,
+            desc: `${c.clientName} • ${c.court} • آخر تحديث: ${getCaseLastActivityDate(c)}`,
+            caseId: c.id
+          });
+        }
+      });
+
+      alerts.sort((a, b) => a.priority - b.priority);
+      return alerts;
+    }
+
+    function syncAlertsUI() {
+      const alerts = collectSmartAlerts();
+      const dot = $("alertsBellCount");
+      if (dot) {
+        dot.textContent = alerts.length > 99 ? "99+" : String(alerts.length);
+        dot.classList.toggle("show", alerts.length > 0);
+      }
+      const criticalCount = alerts.filter(a => a.type === "appeal" || a.type === "conflict").length;
+      const strip = $("agendaCriticalStrip");
+      if (strip) {
+        if (criticalCount > 0) {
+          const aCount = alerts.filter(a => a.type === "appeal").length;
+          const cCount = alerts.filter(a => a.type === "conflict").length;
+          const parts = [];
+          if (aCount) parts.push(`${aCount} ميعاد طعن عاجل`);
+          if (cCount) parts.push(`${cCount} تعارض جلسات`);
+          $("agendaCriticalText").innerHTML = `🚨 <b>تنبيه حرج:</b> ${parts.join(" و ")}`;
+          strip.classList.add("show");
+        } else {
+          strip.classList.remove("show");
+        }
+      }
+      if ($("alertsModal")?.classList.contains("open")) renderAlertsModal();
+    }
+
+    function renderAlertsModal() {
+      const allA = collectSmartAlerts();
+      const list = allA.filter(a => alertFilter === "all" || a.type === alertFilter);
+      const box = $("alertsModalList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">لا توجد تنبيهات في هذا القسم حالياً ✨</div>`;
+        return;
+      }
+      box.innerHTML = list.map(a => `
+        <div class="staff-row" style="border-right:4px solid ${a.severity==='red'?'var(--red)':'var(--warn)'};">
+          <div class="staff-row-top">
+            <b style="font-size:0.86rem;">${esc(a.title)}</b>
+            <span class="badge ${a.severity==='red'?'badge-red':'badge-warn'}">${esc(a.badge)}</span>
+          </div>
+          <div class="helper-hint" style="margin:2px 0 8px;">${esc(a.desc)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${a.caseId ? `<button class="btn btn-primary btn-sm" onclick="app.closeModal('alertsModal');app.openCaseDetails('${esc(a.caseId)}')">👁️ فتح القضية</button>` : ''}
+            ${a.type === "appeal" && a.caseId ? `<button class="btn btn-blue btn-sm" onclick="app.addAppealToCalendar('${esc(a.caseId)}')">📅 موعد الطعن للتقويم</button>` : ''}
+            ${a.type === "appeal" && a.caseId && canEdit() ? `<button class="btn btn-green btn-sm" onclick="app.toggleAppealFiled('${esc(a.caseId)}', true)">✅ تم الطعن</button>` : ''}
+            ${a.clientId ? `<button class="btn btn-primary btn-sm" onclick="app.closeModal('alertsModal');app.openClientModal('${esc(a.clientId)}')">✏️ تعديل الموكل والتوكيل</button>` : ''}
+          </div>
+        </div>`).join("");
+    }
+
     function countdownBadge(dateStr) {
       if (!dateStr) return `<span class="badge badge-accent">غير محددة</span>`;
       const diff = Math.round((new Date(dateStr + "T00:00:00") - new Date(getTodayStr() + "T00:00:00")) / 86400000);
@@ -1372,7 +1893,7 @@
       clearListeners();
       currentUser = null; currentStaff = null; currentClient = null;
       allCasesRaw = []; allClientsRaw = []; allTasksRaw = [];
-      allCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = [];
+      allCases = []; archivedCases = []; allNonDeletedCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = [];
       undoStack = []; redoStack = []; autoSnapScheduled = false;
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "none";
@@ -1507,11 +2028,14 @@
 
       unsubscribers.push(onSnapshot(collection(db, "cases"), (snap) => {
         allCasesRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
-        allCases = allCasesRaw.filter(c => !c.deleted);
+        allNonDeletedCases = allCasesRaw.filter(c => !c.deleted);
+        allCases = allNonDeletedCases.filter(c => !c.archived);
+        archivedCases = allNonDeletedCases.filter(c => !!c.archived);
         renderAdminAll();
         syncBinCountUI();
         maybeRunDailyAutoSnapshot();
         if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
+        if (activeExecCaseId && $("executionModal").classList.contains("open")) window.app.renderExecStepsUI(activeExecCaseId);
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "clients"), (snap) => {
@@ -1567,7 +2091,7 @@
     function getClientCasesCount(client) {
       if (!client) return 0;
       const cPhone = normPhone(client.phone), cName = (client.name || "").trim();
-      return allCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName)).length;
+      return allNonDeletedCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName)).length;
     }
 
     function renderClientPortal() {
@@ -1626,8 +2150,8 @@
 
     function renderAdminAll() {
       const today = getTodayStr();
-      const totalFees = allCases.reduce((s,c) => s + Number(c.totalFees || 0), 0);
-      const paidFees = allCases.reduce((s,c) => s + Number(c.paidFees || 0), 0);
+      const totalFees = allNonDeletedCases.reduce((s,c) => s + Number(c.totalFees || 0), 0);
+      const paidFees = allNonDeletedCases.reduce((s,c) => s + Number(c.paidFees || 0), 0);
       const remainFees = Math.max(0, totalFees - paidFees);
       $("statTotalCases").textContent = allCases.length;
       $("statUrgentSessions").textContent = allCases.filter(c => c.nextSession && c.nextSession <= today && c.status !== "منتهية").length;
@@ -1636,25 +2160,34 @@
       $("feesTotal").textContent = formatMoney(totalFees);
       $("feesPaid").textContent = formatMoney(paidFees);
       $("feesRemain").textContent = formatMoney(remainFees);
-      $("feesExpenses").textContent = formatMoney(allCases.reduce((s,c) => s + Number(c.expenses || 0), 0));
-      renderAgenda(); renderCases(); renderClients(); renderTasks(); renderFees();
+      $("feesExpenses").textContent = formatMoney(allNonDeletedCases.reduce((s,c) => s + Number(c.expenses || 0), 0));
+      const archBtn = $("archivePillBtn");
+      if (archBtn) archBtn.textContent = `📦 الأرشيف (${archivedCases.length})`;
+      renderAgenda(); renderCases(); renderClients(); renderTasks(); renderFees(); syncAlertsUI();
     }
 
     function renderAgenda() {
       const today = getTodayStr(), isEd = canEdit();
+      const conflictIds = getConflictingCaseIdSet();
       const list = allCases
         .filter(c => c.nextSession && c.status !== "منتهية")
         .filter(c => agendaOwnerFilter === "all" || (currentStaff && c.assignedToUid === currentStaff.uid))
-        .sort((a,b) => a.nextSession.localeCompare(b.nextSession));
+        .sort((a,b) => (a.nextSession + (a.sessionTime || "")).localeCompare(b.nextSession + (b.sessionTime || "")));
       if (!list.length) { $("agendaList").innerHTML = `<div class="empty-state">لا توجد جلسات مجدولة حالياً في هذا العرض.</div>`; return; }
-      $("agendaList").innerHTML = list.map(c => `
-        <div class="card ${c.nextSession <= today ? 'urgent' : 'upcoming'}">
+      $("agendaList").innerHTML = list.map(c => {
+        const hasConf = conflictIds.has(c.id);
+        return `
+        <div class="card ${(c.nextSession <= today || hasConf) ? 'urgent' : 'upcoming'}">
           <div class="card-top">
             <div>
               <h3 class="card-title">قضية ${esc(c.caseNumber)} / ${esc(c.caseYear)} (${esc(c.caseType||'')})</h3>
-              <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'— '+esc(c.circuit):''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
+              <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'— '+esc(c.circuit):''} ${c.litigationDegree ? '• '+esc(c.litigationDegree) : ''} ${c.sessionTime ? '• 🕘 '+esc(c.sessionTime) : ''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
             </div>
-            ${countdownBadge(c.nextSession)}
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              ${countdownBadge(c.nextSession)}
+              ${hasConf ? `<span class="badge badge-red">⚠️ تعارض جلسة!</span>` : ''}
+              ${c.appealDeadline && !c.appealFiled ? appealBadge(c) : ''}
+            </div>
           </div>
           <div class="meta-grid"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div></div>
           <div class="progress-wrap"><div class="progress-head"><span>الإنجاز</span><span>${Number(c.progress||0)}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Number(c.progress||0)}%"></div></div></div>
@@ -1664,39 +2197,57 @@
             <button class="btn btn-secondary btn-sm" onclick="app.openCaseDetails('${c.id}')">📊 ملف القضية</button>
             ${c.clientPhone ? `<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${c.id}')">💬 واتساب</button>` : ''}
           </div>
-        </div>`).join("");
+        </div>`;
+      }).join("");
     }
 
     function renderCases() {
       const q = $("caseSearch").value.trim().toLowerCase();
       const isEd = canEdit(), isAd = canAdmin();
-      const filtered = allCases.filter(c => {
-        const matchStatus = caseFilterStatus === "all" ? true
+      const source = caseFilterStatus === "archived" ? archivedCases : allCases;
+      const dormantLimit = Math.max(7, Number(officeSettings.dormantDays || 30));
+      const filtered = source.filter(c => {
+        const matchStatus = caseFilterStatus === "all" || caseFilterStatus === "archived" ? true
           : caseFilterStatus === "mine" ? (currentStaff && c.assignedToUid === currentStaff.uid)
+          : caseFilterStatus === "execution" ? (c.status === "قيد التنفيذ" || (c.execution && c.execution.status === "جاري التنفيذ"))
+          : caseFilterStatus === "appeals" ? (!!c.appealDeadline && !c.appealFiled)
           : c.status === caseFilterStatus;
-        const matchQ = !q || `${c.caseNumber} ${c.caseYear} ${c.clientName} ${c.opponent} ${c.court} ${c.assignedToName||""} ${c.notes}`.toLowerCase().includes(q);
+        const matchQ = !q || `${c.caseNumber} ${c.caseYear} ${c.clientName} ${c.opponent} ${c.court} ${c.litigationDegree||""} ${c.assignedToName||""} ${c.archiveRef||""} ${c.notes}`.toLowerCase().includes(q);
         return matchStatus && matchQ;
       });
-      if (!filtered.length) { $("casesList").innerHTML = `<div class="empty-state">لا توجد قضايا مطابقة للبحث.</div>`; return; }
+      if (!filtered.length) {
+        $("casesList").innerHTML = `<div class="empty-state">${caseFilterStatus === "archived" ? "الأرشيف فارغ حالياً." : "لا توجد قضايا مطابقة للبحث."}</div>`;
+        return;
+      }
       $("casesList").innerHTML = filtered.map(c => {
         const stages = Array.isArray(c.stages) ? c.stages : [];
         const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
+        const dDays = getCaseDormantDays(c);
+        const execStatus = c.execution?.status;
         return `
           <div class="card">
             <div class="card-top">
               <div>
                 <h3 class="card-title">رقم ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.caseType||'')}</h3>
-                <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
+                <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''} ${c.litigationDegree?'• ⚖️ '+esc(c.litigationDegree):''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
               </div>
-              <span class="badge ${c.status==='منتهية'?'badge-green':c.status==='محجوزة للحكم'?'badge-blue':'badge-accent'}">${esc(c.status||'متداولة')}</span>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <span class="badge ${c.archived?'badge-warn':c.status==='منتهية'?'badge-green':c.status==='محجوزة للحكم'?'badge-blue':c.status==='قيد التنفيذ'?'badge-warn':'badge-accent'}">${c.archived ? '📦 مؤرشفة' : esc(c.status||'متداولة')}</span>
+                ${execStatus && execStatus !== 'لم يبدأ' ? `<span class="badge badge-blue">تنفيذ: ${esc(execStatus)}</span>` : ''}
+                ${appealBadge(c)}
+                ${dDays >= dormantLimit ? `<span class="badge badge-warn">💤 نايمة (${dDays} يوم)</span>` : ''}
+              </div>
             </div>
+            ${c.archived && c.archiveRef ? `<div class="helper-hint" style="margin:0 0 6px;">📦 رقم الصندوق/الدولاب: <b>${esc(c.archiveRef)}</b></div>` : ''}
             <div class="progress-wrap"><div class="progress-head"><span>الإنجاز (${stages.filter(s=>s.done).length}/${stages.length} خطوة)</span><span>${Number(c.progress||0)}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Number(c.progress||0)}%"></div></div></div>
-            <div class="meta-grid"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div><div class="meta-item"><span>الجلسة القادمة</span><b>${esc(c.nextSession||'غير محددة')}</b></div><div class="meta-item"><span>متبقي الأتعاب</span><b>${formatMoney(remain)} ج.م</b></div></div>
+            <div class="meta-grid"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div><div class="meta-item"><span>الجلسة القادمة</span><b>${esc(c.nextSession||'غير محددة')} ${c.sessionTime ? '('+esc(c.sessionTime)+')' : ''}</b></div><div class="meta-item"><span>متبقي الأتعاب</span><b>${formatMoney(remain)} ج.م</b></div></div>
             <div class="card-actions">
               <button class="btn btn-primary btn-sm" onclick="app.openCaseDetails('${c.id}')">👁️ الإنجاز والتقرير</button>
-              ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار</button>` : ''}
-              ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
+              ${isEd && !c.archived ? `<button class="btn btn-secondary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار</button>` : ''}
+              ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openExecutionModal('${c.id}')" title="متابعة تنفيذ الحكم">⚖️ تنفيذ</button>` : ''}
+              ${c.nextSession && !c.archived ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
               ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">✏️</button>` : ''}
+              ${isEd ? `<button class="btn btn-warn btn-sm" onclick="app.toggleArchiveCase('${c.id}')" title="${c.archived?'إخراج من الأرشيف':'نقل للأرشيف'}">${c.archived ? '📤' : '📦'}</button>` : ''}
               ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')" title="نقل لسلة المحذوفات">🗑️</button>` : ''}
             </div>
           </div>`;
@@ -1706,11 +2257,20 @@
     function renderClients() {
       const q = $("clientSearch").value.trim().toLowerCase();
       const isEd = canEdit(), isAd = canAdmin();
-      const filtered = allClients.filter(c => !q || `${c.name} ${c.phone} ${c.poa} ${c.notes}`.toLowerCase().includes(q));
+      const filtered = allClients.filter(c => !q || `${c.name} ${c.phone} ${c.poa} ${c.nationalId||""} ${c.notes}`.toLowerCase().includes(q));
       if (!filtered.length) { $("clientsList").innerHTML = `<div class="empty-state">لا يوجد موكلين مسجلين حالياً.</div>`; return; }
       $("clientsList").innerHTML = filtered.map(c => `
         <div class="card">
-          <div class="card-top"><div><h3 class="card-title">👤 ${esc(c.name)}</h3><div class="card-sub">📱 ${esc(c.phone||'—')} ${c.poa?'• توكيل: '+esc(c.poa):''}</div></div><span class="badge badge-accent">${getClientCasesCount(c)} قضية</span></div>
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">👤 ${esc(c.name)}</h3>
+              <div class="card-sub">📱 ${esc(c.phone||'—')} ${c.poa?'• توكيل: '+esc(c.poa):''} ${c.poaExpiryDate?'• ينتهي: '+esc(c.poaExpiryDate):''}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <span class="badge badge-accent">${getClientCasesCount(c)} قضية</span>
+              ${poaValidityBadge(c)}
+            </div>
+          </div>
           <div class="cred-box">🔐 <b>دخول الموكل:</b> رقم <code>${esc(c.phone)}</code> | ${c.authEmail ? '<span style="color:var(--green);font-weight:700;">حساب مشفّر ومؤمّن ✅</span>' : '<span style="color:var(--warn);font-weight:700;">يحتاج ترحيل من الإعدادات ⚠️</span>'}</div>
           ${c.notes ? `<div class="notes-box">${esc(c.notes)}</div>` : ''}
           <div class="card-actions">
@@ -1747,7 +2307,7 @@
 
     function renderFees() {
       const isEd = canEdit(), isAd = canAdmin();
-      const list = allCases.filter(c => {
+      const list = allNonDeletedCases.filter(c => {
         const total = Number(c.totalFees||0), paid = Number(c.paidFees||0), remain = Math.max(0, total - paid);
         return feesFilter === "remaining" ? remain > 0 : feesFilter === "paid" ? (total > 0 && remain === 0) : (total > 0 || paid > 0 || Number(c.expenses||0) > 0);
       });
@@ -1901,7 +2461,19 @@
     document.querySelectorAll("#taskFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#taskFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); taskFilter = p.dataset.filter; renderTasks(); }));
     document.querySelectorAll("#feesFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#feesFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); feesFilter = p.dataset.filter; renderFees(); }));
     document.querySelectorAll("#logFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#logFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); logFilter = p.dataset.log; renderActivityLogs(); }));
-    document.querySelectorAll("#binFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#binFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); binFilter = p.dataset.bin; renderRecycleBin(); }));
+    document.querySelectorAll("#alertsFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#alertsFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); alertFilter = p.dataset.alert; renderAlertsModal(); }));
+    ["caseJudgmentDate", "caseAppealType"].forEach(id => $(id).addEventListener("change", () => computeAppealDeadlineFromInputs("caseJudgmentDate", "caseAppealType", "caseAppealDeadline")));
+    ["decJudgmentDate", "decAppealType"].forEach(id => $(id).addEventListener("change", () => computeAppealDeadlineFromInputs("decJudgmentDate", "decAppealType", "decAppealDeadline")));
+    ["caseClientName", "caseClientPhone", "caseOpponent", "caseNextSession", "caseCourt", "caseAssignedTo", "caseSessionTime"].forEach(id => {
+      $(id).addEventListener("input", checkLiveCaseFormWarnings);
+      $(id).addEventListener("change", checkLiveCaseFormWarnings);
+    });
+    ["clientName", "clientPhone", "clientNationalId"].forEach(id => {
+      $(id).addEventListener("input", checkLiveClientConflict);
+      $(id).addEventListener("change", checkLiveClientConflict);
+    });
+    ["decNextDate", "decSessionTime"].forEach(id => $(id).addEventListener("change", checkLiveDecisionConflict));
+        document.querySelectorAll("#binFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#binFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); binFilter = p.dataset.bin; renderRecycleBin(); }));
     $("caseClientName").addEventListener("change", () => { const f = allClients.find(c => c.name === $("caseClientName").value.trim()); if (f && f.phone) $("caseClientPhone").value = f.phone; });
 
     // --- Form Submissions (with Real Undo/Redo History) ---
@@ -1913,11 +2485,20 @@
       const assignedUid = $("caseAssignedTo").value;
       const assignedObj = allStaff.find(u => u.uid === assignedUid);
       const data = {
-        caseNumber: $("caseNumber").value.trim(), caseYear: $("caseYear").value.trim(), caseType: $("caseType").value,
+        caseNumber: $("caseNumber").value.trim(), caseYear: $("caseYear").value.trim(),
+        litigationDegree: $("caseDegree").value || "أول درجة",
+        parentCaseId: $("caseParentId").value || "",
+        parentCaseLabel: $("caseParentLabel").value || "",
+        caseType: $("caseType").value,
         status: $("caseStatus").value, court: $("caseCourt").value.trim(), circuit: $("caseCircuit").value.trim(),
         clientName: $("caseClientName").value.trim(), clientPhone,
         clientAuthEmail: toClientAuthEmail(clientPhone),
-        clientRole: $("caseClientRole").value, opponent: $("caseOpponent").value.trim(), nextSession: $("caseNextSession").value,
+        clientRole: $("caseClientRole").value, opponent: $("caseOpponent").value.trim(),
+        nextSession: $("caseNextSession").value, sessionTime: $("caseSessionTime").value || "",
+        judgmentDate: $("caseJudgmentDate").value || "",
+        appealType: $("caseAppealType").value || "",
+        appealDeadline: $("caseAppealDeadline").value || "",
+        appealFiled: $("caseAppealFiled").checked,
         progress: Math.min(100, Math.max(0, Number($("caseProgress").value || 0))),
         assignedToUid: assignedUid || "", assignedToName: assignedObj ? (assignedObj.name || assignedObj.phone) : "",
         totalFees: Number($("caseTotalFees").value || 0), paidFees: Number($("casePaidFees").value || 0),
@@ -1989,6 +2570,9 @@
         const data = {
           name, phone, authEmail, hasAuthAccount: true,
           poa: $("clientPoa").value.trim(), poaType: $("clientPoaType").value,
+          poaStatus: $("clientPoaStatus").value || "ساري",
+          poaIssueDate: $("clientPoaIssueDate").value || "",
+          poaExpiryDate: $("clientPoaExpiryDate").value || "",
           nationalId: $("clientNationalId").value.trim(), docLink: $("clientDocLink").value.trim(),
           notes: $("clientNotes").value.trim(), updatedAt: new Date().toISOString()
         };
@@ -2031,18 +2615,60 @@
     $("decisionForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-      const id = $("decCaseId").value, c = allCases.find(x => x.id === id); if (!c) return;
+      const id = $("decCaseId").value, c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
       const text = $("decReportText").value.trim(), nextDate = $("decNextDate").value;
-      const before = cloneObj({ nextSession: c.nextSession || "", status: c.status || "متداولة", progress: Number(c.progress || 0), notes: c.notes || "", reports: c.reports || [] });
+      const nextTime = $("decSessionTime").value || "";
+      const jDate = $("decJudgmentDate").value || c.judgmentDate || "";
+      const aType = $("decAppealType").value || c.appealType || "";
+      const aDead = $("decAppealDeadline").value || c.appealDeadline || "";
+      const before = cloneObj({
+        nextSession: c.nextSession || "", sessionTime: c.sessionTime || "", status: c.status || "متداولة",
+        progress: Number(c.progress || 0), notes: c.notes || "", reports: c.reports || [],
+        judgmentDate: c.judgmentDate || "", appealType: c.appealType || "", appealDeadline: c.appealDeadline || ""
+      });
       const reports = [...(c.reports || []), { date: getTodayStr(), text, nextSession: nextDate, by: currentStaff.name || "" }];
-      const after = cloneObj({ nextSession: nextDate, status: $("decStatus").value, progress: Number($("decProgress").value || 0), notes: text, reports, updatedAt: new Date().toISOString() });
+      const after = cloneObj({
+        nextSession: nextDate, sessionTime: nextTime, status: $("decStatus").value,
+        progress: Number($("decProgress").value || 0), notes: text, reports,
+        judgmentDate: jDate, appealType: aType, appealDeadline: aDead,
+        updatedAt: new Date().toISOString()
+      });
       await updateDoc(doc(db, "cases", id), after);
       pushHistory(`قرار جلسة قضية ${c.caseNumber}/${c.caseYear}`,
         async () => { await updateDoc(doc(db, "cases", id), before); },
         async () => { await updateDoc(doc(db, "cases", id), after); }
       );
-      await logActivity("تعديل", "قرار جلسة", `قضية ${c.caseNumber}/${c.caseYear}`, `${text.slice(0, 70)}${nextDate ? ' | التالية: ' + nextDate : ''}`);
+      await logActivity("تعديل", "قرار جلسة", `قضية ${c.caseNumber}/${c.caseYear}`, `${text.slice(0, 70)}${nextDate ? ' | التالية: ' + nextDate : ''}${aDead ? ' | طعن حتى: ' + aDead : ''}`);
       showToast("تم تحديث الجلسة والتقرير", false, true); window.app.closeModal("decisionModal");
+    });
+
+    $("executionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+      const id = $("execCaseId").value, c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+      const prevExec = c.execution ? cloneObj(c.execution) : null;
+      const prevStatus = c.status || "متداولة";
+      const newExec = {
+        status: $("execStatus").value,
+        number: $("execNumber").value.trim(),
+        court: $("execCourt").value.trim(),
+        bailiff: $("execBailiff").value.trim(),
+        awardAmount: Number($("execAwardAmount").value || 0),
+        collectedAmount: Number($("execCollectedAmount").value || 0),
+        notes: $("execNotes").value.trim(),
+        steps: (c.execution && Array.isArray(c.execution.steps) && c.execution.steps.length) ? c.execution.steps : DEFAULT_EXEC_STEPS.map(s => ({ ...s }))
+      };
+      const nextCaseStatus = newExec.status === "جاري التنفيذ" ? "قيد التنفيذ" : (newExec.status === "تم التنفيذ بالكامل" ? "منتهية" : prevStatus);
+      const after = { execution: newExec, status: nextCaseStatus, updatedAt: new Date().toISOString() };
+      const before = { execution: prevExec || deleteField(), status: prevStatus };
+      await updateDoc(doc(db, "cases", id), after);
+      pushHistory(`تحديث تنفيذ قضية ${c.caseNumber}/${c.caseYear}`,
+        async () => { await updateDoc(doc(db, "cases", id), prevExec ? { execution: prevExec, status: prevStatus } : { execution: deleteField(), status: prevStatus }); },
+        async () => { await updateDoc(doc(db, "cases", id), after); }
+      );
+      await logActivity("تعديل", "متابعة تنفيذ حكم", `قضية ${c.caseNumber}/${c.caseYear}`, `حالة التنفيذ: ${newExec.status}`);
+      showToast("تم حفظ بيانات تنفيذ الحكم ⚖️", false, true);
+      window.app.renderExecStepsUI(id);
     });
 
     $("taskForm").addEventListener("submit", async (e) => {
@@ -2070,7 +2696,7 @@
     $("paymentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-      const id = $("payCaseId").value, c = allCases.find(x => x.id === id), amount = Number($("payAmount").value || 0);
+      const id = $("payCaseId").value, c = allNonDeletedCases.find(x => x.id === id), amount = Number($("payAmount").value || 0);
       if (!c || amount <= 0) return;
       const note = $("payNote").value.trim();
       const before = cloneObj({ paidFees: Number(c.paidFees || 0), payments: c.payments || [] });
@@ -2118,7 +2744,8 @@
       await setDoc(doc(db, "settings", "office"), {
         officeName: $("setOfficeName").value.trim() || "مكتب الصباغ للمحاماة", lawyerName: $("setLawyerName").value.trim(),
         phone: $("setOfficePhone").value.trim(), whatsapp: $("setOfficeWa").value.trim(), address: $("setOfficeAddress").value.trim(),
-        welcomeMsg: $("setWelcomeMsg").value.trim(), showFeesToClient: $("setShowFees").checked, showOpponentToClient: $("setShowOpponent").checked
+        welcomeMsg: $("setWelcomeMsg").value.trim(), showFeesToClient: $("setShowFees").checked, showOpponentToClient: $("setShowOpponent").checked,
+        dormantDays: Math.max(7, Math.min(365, Number($("setDormantDays").value || 30)))
       }, { merge: true });
       await logActivity("أمان", "تحديث إعدادات المكتب", $("setOfficeName").value.trim() || "إعدادات المكتب");
       showToast("تم حفظ بيانات المكتب");
@@ -2149,8 +2776,8 @@
     $("exportBackupBtn").addEventListener("click", () => window.app.downloadBackupNow());
 
     $("exportCsvBtn").addEventListener("click", () => {
-      const h = ["رقم القضية","السنة","النوع","الحالة","المحكمة","الموكل","الموبايل","الخصم","المحامي المسؤول","الجلسة","الإنجاز","الأتعاب","المدفوع","المتبقي"];
-      const r = allCases.map(c => [c.caseNumber,c.caseYear,c.caseType,c.status,c.court,c.clientName,c.clientPhone,c.opponent,c.assignedToName||"",c.nextSession,(c.progress||0)+"%",c.totalFees||0,c.paidFees||0,Math.max(0,(c.totalFees||0)-(c.paidFees||0))].map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(","));
+      const h = ["رقم القضية","السنة","الدرجة","النوع","الحالة","المحكمة","الموكل","الموبايل","الخصم","المحامي المسؤول","الجلسة","آخر موعد طعن","الإنجاز","الأتعاب","المدفوع","المتبقي"];
+      const r = allNonDeletedCases.map(c => [c.caseNumber,c.caseYear,c.litigationDegree||"أول درجة",c.caseType,c.archived?"مؤرشفة":c.status,c.court,c.clientName,c.clientPhone,c.opponent,c.assignedToName||"",c.nextSession,c.appealDeadline||"",(c.progress||0)+"%",c.totalFees||0,c.paidFees||0,Math.max(0,(c.totalFees||0)-(c.paidFees||0))].map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(","));
       const blob = new Blob(["\uFEFF" + h.join(",") + "\n" + r.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `el-sabbagh-cases-${getTodayStr()}.csv`; a.click();
       showToast("تم تصدير ملف إكسل");
@@ -2451,6 +3078,7 @@
         $("setOfficePhone").value = officeSettings.phone || ""; $("setOfficeWa").value = officeSettings.whatsapp || "";
         $("setOfficeAddress").value = officeSettings.address || ""; $("setWelcomeMsg").value = officeSettings.welcomeMsg || "";
         $("setShowFees").checked = officeSettings.showFeesToClient !== false; $("setShowOpponent").checked = officeSettings.showOpponentToClient !== false;
+        $("setDormantDays").value = officeSettings.dormantDays || 30;
         $("clientPortalLinkInput").value = getPortalUrl();
         window.uiApplyPrefs(); applyRoleVisibility(); syncBinCountUI();
         if (canAdmin()) renderAutoSnapshotsList();
@@ -2577,24 +3205,221 @@
       genClientPass() { $("clientPassword").value = String(Math.floor(100000 + Math.random() * 900000)); },
       genStaffPass() { $("newStaffPass").value = String(Math.floor(100000 + Math.random() * 900000)); },
       async logout() { clearListeners(); if (idleTimer) clearTimeout(idleTimer); await signOut(auth); showLoginScreen(); },
+      openAlertsModal() {
+        renderAlertsModal();
+        $("alertsModal").classList.add("open");
+      },
+      openConflictModal(prefill = "") {
+        $("conflictSearchInput").value = prefill;
+        if (prefill) this.runConflictSearch(prefill);
+        else $("conflictResultsBox").innerHTML = `<div class="empty-state">اكتب 3 حروف أو أرقام على الأقل لبدء الفحص الفوري.</div>`;
+        $("conflictModal").classList.add("open");
+        setTimeout(() => $("conflictSearchInput")?.focus(), 120);
+      },
+      runConflictSearch(val) {
+        const box = $("conflictResultsBox");
+        const q = String(val || "").trim();
+        if (q.length < 3 && normPhone(q).length < 5) {
+          box.innerHTML = `<div class="empty-state">اكتب 3 حروف أو أرقام على الأقل لبدء الفحص الفوري.</div>`;
+          return;
+        }
+        const res = findConflictMatches(q);
+        const total = res.asOpponent.length + res.asClient.length + res.clientRecords.length;
+        if (!total) {
+          box.innerHTML = `<div class="alert-box info show" style="border-right-color:var(--green);background:var(--green-soft);">✅ <b>لا يوجد أي تعارض مصالح مسجّل:</b> لم يظهر «${esc(q)}» كخصم أو موكل في أي قضية شغالة أو مؤرشفة بالمكتب.</div>`;
+          return;
+        }
+        let html = "";
+        if (res.asOpponent.length) {
+          html += `<div class="alert-box danger show">🚨 <b>تحذير تعارض مصالح!</b> ظهر هذا الاسم كـ <b>خصم</b> في ${res.asOpponent.length} قضية:</div>`;
+          html += res.asOpponent.map(c => `
+            <div class="staff-row" style="border-right:4px solid var(--red);">
+              <div class="staff-row-top"><b>قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} (${esc(c.litigationDegree||'أول درجة')})</b><span class="badge badge-red">ظهر كخصم</span></div>
+              <div class="helper-hint">الخصم: <b>${esc(c.opponent)}</b> • موكلنا: ${esc(c.clientName)} • ${esc(c.court)} ${c.archived ? '• 📦 مؤرشفة' : ''}</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="app.closeModal('conflictModal');app.openCaseDetails('${esc(c.id)}')">👁️ فتح الملف</button>
+            </div>`).join("");
+        }
+        if (res.clientRecords.length || res.asClient.length) {
+          html += `<div class="alert-box info show" style="margin-top:8px;">👤 <b>مسجّل كموكل بالمكتب:</b> (${res.clientRecords.length} ملف موكل | ${res.asClient.length} قضية)</div>`;
+          html += res.asClient.map(c => `
+            <div class="staff-row" style="border-right:4px solid var(--blue);">
+              <div class="staff-row-top"><b>قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.clientName)}</b><span class="badge badge-blue">موكلنا</span></div>
+              <div class="helper-hint">الخصم: ${esc(c.opponent||'—')} • ${esc(c.court)} ${c.archived ? '• 📦 مؤرشفة' : ''}</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="app.closeModal('conflictModal');app.openCaseDetails('${esc(c.id)}')">👁️ فتح الملف</button>
+            </div>`).join("");
+        }
+        box.innerHTML = html;
+      },
+      openExecutionModal(id) {
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        activeExecCaseId = id;
+        const ex = c.execution || {};
+        $("execCaseId").value = id;
+        $("execCaseLabel").textContent = `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName} ضد ${c.opponent || "—"}`;
+        $("execStatus").value = ex.status || "لم يبدأ";
+        $("execNumber").value = ex.number || "";
+        $("execCourt").value = ex.court || "";
+        $("execBailiff").value = ex.bailiff || "";
+        $("execAwardAmount").value = ex.awardAmount || 0;
+        $("execCollectedAmount").value = ex.collectedAmount || 0;
+        $("execNotes").value = ex.notes || "";
+        this.renderExecStepsUI(id);
+        $("executionModal").classList.add("open");
+      },
+      renderExecStepsUI(id) {
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const isEd = canEdit();
+        const steps = (c.execution && Array.isArray(c.execution.steps) && c.execution.steps.length) ? c.execution.steps : DEFAULT_EXEC_STEPS;
+        const doneCount = steps.filter(s => s.done).length;
+        const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
+        $("execStepsContainer").innerHTML = `
+          <div class="progress-wrap" style="margin-top:0;"><div class="progress-head"><span>تقدم إجراءات التنفيذ (${doneCount}/${steps.length})</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+          ${steps.map((s, i) => `
+            <div class="stage-item ${s.done?'done':''}">
+              <div class="stage-left">
+                <input type="checkbox" ${s.done?'checked':''} ${isEd?'':'disabled'} onchange="app.toggleExecStep('${id}', ${i}, this.checked)" />
+                <span class="stage-text">${esc(s.text)}</span>
+              </div>
+              ${isEd ? `<button class="btn btn-red btn-sm" onclick="app.deleteExecStep('${id}', ${i})">✕</button>` : ''}
+            </div>`).join("")}`;
+      },
+      async toggleExecStep(id, idx, done) {
+        if (!canEdit()) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const prevExec = c.execution ? cloneObj(c.execution) : null;
+        const ex = c.execution ? cloneObj(c.execution) : { status: "جاري التنفيذ", number: "", court: "", bailiff: "", awardAmount: 0, collectedAmount: 0, notes: "", steps: DEFAULT_EXEC_STEPS.map(s => ({ ...s })) };
+        if (!Array.isArray(ex.steps) || !ex.steps.length) ex.steps = DEFAULT_EXEC_STEPS.map(s => ({ ...s }));
+        if (!ex.steps[idx]) return;
+        ex.steps[idx].done = done;
+        await updateDoc(doc(db, "cases", id), { execution: ex, updatedAt: new Date().toISOString() });
+        pushHistory(`خطوة تنفيذ (${c.caseNumber}/${c.caseYear})`,
+          async () => { await updateDoc(doc(db, "cases", id), prevExec ? { execution: prevExec } : { execution: deleteField() }); },
+          async () => { await updateDoc(doc(db, "cases", id), { execution: ex }); }
+        );
+        this.renderExecStepsUI(id);
+        showToast(done ? "تم إنجاز خطوة التنفيذ ✅" : "تم إلغاء تحديد الخطوة", false, true);
+      },
+      async addExecStep() {
+        if (!canEdit() || !activeExecCaseId) return;
+        const txt = $("newExecStepInput").value.trim(); if (!txt) return;
+        const id = activeExecCaseId, c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const prevExec = c.execution ? cloneObj(c.execution) : null;
+        const ex = c.execution ? cloneObj(c.execution) : { status: "جاري التنفيذ", number: "", court: "", bailiff: "", awardAmount: 0, collectedAmount: 0, notes: "", steps: DEFAULT_EXEC_STEPS.map(s => ({ ...s })) };
+        if (!Array.isArray(ex.steps)) ex.steps = DEFAULT_EXEC_STEPS.map(s => ({ ...s }));
+        ex.steps.push({ text: txt, done: false });
+        await updateDoc(doc(db, "cases", id), { execution: ex, updatedAt: new Date().toISOString() });
+        $("newExecStepInput").value = "";
+        pushHistory(`إضافة إجراء تنفيذ: ${txt.slice(0, 25)}`,
+          async () => { await updateDoc(doc(db, "cases", id), prevExec ? { execution: prevExec } : { execution: deleteField() }); },
+          async () => { await updateDoc(doc(db, "cases", id), { execution: ex }); }
+        );
+        this.renderExecStepsUI(id);
+        showToast("تمت إضافة إجراء التنفيذ", false, true);
+      },
+      async deleteExecStep(id, idx) {
+        if (!canEdit()) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c || !c.execution || !Array.isArray(c.execution.steps)) return;
+        const prevExec = cloneObj(c.execution);
+        const ex = cloneObj(c.execution);
+        ex.steps = ex.steps.filter((_, i) => i !== idx);
+        await updateDoc(doc(db, "cases", id), { execution: ex, updatedAt: new Date().toISOString() });
+        pushHistory(`حذف خطوة تنفيذ`,
+          async () => { await updateDoc(doc(db, "cases", id), { execution: prevExec }); },
+          async () => { await updateDoc(doc(db, "cases", id), { execution: ex }); }
+        );
+        this.renderExecStepsUI(id);
+        showToast("تم حذف خطوة التنفيذ", false, true);
+      },
+      async toggleAppealFiled(id, filed) {
+        if (!canEdit()) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const prev = !!c.appealFiled;
+        await updateDoc(doc(db, "cases", id), { appealFiled: filed, updatedAt: new Date().toISOString() });
+        pushHistory(`${filed ? "تأكيد تقديم الطعن" : "إعادة فتح تنبيه الطعن"} (${c.caseNumber}/${c.caseYear})`,
+          async () => { await updateDoc(doc(db, "cases", id), { appealFiled: prev }); },
+          async () => { await updateDoc(doc(db, "cases", id), { appealFiled: filed }); }
+        );
+        await logActivity("تعديل", filed ? "تم تقديم الطعن" : "إعادة فتح ميعاد الطعن", `قضية ${c.caseNumber}/${c.caseYear}`);
+        showToast(filed ? "✅ تم تسجيل تقديم الطعن وإيقاف التنبيه" : "تم إعادة تفعيل تنبيه ميعاد الطعن", false, true);
+      },
+      async toggleArchiveCase(id) {
+        if (!canEdit()) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const goingToArchive = !c.archived;
+        let archiveRef = c.archiveRef || "";
+        if (goingToArchive) {
+          const inp = prompt("نقل القضية للأرشيف — يمكنك كتابة رقم الدولاب / الصندوق الورقي (أو اتركه فارغاً):", archiveRef);
+          if (inp === null) return;
+          archiveRef = inp.trim();
+        }
+        const before = { archived: !!c.archived, archivedAt: c.archivedAt || "", archiveRef: c.archiveRef || "" };
+        const after = goingToArchive
+          ? { archived: true, archivedAt: new Date().toISOString(), archiveRef, updatedAt: new Date().toISOString() }
+          : { archived: false, archivedAt: "", updatedAt: new Date().toISOString() };
+        await updateDoc(doc(db, "cases", id), after);
+        pushHistory(`${goingToArchive ? "أرشفة" : "إخراج من الأرشيف"} قضية ${c.caseNumber}/${c.caseYear}`,
+          async () => { await updateDoc(doc(db, "cases", id), before); },
+          async () => { await updateDoc(doc(db, "cases", id), after); }
+        );
+        await logActivity("تعديل", goingToArchive ? "أرشفة قضية" : "إخراج قضية من الأرشيف", `قضية ${c.caseNumber}/${c.caseYear}`, archiveRef ? `مكان الحفظ: ${archiveRef}` : "");
+        showToast(goingToArchive ? "📦 تم نقل القضية إلى الأرشيف" : "📤 تم إعادة القضية للقضايا الشغالة", false, true);
+      },
+      escalateCase(id) {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
+        const curDeg = c.litigationDegree || "أول درجة";
+        const nextDeg = curDeg === "أول درجة" ? "استئناف" : curDeg === "معارضة" ? "استئناف" : curDeg === "استئناف" ? "نقض" : "نقض";
+        this.closeModal("caseDetailsModal");
+        this.openCaseModal("");
+        $("caseModalTitle").textContent = `⬆️ تصعيد القضية إلى درجة: ${nextDeg}`;
+        $("caseParentId").value = c.id;
+        $("caseParentLabel").value = `${curDeg} رقم ${c.caseNumber}/${c.caseYear}`;
+        $("caseEscalationBanner").innerHTML = `🔗 <b>مرتبطة تلقائياً بدرجة سابقة:</b> ${esc(curDeg)} رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} (${esc(c.court)})`;
+        $("caseEscalationBanner").classList.add("show");
+        $("caseDegree").value = nextDeg;
+        $("caseType").value = c.caseType || "مدني";
+        $("caseClientName").value = c.clientName || "";
+        $("caseClientPhone").value = c.clientPhone || "";
+        $("caseClientRole").value = nextDeg === "استئناف" ? "مستأنف" : nextDeg === "نقض" ? "طاعن" : (c.clientRole || "مدعي");
+        $("caseOpponent").value = c.opponent || "";
+        $("caseAssignedTo").value = c.assignedToUid || "";
+        $("caseNotes").value = `تصعيد من قضية ${curDeg} رقم ${c.caseNumber}/${c.caseYear} — ${c.court}`;
+        checkLiveCaseFormWarnings();
+      },
       openCaseModal(id = "") {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-        $("caseForm").reset(); $("caseId").value = id; populateStaffDropdowns();
+        $("caseForm").reset(); $("caseId").value = id;
+        $("caseParentId").value = ""; $("caseParentLabel").value = "";
+        $("caseEscalationBanner").classList.remove("show");
+        $("caseConflictAlert").classList.remove("show");
+        $("caseSessionConflictAlert").classList.remove("show");
+        populateStaffDropdowns();
         if (id) {
-          const c = allCases.find(x => x.id === id); if (!c) return;
+          const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
           $("caseModalTitle").textContent = "تعديل القضية";
           $("caseNumber").value = c.caseNumber||""; $("caseYear").value = c.caseYear||new Date().getFullYear();
+          $("caseDegree").value = c.litigationDegree||"أول درجة";
+          $("caseParentId").value = c.parentCaseId||""; $("caseParentLabel").value = c.parentCaseLabel||"";
+          if (c.parentCaseLabel) {
+            $("caseEscalationBanner").innerHTML = `🔗 مرتبطة بدرجة سابقة: <b>${esc(c.parentCaseLabel)}</b>`;
+            $("caseEscalationBanner").classList.add("show");
+          }
           $("caseType").value = c.caseType||"مدني"; $("caseStatus").value = c.status||"متداولة";
           $("caseCourt").value = c.court||""; $("caseCircuit").value = c.circuit||"";
           $("caseClientName").value = c.clientName||""; $("caseClientPhone").value = c.clientPhone||"";
           $("caseClientRole").value = c.clientRole||"مدعي"; $("caseOpponent").value = c.opponent||"";
-          $("caseNextSession").value = c.nextSession||""; $("caseProgress").value = c.progress??0;
+          $("caseNextSession").value = c.nextSession||""; $("caseSessionTime").value = c.sessionTime||"";
+          $("caseJudgmentDate").value = c.judgmentDate||""; $("caseAppealType").value = c.appealType||"";
+          $("caseAppealDeadline").value = c.appealDeadline||""; $("caseAppealFiled").checked = !!c.appealFiled;
+          $("caseProgress").value = c.progress??0;
           $("caseAssignedTo").value = c.assignedToUid||"";
           $("caseTotalFees").value = c.totalFees||0; $("casePaidFees").value = c.paidFees||0;
           $("caseExpenses").value = c.expenses||0; $("caseDocLink").value = c.docLink||""; $("caseNotes").value = c.notes||"";
+          checkLiveCaseFormWarnings();
         } else {
           $("caseModalTitle").textContent = "إضافة قضية جديدة";
           $("caseYear").value = new Date().getFullYear(); $("caseProgress").value = 15;
+          $("caseDegree").value = "أول درجة";
           if (currentStaff) $("caseAssignedTo").value = currentStaff.uid;
         }
         $("caseModal").classList.add("open");
@@ -2602,6 +3427,7 @@
       openClientModal(id = "") {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         $("clientForm").reset(); $("clientId").value = id;
+        $("clientConflictAlert").classList.remove("show");
         if (id) {
           const c = allClients.find(x => x.id === id); if (!c) return;
           $("clientModalTitle").textContent = "تعديل بيانات الموكل";
@@ -2609,10 +3435,14 @@
           $("clientPassword").value = ""; $("clientPassword").required = false;
           $("clientPassHint").textContent = "اتركها فارغة للإبقاء على كلمة المرور المشفّرة الحالية.";
           $("clientPoa").value = c.poa||""; $("clientPoaType").value = c.poaType||"توكيل عام قضايا";
+          $("clientPoaStatus").value = c.poaStatus||"ساري";
+          $("clientPoaIssueDate").value = c.poaIssueDate||""; $("clientPoaExpiryDate").value = c.poaExpiryDate||"";
           $("clientNationalId").value = c.nationalId||""; $("clientDocLink").value = c.docLink||""; $("clientNotes").value = c.notes||"";
+          checkLiveClientConflict();
         } else {
           $("clientModalTitle").textContent = "إضافة موكل وحساب متابعة";
           $("clientPassword").required = true;
+          $("clientPoaStatus").value = "ساري";
           $("clientPassHint").textContent = "تُشفّر فوراً في نظام الأمان ولا تُحفظ كنص مكشوف.";
           this.genClientPass();
         }
@@ -2620,10 +3450,14 @@
       },
       openDecisionModal(id) {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-        const c = allCases.find(x => x.id === id); if (!c) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         $("decCaseId").value = id; $("decCaseLabel").textContent = `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
-        $("decNextDate").value = c.nextSession||""; $("decStatus").value = c.status||"متداولة";
+        $("decNextDate").value = c.nextSession||""; $("decSessionTime").value = c.sessionTime||"";
+        $("decStatus").value = c.status||"متداولة";
+        $("decJudgmentDate").value = c.judgmentDate||""; $("decAppealType").value = c.appealType||""; $("decAppealDeadline").value = c.appealDeadline||"";
         $("decProgress").value = c.progress??0; $("decProgVal").textContent = (c.progress??0)+"%"; $("decReportText").value = "";
+        $("decSessionConflictAlert").classList.remove("show");
+        checkLiveDecisionConflict();
         $("decisionModal").classList.add("open");
       },
       openTaskModal() {
@@ -2635,33 +3469,84 @@
       },
       openPaymentModal(id) {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-        const c = allCases.find(x => x.id === id); if (!c) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         $("payCaseId").value = id; $("payCaseLabel").textContent = `${c.clientName} — المتبقي: ${formatMoney(Math.max(0,(c.totalFees||0)-(c.paidFees||0)))} ج.م`;
         $("payAmount").value = ""; $("payDate").value = getTodayStr(); $("payNote").value = ""; $("paymentModal").classList.add("open");
       },
       openCaseDetails(id) {
-        const c = allCases.find(x => x.id === id); if (!c) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         activeDetailsCaseId = id;
         const isEd = canEdit();
         const stages = Array.isArray(c.stages) ? c.stages : [], reports = Array.isArray(c.reports) ? [...c.reports].reverse() : [], prog = Number(c.progress||0);
-        $("detTitle").textContent = `ملف قضية ${c.caseNumber} / ${c.caseYear}`;
+        // Build related degree chain (parent + children)
+        const parentCase = c.parentCaseId ? allNonDeletedCases.find(x => x.id === c.parentCaseId) : null;
+        const childCases = allNonDeletedCases.filter(x => x.parentCaseId === c.id);
+        const ex = c.execution || null;
+        const exSteps = ex && Array.isArray(ex.steps) ? ex.steps : [];
+        const exDone = exSteps.filter(s => s.done).length;
+        $("detTitle").textContent = `ملف قضية ${c.caseNumber} / ${c.caseYear} (${c.litigationDegree || 'أول درجة'})`;
         $("detContent").innerHTML = `
           <div class="meta-grid" style="margin-top:0;">
             <div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div>
             <div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div>
-            <div class="meta-item"><span>المحكمة</span><b>${esc(c.court)}</b></div>
-            <div class="meta-item"><span>الجلسة</span>${countdownBadge(c.nextSession)}</div>
-            ${c.assignedToName ? `<div class="meta-item"><span>المحامي المسؤول</span><b>👨‍⚖️ ${esc(c.assignedToName)}</b></div>` : ''}
+            <div class="meta-item"><span>المحكمة</span><b>${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''}</b></div>
+            <div class="meta-item"><span>الجلسة</span>${countdownBadge(c.nextSession)} ${c.sessionTime ? `<div style="font-size:0.74rem;margin-top:2px;">🕘 ${esc(c.sessionTime)}</div>` : ''}</div>
+            <div class="meta-item"><span>درجة التقاضي</span><b>⚖️ ${esc(c.litigationDegree || 'أول درجة')}</b></div>
+            ${c.assignedToName ? `<div class="meta-item"><span>المحامي المسؤول</span><b>👨‍⚖️ ${esc(c.assignedToName)}</b></div>` : `<div class="meta-item"><span>الحالة</span><b>${c.archived ? '📦 مؤرشفة' : esc(c.status||'متداولة')}</b></div>`}
           </div>
+
+          <div class="setting-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <h4 style="margin:0;">🏛️ درجات التقاضي والتصعيد</h4>
+              ${isEd ? `<button class="btn btn-primary btn-sm" onclick="app.escalateCase('${id}')">⬆️ تصعيد لدرجة أعلى</button>` : ''}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${parentCase ? `<button class="degree-chip" onclick="app.openCaseDetails('${esc(parentCase.id)}')">⬇️ ${esc(parentCase.litigationDegree||'سابقة')} (${esc(parentCase.caseNumber)}/${esc(parentCase.caseYear)})</button>` : (c.parentCaseLabel ? `<span class="degree-chip">🔗 ${esc(c.parentCaseLabel)}</span>` : '')}
+              <span class="degree-chip current">● ${esc(c.litigationDegree||'أول درجة')} (${esc(c.caseNumber)}/${esc(c.caseYear)})</span>
+              ${childCases.map(ch => `<button class="degree-chip" onclick="app.openCaseDetails('${esc(ch.id)}')">⬆️ ${esc(ch.litigationDegree||'تصعيد')} (${esc(ch.caseNumber)}/${esc(ch.caseYear)})</button>`).join("")}
+            </div>
+          </div>
+
+          ${c.appealDeadline ? `
+          <div class="setting-block" style="border-right:4px solid ${c.appealFiled ? 'var(--green)' : 'var(--red)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <h4 style="margin:0;">⏰ ميعاد الطعن</h4>
+              ${appealBadge(c)}
+            </div>
+            <div class="helper-hint" style="margin-bottom:8px;">
+              ${c.judgmentDate ? `تاريخ الحكم: <b>${esc(c.judgmentDate)}</b> • ` : ''}
+              النوع: <b>${esc((c.appealType||'طعن').split('|')[0])}</b> • آخر موعد: <b>${esc(c.appealDeadline)}</b>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-blue btn-sm" onclick="app.addAppealToCalendar('${id}')">📅 موعد الطعن للتقويم</button>
+              ${isEd ? `<button class="btn ${c.appealFiled ? 'btn-secondary' : 'btn-green'} btn-sm" onclick="app.toggleAppealFiled('${id}', ${!c.appealFiled})">${c.appealFiled ? 'إعادة تفعيل التنبيه' : '✅ تم تقديم الطعن'}</button>` : ''}
+            </div>
+          </div>` : ''}
+
+          <div class="setting-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div>
+                <h4 style="margin:0 0 4px;">⚖️ تنفيذ الحكم</h4>
+                <div class="helper-hint" style="margin:0;">${ex ? `الحالة: <b>${esc(ex.status||'لم يبدأ')}</b> ${ex.number ? '• ملف: '+esc(ex.number) : ''} ${exSteps.length ? `• الإجراءات: ${exDone}/${exSteps.length}` : ''} ${ex.awardAmount ? `• محصّل: ${formatMoney(ex.collectedAmount||0)} / ${formatMoney(ex.awardAmount)} ج.م` : ''}` : 'لم يتم فتح ملف تنفيذ لهذا الحكم بعد.'}</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="app.openExecutionModal('${id}')">${ex ? 'إدارة التنفيذ' : '+ فتح ملف تنفيذ'}</button>
+            </div>
+          </div>
+
           <div class="setting-block"><div class="progress-head"><span>📊 نسبة الإنجاز</span><span>${prog}%</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${prog}%"></div></div>${isEd ? `<input type="range" min="0" max="100" step="5" value="${prog}" onchange="app.updateCaseProgress('${id}', this.value)" />` : ''}</div>
           <div class="setting-block"><h4>✅ مراحل الإنجاز</h4>${stages.map((s,i)=>`<div class="stage-item ${s.done?'done':''}"><div class="stage-left"><input type="checkbox" ${s.done?'checked':''} ${isEd?'':'disabled'} onchange="app.toggleStage('${id}',${i},this.checked)" /><span class="stage-text">${esc(s.text)}</span></div>${isEd ? `<button class="btn btn-red btn-sm" onclick="app.deleteStage('${id}',${i})">✕</button>` : ''}</div>`).join("")}${isEd ? `<div class="input-row" style="margin-top:8px;"><input type="text" id="newStageInput" placeholder="أضف خطوة جديدة..." /><button class="btn btn-primary btn-sm" onclick="app.addStage('${id}')">إضافة</button></div>` : ''}</div>
           <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
-          <div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>${c.nextSession?`<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${id}')">📅 إضافة للتقويم</button>`:''}${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 إرسال واتساب</button>`:''}</div>`;
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>
+            ${c.nextSession?`<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${id}')">📅 للتقويم</button>`:''}
+            ${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 واتساب</button>`:''}
+            ${isEd?`<button class="btn btn-warn btn-sm" onclick="app.toggleArchiveCase('${id}')">${c.archived ? '📤 إخراج من الأرشيف' : '📦 نقل للأرشيف'}</button>`:''}
+          </div>`;
         $("caseDetailsModal").classList.add("open");
       },
       async updateCaseProgress(id, val) {
         if (!canEdit()) return;
-        const c = allCases.find(x => x.id === id); if (!c) return;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         const prevVal = Number(c.progress || 0), newVal = Number(val);
         await updateDoc(doc(db, "cases", id), { progress: newVal, updatedAt: new Date().toISOString() });
         pushHistory(`نسبة إنجاز قضية ${c.caseNumber}/${c.caseYear} (${newVal}%)`,
@@ -2673,7 +3558,7 @@
       },
       async toggleStage(id, idx, done) {
         if (!canEdit()) return;
-        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if (!c) return;
         const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
         const st = (c.stages||[]).map(s=>({...s})); if(!st[idx]) return;
         st[idx].done = done;
@@ -2688,7 +3573,7 @@
       async addStage(id) {
         if (!canEdit()) return;
         const txt = $("newStageInput").value.trim(); if(!txt) return;
-        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if (!c) return;
         const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
         const st = [...(c.stages||[]), { text: txt, done: false }];
         const after = cloneObj({ stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
@@ -2701,7 +3586,7 @@
       },
       async deleteStage(id, idx) {
         if (!canEdit()) return;
-        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if (!c) return;
         const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
         const st = (c.stages||[]).filter((_,i)=>i!==idx);
         const after = cloneObj({ stages: st, progress: st.length?Math.round((st.filter(s=>s.done).length/st.length)*100):0 });
@@ -2715,7 +3600,7 @@
       async addQuickReport(id) {
         if (!canEdit()) return;
         const txt = $("quickReportInput").value.trim(); if(!txt) return;
-        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if (!c) return;
         const before = cloneObj({ reports: c.reports || [], notes: c.notes || "" });
         const after = cloneObj({ reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"", by: currentStaff.name || "" }], notes: txt });
         await updateDoc(doc(db, "cases", id), after);
@@ -2736,32 +3621,90 @@
         navigator.clipboard.writeText(`الرابط: ${getPortalUrl()}\nرقم الدخول: ${c.phone}`);
         showToast("تم نسخ رابط ورقم دخول الموكل");
       },
-      addToPhoneCalendar(id) {
-        const c = allCases.find(x => x.id === id);
-        if (!c || !c.nextSession) return showToast("لا يوجد تاريخ جلسة محدد لهذه القضية", true);
-        const dt = c.nextSession.replace(/-/g, "");
-        const dObj = new Date(c.nextSession + "T00:00:00"); dObj.setDate(dObj.getDate() + 1);
-        const dtNext = `${dObj.getFullYear()}${String(dObj.getMonth()+1).padStart(2,"0")}${String(dObj.getDate()).padStart(2,"0")}`;
-        const title = `جلسة قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
-        const location = `${c.court || ""}${c.circuit ? " - " + c.circuit : ""}`;
-        const desc = `الموكل: ${c.clientName || ""} | الخصم: ${c.opponent || "—"}\nنوع القضية: ${c.caseType || ""}\nآخر تقرير: ${c.notes || "—"}`;
+      _buildIcsEvent(uid, dateStr, timeStr, title, location, desc, alarms = ["-P1D", "PT8H"]) {
+        const dt = dateStr.replace(/-/g, "");
         const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
         const escIcs = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-        const ics = [
-          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//El-Sabbagh Law Office//AR", "BEGIN:VEVENT",
-          `UID:sabbagh-${c.id}-${dt}@elsabbagh.app`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${dt}`, `DTEND;VALUE=DATE:${dtNext}`,
-          `SUMMARY:${escIcs(title)}`, `LOCATION:${escIcs(location)}`, `DESCRIPTION:${escIcs(desc)}`,
-          "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:تذكير غداً: ${escIcs(title)}`, "END:VALARM",
-          "BEGIN:VALARM", "TRIGGER:PT8H", "ACTION:DISPLAY", `DESCRIPTION:جلسة اليوم: ${escIcs(title)}`, "END:VALARM",
-          "END:VEVENT", "END:VCALENDAR"
-        ].join("\r\n");
+        let startLine, endLine;
+        if (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) {
+          const [hh, mm] = timeStr.split(":").map(Number);
+          const endH = String((hh + 1) % 24).padStart(2, "0");
+          startLine = `DTSTART:${dt}T${String(hh).padStart(2,"0")}${String(mm).padStart(2,"0")}00`;
+          endLine = `DTEND:${dt}T${endH}${String(mm).padStart(2,"0")}00`;
+        } else {
+          const dObj = new Date(dateStr + "T00:00:00"); dObj.setDate(dObj.getDate() + 1);
+          const dtNext = `${dObj.getFullYear()}${String(dObj.getMonth()+1).padStart(2,"0")}${String(dObj.getDate()).padStart(2,"0")}`;
+          startLine = `DTSTART;VALUE=DATE:${dt}`;
+          endLine = `DTEND;VALUE=DATE:${dtNext}`;
+        }
+        const lines = [
+          "BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${stamp}`, startLine, endLine,
+          `SUMMARY:${escIcs(title)}`, `LOCATION:${escIcs(location)}`, `DESCRIPTION:${escIcs(desc)}`
+        ];
+        alarms.forEach(tr => {
+          lines.push("BEGIN:VALARM", `TRIGGER:${tr}`, "ACTION:DISPLAY", `DESCRIPTION:تذكير: ${escIcs(title)}`, "END:VALARM");
+        });
+        lines.push("END:VEVENT");
+        return lines;
+      },
+      _downloadIcs(eventLinesArray, filename) {
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//El-Sabbagh Law Office//AR", ...eventLinesArray, "END:VCALENDAR"].join("\r\n");
         const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `session-${c.caseNumber}-${c.caseYear}.ics`;
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
         document.body.appendChild(a); a.click(); a.remove();
+      },
+      addToPhoneCalendar(id) {
+        const c = allNonDeletedCases.find(x => x.id === id);
+        if (!c || !c.nextSession) return showToast("لا يوجد تاريخ جلسة محدد لهذه القضية", true);
+        const title = `جلسة قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
+        const location = `${c.court || ""}${c.circuit ? " - " + c.circuit : ""}`;
+        const desc = `الموكل: ${c.clientName || ""} | الخصم: ${c.opponent || "—"}\nدرجة التقاضي: ${c.litigationDegree || "أول درجة"}\nآخر تقرير: ${c.notes || "—"}`;
+        const ev = this._buildIcsEvent(`sabbagh-${c.id}-${c.nextSession}@elsabbagh.app`, c.nextSession, c.sessionTime || "", title, location, desc);
+        this._downloadIcs(ev, `session-${c.caseNumber}-${c.caseYear}.ics`);
         showToast("تم تجهيز حدث التقويم مع تنبيه قبل الجلسة بيوم");
       },
+      addAppealToCalendar(id) {
+        const c = allNonDeletedCases.find(x => x.id === id);
+        if (!c || !c.appealDeadline) return showToast("لا يوجد ميعاد طعن محدد لهذه القضية", true);
+        const aName = (c.appealType || "طعن").split("|")[0];
+        const title = `🚨 آخر موعد ${aName} — قضية ${c.caseNumber}/${c.caseYear} (${c.clientName})`;
+        const location = c.court || "";
+        const desc = `تنبيه حرج لآخر ميعاد طعن!\nالموكل: ${c.clientName}\nتاريخ الحكم: ${c.judgmentDate || "—"}\nآخر موعد: ${c.appealDeadline}`;
+        const ev = this._buildIcsEvent(`sabbagh-appeal-${c.id}-${c.appealDeadline}@elsabbagh.app`, c.appealDeadline, "", title, location, desc, ["-P7D", "-P3D", "-P1D"]);
+        this._downloadIcs(ev, `appeal-${c.caseNumber}-${c.caseYear}.ics`);
+        showToast("تم تجهيز تذكير ميعاد الطعن (تنبيه قبل 7 و 3 و 1 أيام) 📅");
+      },
+      exportBatchCalendar() {
+        const today = getTodayStr();
+        const sessions = allCases
+          .filter(c => c.nextSession && c.nextSession >= today && c.status !== "منتهية")
+          .filter(c => agendaOwnerFilter === "all" || (currentStaff && c.assignedToUid === currentStaff.uid));
+        const appeals = allNonDeletedCases
+          .filter(c => c.appealDeadline && !c.appealFiled && c.appealDeadline >= today)
+          .filter(c => agendaOwnerFilter === "all" || (currentStaff && c.assignedToUid === currentStaff.uid));
+        if (!sessions.length && !appeals.length) return showToast("لا توجد جلسات قادمة أو مواعيد طعون مفتوحة للتصدير", true);
+        const lines = [];
+        sessions.forEach(c => {
+          lines.push(...this._buildIcsEvent(
+            `sabbagh-${c.id}-${c.nextSession}@elsabbagh.app`, c.nextSession, c.sessionTime || "",
+            `جلسة قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`,
+            `${c.court || ""}${c.circuit ? " - " + c.circuit : ""}`,
+            `الموكل: ${c.clientName} | الخصم: ${c.opponent || "—"}`
+          ));
+        });
+        appeals.forEach(c => {
+          const aName = (c.appealType || "طعن").split("|")[0];
+          lines.push(...this._buildIcsEvent(
+            `sabbagh-appeal-${c.id}-${c.appealDeadline}@elsabbagh.app`, c.appealDeadline, "",
+            `🚨 آخر موعد ${aName} — قضية ${c.caseNumber}/${c.caseYear}`,
+            c.court || "", `الموكل: ${c.clientName}`, ["-P7D", "-P3D", "-P1D"]
+          ));
+        });
+        this._downloadIcs(lines, `el-sabbagh-agenda-${today}.ics`);
+        showToast(`📅 تم تصدير ${sessions.length} جلسة و ${appeals.length} ميعاد طعن في ملف تقويم واحد`);
+      },
       sendCaseWhatsApp(id) {
-        const c = allCases.find(x=>x.id===id); if(!c||!c.clientPhone) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if(!c||!c.clientPhone) return;
         const st = Array.isArray(c.stages) ? c.stages : [];
         const done = st.filter(s=>s.done).map(s=>"✅ "+s.text).join("\n");
         const todo = st.filter(s=>!s.done).map(s=>"⏳ "+s.text).join("\n");
@@ -2769,7 +3712,7 @@
         window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(m)}`,"_blank");
       },
       printCaseReport(id) {
-        const c = allCases.find(x=>x.id===id); if(!c) return;
+        const c = allNonDeletedCases.find(x=>x.id===id); if(!c) return;
         const st = c.stages||[], done = st.filter(s=>s.done), todo = st.filter(s=>!s.done), reps = [...(c.reports||[])].reverse();
         const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
         $("printArea").innerHTML = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;"><h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1><div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div><h3>تقرير متابعة قضية رسمي رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${getTodayStr()}</h3></div><div class="print-box"><b>الموكل:</b> ${esc(c.clientName)} (${esc(c.clientRole||'موكل')}) | <b>الخصم:</b> ${esc(c.opponent||'—')}<br><b>المحكمة:</b> ${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''} | <b>الحالة:</b> ${esc(c.status||'متداولة')} | <b>الإنجاز:</b> ${c.progress||0}% | <b>الجلسة القادمة:</b> ${esc(c.nextSession||'—')}</div><div class="print-box"><b>✅ ما تم إنجازه:</b><ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>جاري بدء الإجراءات</li>'}</ul><b>⏳ المتبقي في القضية:</b><ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>مكتملة</li>'}</ul></div><div class="print-box"><b>📜 سجل التحديثات والقرارات:</b>${reps.map(r=>`<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")||`<p>${esc(c.notes||'لا توجد تقارير مسجلة')}</p>`}</div>${officeSettings.showFeesToClient ? `<div class="print-box"><b>💰 الملخص المالي:</b> إجمالي الأتعاب: ${formatMoney(c.totalFees)} ج.م &nbsp;|&nbsp; المدفوع: ${formatMoney(c.paidFees)} ج.م &nbsp;|&nbsp; المتبقي: ${formatMoney(remain)} ج.م</div>` : ''}`;
@@ -2802,7 +3745,7 @@
       },
       async deleteCase(id) {
         if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
-        const c = allCases.find(x => x.id === id);
+        const c = allNonDeletedCases.find(x => x.id === id);
         if (!confirm("نقل القضية إلى سلة المحذوفات؟ (يمكنك استعادتها لاحقاً)")) return;
         const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || currentStaff.phone || "المدير" };
         await updateDoc(doc(db, "cases", id), delMeta);
@@ -2828,7 +3771,7 @@
       },
       async deletePayment(caseId, payIdx) {
         if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
-        const c = allCases.find(x => x.id === caseId);
+        const c = allNonDeletedCases.find(x => x.id === caseId);
         if (!c || !c.payments || !c.payments[payIdx]) return;
         const p = c.payments[payIdx];
         if (!confirm(`نقل دفعة ${formatMoney(p.amount)} ج.م إلى سلة المحذوفات؟`)) return;
