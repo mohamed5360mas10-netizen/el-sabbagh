@@ -2167,6 +2167,8 @@
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "none";
       $("appLockOverlay").classList.remove("open");
+      openModalStack = []; modalZCounter = 320;
+      document.querySelectorAll(".modal-overlay.open").forEach(m => { m.classList.remove("open"); m.style.zIndex = ""; });
       $("loginScreen").style.display = "flex";
       $("authCheckingHint").textContent = "";
       if (errMsg) $("loginError").textContent = errMsg;
@@ -2303,7 +2305,7 @@
         renderAdminAll();
         syncBinCountUI();
         maybeRunDailyAutoSnapshot();
-        if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
+        if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId, true);
         if (activeExecCaseId && $("executionModal").classList.contains("open")) window.app.renderExecStepsUI(activeExecCaseId);
       }));
 
@@ -2337,7 +2339,7 @@
         allAttachments = allAttachmentsRaw.filter(a => !a.deleted);
         syncBinCountUI();
         syncAlertsUI();
-        if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
+        if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId, true);
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "expenses"), (snap) => {
@@ -2789,7 +2791,7 @@
       oneTimeCredCache = { text, phoneForWa };
       $("oneTimeCredBody").textContent = text;
       $("oneTimeWaBtn").style.display = phoneForWa ? "inline-flex" : "none";
-      $("oneTimeCredModal").classList.add("open");
+      openModalEl("oneTimeCredModal");
     }
 
     $("oneTimeCopyBtn").addEventListener("click", () => {
@@ -3487,7 +3489,21 @@
       }
     } catch (_) {}
 
-    // Observe modal class changes to automatically track openModalStack
+    let modalZCounter = 320;
+    function openModalEl(id) {
+      const el = $(id);
+      if (!el) return;
+      const idx = openModalStack.indexOf(id);
+      if (idx !== -1) openModalStack.splice(idx, 1);
+      openModalStack.push(id);
+      el.style.zIndex = String(++modalZCounter);
+      el.classList.add("open");
+      const box = el.querySelector(".modal");
+      if (box) box.scrollTop = 0;
+      pushNavState("modal", id);
+    }
+
+    // Observe modal class changes as a safety net for dynamic z-index & Back button stack
     const modalObserver = new MutationObserver((mutations) => {
       mutations.forEach(m => {
         const el = m.target;
@@ -3496,9 +3512,12 @@
         const idx = openModalStack.indexOf(el.id);
         if (isOpen && idx === -1) {
           openModalStack.push(el.id);
+          el.style.zIndex = String(++modalZCounter);
           pushNavState("modal", el.id);
         } else if (!isOpen && idx !== -1) {
           openModalStack.splice(idx, 1);
+          el.style.zIndex = "";
+          if (openModalStack.length === 0) modalZCounter = 320;
         }
       });
     });
@@ -3529,7 +3548,8 @@
         if (openModalStack.length > 0) {
           const topId = openModalStack.pop();
           const el = $(topId);
-          if (el) el.classList.remove("open");
+          if (el) { el.classList.remove("open"); el.style.zIndex = ""; }
+          if (openModalStack.length === 0) modalZCounter = 320;
           pushNavState("guard", "after-modal");
           return;
         }
@@ -3557,7 +3577,15 @@
     });
 
         window.app = {
-      closeModal(id) { $(id).classList.remove("open"); },
+      closeModal(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove("open");
+        el.style.zIndex = "";
+        const idx = openModalStack.indexOf(id);
+        if (idx !== -1) openModalStack.splice(idx, 1);
+        if (openModalStack.length === 0) modalZCounter = 320;
+      },
       _openPdfModal(title, htmlContent, fileName, waPhone = "") {
         currentPdfTitle = title || "تقرير";
         currentPdfHtml = htmlContent || "";
@@ -3566,7 +3594,7 @@
         $("pdfModalTitle").textContent = `📄 ${currentPdfTitle}`;
         $("pdfPreviewFrame").innerHTML = currentPdfHtml;
         $("pdfStatusBox").textContent = "جاهز — اختر إرسال ملف PDF على واتساب مباشرة أو حفظه على الهاتف:";
-        $("pdfActionModal").classList.add("open");
+        openModalEl("pdfActionModal");
       },
       async saveGeneratedPdf() {
         const btn = $("pdfSaveBtn");
@@ -3645,7 +3673,7 @@
         $("uploadDocTitle").textContent = mode === "client" ? "📤 إرسال مستند للمكتب" : "📷 مسح ضوئي / رفع مستند للقضية";
         const c = (mode === "client" ? allCases : allNonDeletedCases).find(x => x.id === caseId);
         $("docCaseLabel").textContent = c ? `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}` : "";
-        $("uploadDocModal").classList.add("open");
+        openModalEl("uploadDocModal");
       },
       openViewDoc(attId) {
         const a = allAttachments.find(x => x.id === attId); if (!a) return;
@@ -3659,7 +3687,7 @@
           ${isStaff && canEdit() && a.status === "pending" ? `<button class="btn btn-green btn-sm" onclick="app.reviewAttachment('${esc(a.id)}', 'approved');app.closeModal('viewDocModal')">✅ اعتماد وإضافة للملف</button>` : ''}
           ${isStaff && canEdit() ? `<button class="btn btn-blue btn-sm" onclick="app.toggleAttachmentClientVis('${esc(a.id)}', ${a.visibleToClient === false})">${a.visibleToClient === false ? '👁️ إظهار للموكل' : '🙈 إخفاء عن الموكل'}</button>` : ''}
         `;
-        $("viewDocModal").classList.add("open");
+        openModalEl("viewDocModal");
       },
       printAttachment(attId) {
         const a = allAttachments.find(x => x.id === attId); if (!a) return;
@@ -3737,7 +3765,7 @@
             ${cl.phone ? `<button class="btn btn-green btn-sm" onclick="app.sendClientStatementWa('${esc(cl.id)}')">💬 إرسال ملخص واتساب</button>` : ''}
           </div>
         `;
-        $("clientStatementModal").classList.add("open");
+        openModalEl("clientStatementModal");
       },
       printClientStatement(clientId) {
         const cl = allClients.find(x => x.id === clientId); if (!cl) return;
@@ -3825,7 +3853,7 @@
         const sortedY = [...years].filter(Boolean).sort((a, b) => b - a);
         $("expYearFilter").innerHTML = `<option value="all">كل السنوات</option>` + sortedY.map(y => `<option value="${y}" ${y===curY?'selected':''}>${y}</option>`).join("");
         this.renderOfficeExpensesList();
-        $("officeExpensesModal").classList.add("open");
+        openModalEl("officeExpensesModal");
       },
       renderOfficeExpensesList() {
         const yf = $("expYearFilter").value;
@@ -3880,7 +3908,7 @@
       openEstimatesModal() {
         this.resetEstBuilder();
         renderEstimatesList();
-        $("estimatesModal").classList.add("open");
+        openModalEl("estimatesModal");
       },
       printEstimate(id) {
         const es = allEstimates.find(x => x.id === id); if (!es) return;
@@ -3938,7 +3966,7 @@ ${lines}
         const sortedY = [...years].filter(Boolean).sort((a, b) => b - a);
         $("taxYearSelect").innerHTML = sortedY.map(y => `<option value="${y}" ${y===curY?'selected':''}>سنة ${y}</option>`).join("");
         this.renderTaxSummary();
-        $("taxSummaryModal").classList.add("open");
+        openModalEl("taxSummaryModal");
       },
       _calcTaxData(yearStr) {
         const pays = getAllActivePaymentsList().filter(p => String(p.date || "").startsWith(yearStr));
@@ -4010,7 +4038,7 @@ ${lines}
       openMonthlyReportModal() {
         $("reportMonthInput").value = getTodayStr().slice(0, 7);
         this.renderMonthlyReport();
-        $("monthlyReportModal").classList.add("open");
+        openModalEl("monthlyReportModal");
       },
       renderMonthlyReport() {
         const ym = $("reportMonthInput").value || getTodayStr().slice(0, 7);
@@ -4068,7 +4096,7 @@ ${lines}
         const opts = `<option value="all">كل محامين المكتب</option>` + allStaff.filter(u => u.active !== false).map(u => `<option value="${esc(u.uid)}">${esc(u.name || u.phone)}</option>`).join("");
         $("rollLawyerSelect").innerHTML = opts;
         this.renderCourtRoll();
-        $("courtRollModal").classList.add("open");
+        openModalEl("courtRollModal");
       },
       setRollQuickDate(offsetDays) {
         $("rollDateInput").value = offsetDays === 0 ? getTodayStr() : addDaysToDateStr(getTodayStr(), offsetDays);
@@ -4157,7 +4185,7 @@ ${lines}`;
               </div>`;
             }).join("")}`;
         }
-        $("tomorrowRemindersModal").classList.add("open");
+        openModalEl("tomorrowRemindersModal");
       },
       sendTomorrowReminderWa(caseId, tmrDate) {
         const c = allCases.find(x => x.id === caseId); if (!c || !c.clientPhone) return;
@@ -4182,7 +4210,7 @@ ${lines}`;
         $("annTitle").value = officeAnnouncement.title || "";
         $("annBody").value = officeAnnouncement.body || "";
         $("annStyle").value = officeAnnouncement.style || "info";
-        $("announcementModal").classList.add("open");
+        openModalEl("announcementModal");
       },
       setAccent(val) { localStorage.setItem("sabbagh_accent", val); window.uiApplyPrefs(); },
       setFont(val) { localStorage.setItem("sabbagh_font", val); window.uiApplyPrefs(); },
@@ -4230,7 +4258,7 @@ ${lines}`;
         if (!canEdit()) return;
         renderHistoryModalList();
         syncUndoUI();
-        $("historyModal").classList.add("open");
+        openModalEl("historyModal");
       },
 
       // --- Backup & Advanced Restore Public Methods ---
@@ -4264,7 +4292,7 @@ ${lines}`;
         pendingRestoreData = null;
         $("restoreJsonText").value = "";
         $("restorePreviewWrap").style.display = "none";
-        $("restoreModal").classList.add("open");
+        openModalEl("restoreModal");
       },
       previewPastedBackup() {
         const raw = $("restoreJsonText").value.trim();
@@ -4359,7 +4387,7 @@ ${lines}`;
       openRecycleBin() {
         if (!canAdmin()) return showToast("سلة المحذوفات لمدير المكتب فقط", true);
         renderRecycleBin();
-        $("recycleBinModal").classList.add("open");
+        openModalEl("recycleBinModal");
       },
       async restoreFromBin(kind, id, payIdx = -1) {
         if (!canAdmin()) return;
@@ -4483,10 +4511,10 @@ ${lines}`;
         $("clientPortalLinkInput").value = getPortalUrl();
         window.uiApplyPrefs(); applyRoleVisibility(); syncBinCountUI();
         if (canAdmin()) renderAutoSnapshotsList();
-        $("settingsModal").classList.add("open");
+        openModalEl("settingsModal");
       },
-      openStaffModal() { if (!canAdmin()) return showToast("للمدير فقط", true); renderStaffList(); $("staffModal").classList.add("open"); },
-      openActivityLog() { renderActivityLogs(); $("activityLogModal").classList.add("open"); },
+      openStaffModal() { if (!canAdmin()) return showToast("للمدير فقط", true); renderStaffList(); openModalEl("staffModal"); },
+      openActivityLog() { renderActivityLogs(); openModalEl("activityLogModal"); },
       async updateStaffRole(uid, role) {
         if (!canAdmin()) return;
         const target = allStaff.find(u => u.uid === uid);
@@ -4608,13 +4636,13 @@ ${lines}`;
       async logout() { clearListeners(); if (idleTimer) clearTimeout(idleTimer); await signOut(auth); showLoginScreen(); },
       openAlertsModal() {
         renderAlertsModal();
-        $("alertsModal").classList.add("open");
+        openModalEl("alertsModal");
       },
       openConflictModal(prefill = "") {
         $("conflictSearchInput").value = prefill;
         if (prefill) this.runConflictSearch(prefill);
         else $("conflictResultsBox").innerHTML = `<div class="empty-state">اكتب 3 حروف أو أرقام على الأقل لبدء الفحص الفوري.</div>`;
-        $("conflictModal").classList.add("open");
+        openModalEl("conflictModal");
         setTimeout(() => $("conflictSearchInput")?.focus(), 120);
       },
       runConflictSearch(val) {
@@ -4665,7 +4693,7 @@ ${lines}`;
         $("execCollectedAmount").value = ex.collectedAmount || 0;
         $("execNotes").value = ex.notes || "";
         this.renderExecStepsUI(id);
-        $("executionModal").classList.add("open");
+        openModalEl("executionModal");
       },
       renderExecStepsUI(id) {
         const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
@@ -4823,7 +4851,7 @@ ${lines}`;
           $("caseDegree").value = "أول درجة";
           if (currentStaff) $("caseAssignedTo").value = currentStaff.uid;
         }
-        $("caseModal").classList.add("open");
+        openModalEl("caseModal");
       },
       openClientModal(id = "") {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
@@ -4847,7 +4875,7 @@ ${lines}`;
           $("clientPassHint").textContent = "تُشفّر فوراً في نظام الأمان ولا تُحفظ كنص مكشوف.";
           this.genClientPass();
         }
-        $("clientModal").classList.add("open");
+        openModalEl("clientModal");
       },
       openDecisionModal(id) {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
@@ -4859,22 +4887,22 @@ ${lines}`;
         $("decProgress").value = c.progress??0; $("decProgVal").textContent = (c.progress??0)+"%"; $("decReportText").value = "";
         $("decSessionConflictAlert").classList.remove("show");
         checkLiveDecisionConflict();
-        $("decisionModal").classList.add("open");
+        openModalEl("decisionModal");
       },
       openTaskModal() {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         $("taskForm").reset(); populateStaffDropdowns();
         $("taskDueDate").value = getTodayStr();
         if (currentStaff) $("taskAssignedTo").value = currentStaff.uid;
-        $("taskModal").classList.add("open");
+        openModalEl("taskModal");
       },
       openPaymentModal(id) {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         $("payCaseId").value = id; $("payCaseLabel").textContent = `${c.clientName} — المتبقي: ${formatMoney(Math.max(0,(c.totalFees||0)-(c.paidFees||0)))} ج.م`;
-        $("payAmount").value = ""; $("payDate").value = getTodayStr(); $("payNote").value = ""; $("paymentModal").classList.add("open");
+        $("payAmount").value = ""; $("payDate").value = getTodayStr(); $("payNote").value = ""; openModalEl("paymentModal");
       },
-      openCaseDetails(id) {
+      openCaseDetails(id, silentRefresh = false) {
         const c = allNonDeletedCases.find(x => x.id === id); if (!c) return;
         activeDetailsCaseId = id;
         const isEd = canEdit();
@@ -4963,7 +4991,7 @@ ${lines}`;
             ${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 واتساب</button>`:''}
             ${isEd?`<button class="btn btn-warn btn-sm" onclick="app.toggleArchiveCase('${id}')">${c.archived ? '📤 إخراج من الأرشيف' : '📦 نقل للأرشيف'}</button>`:''}
           </div>`;
-        $("caseDetailsModal").classList.add("open");
+        if (!silentRefresh) openModalEl("caseDetailsModal");
       },
       async updateCaseProgress(id, val) {
         if (!canEdit()) return;
