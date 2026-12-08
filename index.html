@@ -82,6 +82,23 @@
     .degree-chip.current { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .sub-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 11px; margin: 10px 0; }
     .sub-section-title { font-size: 0.82rem; font-weight: 800; margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; }
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
+    .tools-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+    .announce-banner { border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); font-size: 0.84rem; line-height: 1.55; display: none; }
+    .announce-banner.show { display: block; }
+    .announce-banner.info { background: var(--blue-soft); border-right: 4px solid var(--blue); }
+    .announce-banner.warn { background: var(--warn-soft); border-right: 4px solid var(--warn); }
+    .announce-banner.green { background: var(--green-soft); border-right: 4px solid var(--green); }
+    .att-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .att-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .att-thumb { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; background: var(--surface-2); }
+    .scan-preview { width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; border: 1px solid var(--border); background: #000; display: none; margin-top: 8px; }
+    .scan-preview.show { display: block; }
+    .est-item-row { display: grid; grid-template-columns: 1fr 105px 34px; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .data-table th, .data-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: right; }
+    .data-table th { background: var(--surface-2); font-weight: 800; }
     .role-banner { position: sticky; top: 61px; z-index: 55; background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 12px; font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .undo-bar { display: inline-flex; align-items: center; gap: 4px; }
     .undo-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
@@ -195,6 +212,9 @@
       #printArea, #printArea * { visibility: visible !important; }
       #printArea { display: block !important; position: absolute; inset: 0; background: #fff !important; color: #000 !important; padding: 24px; font-family: 'Cairo', sans-serif; }
       .print-box { border: 1px solid #000; padding: 12px; margin-bottom: 12px; border-radius: 8px; }
+      #printArea table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+      #printArea th, #printArea td { border: 1px solid #000; padding: 6px 8px; text-align: right; }
+      #printArea th { background: #eee !important; }
     }
   </style>
 </head>
@@ -394,6 +414,11 @@
           <button class="btn btn-secondary btn-sm" onclick="app.openClientModal()">+ موكل جديد</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openTaskModal()">+ مهمة جديدة</button>
         </div>
+        <div class="tools-grid-3">
+          <button class="btn btn-secondary btn-sm" onclick="app.openCourtRollModal()">📜 رول الجلسات</button>
+          <button class="btn btn-green btn-sm" id="tomorrowRemindersBtn" onclick="app.openTomorrowRemindersModal()">📲 تذكيرات الغد</button>
+          <button class="btn btn-blue btn-sm admin-only" onclick="app.openAnnouncementModal()">📢 إعلان للموكلين</button>
+        </div>
         <div class="section-head" style="flex-wrap:wrap;">
           <h2>📅 أجندة الجلسات القادمة</h2>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -456,12 +481,18 @@
       </section>
 
       <section id="tab-fees" class="tab-section">
-        <div class="section-head"><h2>💰 الأتعاب والمصروفات</h2></div>
+        <div class="section-head"><h2>💰 الأتعاب والمالية والتقارير</h2></div>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">إجمالي الأتعاب</div><div class="stat-value" id="feesTotal">0</div></div>
           <div class="stat-card"><div class="stat-label">المحصّل فعلياً</div><div class="stat-value val-green" id="feesPaid">0</div></div>
           <div class="stat-card"><div class="stat-label">المتبقي للتحصيل</div><div class="stat-value val-red" id="feesRemain">0</div></div>
-          <div class="stat-card"><div class="stat-label">مصروفات ورسوم</div><div class="stat-value val-warn" id="feesExpenses">0</div></div>
+          <div class="stat-card"><div class="stat-label">مصروفات المكتب</div><div class="stat-value val-warn" id="feesExpenses">0</div></div>
+        </div>
+        <div class="tools-grid">
+          <button class="btn btn-secondary btn-sm" onclick="app.openOfficeExpensesModal()">🏢 مصروفات المكتب</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.openEstimatesModal()">📋 المقايسات والعروض</button>
+          <button class="btn btn-blue btn-sm" onclick="app.openMonthlyReportModal()">📊 التقرير الشهري</button>
+          <button class="btn btn-green btn-sm" onclick="app.openTaxSummaryModal()">🧾 الملخص الضريبي</button>
         </div>
         <div class="pills" id="feesFilterPills">
           <button class="pill active" data-filter="all">الكل</button>
@@ -497,6 +528,7 @@
       </div>
     </header>
     <main>
+      <div id="clientAnnouncementBanner" class="announce-banner"></div>
       <div class="client-banner">
         <h2 id="clientWelcomeTitle">أهلاً بك</h2>
         <p id="clientWelcomeMsg">يمكنك متابعة حالة قضاياك ونسبة الإنجاز ومواعيد الجلسات والتقارير لحظة بلحظة.</p>
@@ -725,6 +757,8 @@
         <button class="pill" data-bin="clients">موكلين</button>
         <button class="pill" data-bin="tasks">مهام</button>
         <button class="pill" data-bin="payments">دفعات أتعاب</button>
+        <button class="pill" data-bin="attachments">مستندات</button>
+        <button class="pill" data-bin="expenses">مصروفات مكتب</button>
       </div>
       <div id="recycleBinList"></div>
       <div class="admin-only" style="margin-top:12px;" id="emptyBinWrap">
@@ -831,6 +865,7 @@
         <button class="pill" data-alert="conflict">⚠️ تعارض جلسات</button>
         <button class="pill" data-alert="dormant">💤 قضايا نايمة</button>
         <button class="pill" data-alert="poa">📜 التوكيلات</button>
+        <button class="pill" data-alert="docs">📎 مستندات موكلين</button>
         <button class="pill" data-alert="urgent">📅 جلسات ومهام</button>
       </div>
       <div id="alertsModalList"></div>
@@ -886,6 +921,203 @@
     </div>
   </div>
 
+  <!-- نافذة رفع مستند (مسح ضوئي) للمكتب والموكل -->
+  <div class="modal-overlay" id="uploadDocModal">
+    <div class="modal">
+      <div class="modal-head"><h3 id="uploadDocTitle">📎 إضافة مستند / مسح ضوئي</h3><button class="icon-btn" onclick="app.closeModal('uploadDocModal')">✕</button></div>
+      <form id="uploadDocForm">
+        <input type="hidden" id="docCaseId" />
+        <input type="hidden" id="docUploaderMode" value="staff" />
+        <p id="docCaseLabel" style="margin-top:0;color:var(--muted);font-size:0.82rem;"></p>
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان المستند *</label><input type="text" id="docTitle" required placeholder="مثال: صورة التوكيل / عقد بيع" /></div>
+          <div class="form-group">
+            <label>تصنيف المستند</label>
+            <select id="docCategory">
+              <option value="توكيل">توكيل</option>
+              <option value="صحيفة / عريضة">صحيفة / عريضة</option>
+              <option value="حكم / قرار">حكم / قرار</option>
+              <option value="عقد / إيصال">عقد / إيصال</option>
+              <option value="هوية / بطاقة">هوية / بطاقة</option>
+              <option value="مستندات أخرى">مستندات أخرى</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>التقط صورة أو اختر من الهاتف *</label>
+          <input type="file" id="docFileInput" accept="image/*" required />
+        </div>
+        <div class="switch-row">
+          <span>📄 تفعيل فلتر المسح الضوئي (أبيض وأسود واضح للمستندات)</span>
+          <input type="checkbox" id="docScanFilter" checked />
+        </div>
+        <div class="switch-row" id="docVisibleRow">
+          <span>👁️ السماح للموكل بمشاهدة هذا المستند في بوابته</span>
+          <input type="checkbox" id="docVisibleToClient" checked />
+        </div>
+        <img id="docPreviewImg" class="scan-preview" alt="معاينة المستند" />
+        <div id="docPreviewMeta" class="helper-hint" style="margin-bottom:10px;"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="saveDocBtn">💾 حفظ ورفع المستند</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة مستند بالحجم الكامل -->
+  <div class="modal-overlay" id="viewDocModal">
+    <div class="modal">
+      <div class="modal-head"><h3 id="viewDocTitle">معاينة المستند</h3><button class="icon-btn" onclick="app.closeModal('viewDocModal')">✕</button></div>
+      <div id="viewDocMeta" class="helper-hint" style="margin-bottom:8px;"></div>
+      <img id="viewDocImg" style="width:100%;border-radius:12px;border:1px solid var(--border);background:#000;" alt="مستند" />
+      <div class="card-actions" id="viewDocActions"></div>
+    </div>
+  </div>
+
+  <!-- نافذة كشف الحساب الموحّد للموكل -->
+  <div class="modal-overlay" id="clientStatementModal">
+    <div class="modal">
+      <div class="modal-head"><h3 id="stmtTitle">💳 كشف الحساب الموحّد</h3><button class="icon-btn" onclick="app.closeModal('clientStatementModal')">✕</button></div>
+      <div id="stmtBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة مصروفات المكتب العامة -->
+  <div class="modal-overlay" id="officeExpensesModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🏢 مصروفات المكتب العامة</h3><button class="icon-btn" onclick="app.closeModal('officeExpensesModal')">✕</button></div>
+      <div class="setting-block edit-only">
+        <h4>➕ تسجيل مصروف جديد</h4>
+        <form id="officeExpenseForm">
+          <div class="form-grid">
+            <div class="form-group"><label>البيان *</label><input type="text" id="expTitle" required placeholder="مثال: إيجار المكتب / انتقالات" /></div>
+            <div class="form-group">
+              <label>التصنيف</label>
+              <select id="expCategory">
+                <option value="إيجار ومرافق">إيجار ومرافق (كهرباء/مياه/نت)</option>
+                <option value="انتقالات ومحاكم">انتقالات ومحاكم</option>
+                <option value="رواتب ومكافآت">رواتب ومكافآت</option>
+                <option value="أدوات وطباعة">أدوات مكتبية وطباعة</option>
+                <option value="ضرائب ونقابة">ضرائب ونقابة واشتراكات</option>
+                <option value="مصروفات أخرى">مصروفات أخرى</option>
+              </select>
+            </div>
+            <div class="form-group"><label>المبلغ (ج.م) *</label><input type="number" id="expAmount" min="1" required /></div>
+            <div class="form-group"><label>التاريخ *</label><input type="date" id="expDate" required /></div>
+          </div>
+          <div class="form-group"><label>ملاحظات (اختياري)</label><input type="text" id="expNotes" placeholder="رقم إيصال أو تفاصيل إضافية" /></div>
+          <button type="submit" class="btn btn-primary btn-full btn-sm">حفظ المصروف</button>
+        </form>
+      </div>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div class="form-group" style="margin:0;"><label>تصفية بالسنة</label><select id="expYearFilter" onchange="app.renderOfficeExpensesList()"></select></div>
+        <div class="form-group" style="margin:0;"><label>تصفية بالتصنيف</label><select id="expCatFilter" onchange="app.renderOfficeExpensesList()"><option value="all">كل التصنيفات</option><option value="إيجار ومرافق">إيجار ومرافق</option><option value="انتقالات ومحاكم">انتقالات ومحاكم</option><option value="رواتب ومكافآت">رواتب ومكافآت</option><option value="أدوات وطباعة">أدوات وطباعة</option><option value="ضرائب ونقابة">ضرائب ونقابة</option><option value="مصروفات أخرى">مصروفات أخرى</option></select></div>
+      </div>
+      <div id="officeExpensesSummary" class="cred-box" style="margin-bottom:10px;"></div>
+      <div id="officeExpensesList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة المقايسات وعروض الأتعاب -->
+  <div class="modal-overlay" id="estimatesModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📋 المقايسات وعروض الأتعاب</h3><button class="icon-btn" onclick="app.closeModal('estimatesModal')">✕</button></div>
+      <div class="setting-block edit-only">
+        <h4>➕ إنشاء مقايسة / عرض أتعاب جديد</h4>
+        <form id="estimateForm">
+          <div class="form-grid">
+            <div class="form-group"><label>اسم الموكل / العميل *</label><input type="text" id="estClientName" list="clientsDatalist" required placeholder="الاسم" /></div>
+            <div class="form-group"><label>رقم الموبايل</label><input type="tel" id="estClientPhone" placeholder="01xxxxxxxxx" /></div>
+            <div class="form-group"><label>موضوع الدعوى / الخدمة *</label><input type="text" id="estSubject" required placeholder="مثال: دعوى صحة توقيع / استئناف" /></div>
+            <div class="form-group"><label>نوع القضية</label><select id="estCaseType"><option value="مدني">مدني</option><option value="جنائي / جنح">جنائي / جنح</option><option value="أسرة">أسرة</option><option value="مجلس دولة / إداري">مجلس دولة / إداري</option><option value="تجاري / اقتصادي">تجاري / اقتصادي</option><option value="عمالي">عمالي</option><option value="استشارة / صياغة">استشارة / صياغة</option></select></div>
+          </div>
+          <div style="font-size:0.78rem;font-weight:800;margin:6px 0;">بنود التكلفة والأتعاب (ج.م):</div>
+          <div id="estItemsBuilder"></div>
+          <button type="button" class="btn btn-secondary btn-sm" style="margin-bottom:8px;" onclick="app.addEstItemRow()">+ إضافة بند</button>
+          <div class="cred-box" style="margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;">
+            <b>إجمالي المقايسة:</b>
+            <b id="estLiveTotal" style="font-size:1rem;color:var(--green);">0 ج.م</b>
+          </div>
+          <div class="form-group"><label>شروط السداد وملاحظات</label><textarea id="estNotes" rows="2" placeholder="مثال: 50% مقدم تعاقد و50% عند صدور الحكم — يسري العرض لمدة 14 يوماً."></textarea></div>
+          <button type="submit" class="btn btn-primary btn-full btn-sm">حفظ المقايسة</button>
+        </form>
+      </div>
+      <div id="estimatesList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الملخص الضريبي السنوي -->
+  <div class="modal-overlay" id="taxSummaryModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🧾 الملخص الضريبي السنوي</h3><button class="icon-btn" onclick="app.closeModal('taxSummaryModal')">✕</button></div>
+      <div class="form-group">
+        <label>اختر السنة الضريبية</label>
+        <select id="taxYearSelect" onchange="app.renderTaxSummary()"></select>
+      </div>
+      <div id="taxSummaryBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة التقرير الشهري للمكتب -->
+  <div class="modal-overlay" id="monthlyReportModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📊 التقرير الشهري وأداء المكتب</h3><button class="icon-btn" onclick="app.closeModal('monthlyReportModal')">✕</button></div>
+      <div class="form-group">
+        <label>اختر الشهر</label>
+        <input type="month" id="reportMonthInput" onchange="app.renderMonthlyReport()" />
+      </div>
+      <div id="monthlyReportBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة رول الجلسات -->
+  <div class="modal-overlay" id="courtRollModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📜 رول الجلسات اليومي</h3><button class="icon-btn" onclick="app.closeModal('courtRollModal')">✕</button></div>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div class="form-group" style="margin:0;"><label>تاريخ الرول</label><input type="date" id="rollDateInput" onchange="app.renderCourtRoll()" /></div>
+        <div class="form-group" style="margin:0;"><label>المحامي</label><select id="rollLawyerSelect" onchange="app.renderCourtRoll()"></select></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.setRollQuickDate(0)">اليوم</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.setRollQuickDate(1)">غداً</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.printCourtRoll()">🖨️ طباعة الرول</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="app.copyCourtRollText()">📋 نسخ للواتساب</button>
+      </div>
+      <div id="courtRollBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تذكيرات جلسات الغد -->
+  <div class="modal-overlay" id="tomorrowRemindersModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📲 تذكيرات جلسات الغد للموكلين</h3><button class="icon-btn" onclick="app.closeModal('tomorrowRemindersModal')">✕</button></div>
+      <div id="tomorrowRemindersBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إعلانات المكتب للموكلين -->
+  <div class="modal-overlay" id="announcementModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📢 إعلانات المكتب في بوابة الموكلين</h3><button class="icon-btn" onclick="app.closeModal('announcementModal')">✕</button></div>
+      <form id="announcementForm">
+        <div class="switch-row" style="margin-bottom:8px;">
+          <span><b>تفعيل ظهور الإعلان للموكلين الآن</b></span>
+          <input type="checkbox" id="annActive" />
+        </div>
+        <div class="form-group"><label>عنوان الإعلان *</label><input type="text" id="annTitle" placeholder="مثال: مواعيد عمل المكتب / إجازة رسمية" /></div>
+        <div class="form-group"><label>نص الإعلان</label><textarea id="annBody" rows="3" placeholder="مثال: نحيطكم علماً بأن المكتب في إجازة رسمية يوم الخميس القادم..."></textarea></div>
+        <div class="form-group">
+          <label>لون التنبيه</label>
+          <select id="annStyle">
+            <option value="info">🔵 أزرق معلوماتي</option>
+            <option value="warn">🟠 برتقالي تنبيهي مهم</option>
+            <option value="green">🟢 أخضر ترحيبي / تهنئة</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">حفظ ونشر الإعلان</button>
+      </form>
+    </div>
+  </div>
+
   <!-- نافذة الإعدادات -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal">
@@ -910,6 +1142,10 @@
         <div class="form-grid" style="margin-top:8px;">
           <button class="btn btn-warn btn-sm" onclick="app.openAlertsModal()">🔔 صندوق التنبيهات</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openConflictModal()">🔍 تعارض مصالح</button>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <button class="btn btn-blue btn-sm" onclick="app.openAnnouncementModal()">📢 إعلانات المكتب</button>
+          <button class="btn btn-green btn-sm" onclick="app.openTaxSummaryModal()">🧾 الملخص الضريبي</button>
         </div>
         <button class="btn btn-red btn-full btn-sm" style="margin-top:8px;" onclick="app.openRecycleBin()">🗑️ سلة المحذوفات (<span id="settingsBinCount">0</span>)</button>
       </div>
@@ -1087,8 +1323,10 @@
       if (cachedSet) officeSettings = { ...officeSettings, ...cachedSet };
     } catch (_) {}
 
-    let allCasesRaw = [], allClientsRaw = [], allTasksRaw = [];
-    let allCases = [], archivedCases = [], allNonDeletedCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [];
+    let allCasesRaw = [], allClientsRaw = [], allTasksRaw = [], allAttachmentsRaw = [], allExpensesRaw = [];
+    let allCases = [], archivedCases = [], allNonDeletedCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [], allAttachments = [], allExpenses = [], allEstimates = [];
+    let officeAnnouncement = { active: false, title: '', body: '', style: 'info' };
+    let preparedDocDataUrl = '', preparedDocSizeKb = 0, lastDocRawFile = null;
     let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null, activeExecCaseId = null;
     let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all", binFilter = "all", alertFilter = "all";
     let unsubscribers = [];
@@ -1290,13 +1528,17 @@
     function buildFullBackupObject() {
       const safeClients = allClientsRaw.map(({ password, ...rest }) => rest);
       return {
-        app: "El-Sabbagh v5 (Legal Workflow)",
-        version: 5,
+        app: "El-Sabbagh v6 (Docs & Finance)",
+        version: 6,
         exportedAt: new Date().toISOString(),
         officeSettings,
+        officeAnnouncement,
         cases: allCasesRaw,
         clients: safeClients,
         tasks: allTasksRaw,
+        expenses: allExpensesRaw,
+        estimates: allEstimates,
+        attachments: allAttachmentsRaw,
         activity_logs: allLogs
       };
     }
@@ -1768,6 +2010,17 @@
         }
       });
 
+      // 6. Pending Client Uploaded Documents
+      allAttachments.filter(a => a.uploadedBy === "client" && a.status === "pending").forEach(a => {
+        alerts.push({
+          type: "docs", severity: "warn", priority: 2,
+          badge: "مستند جديد للمراجعة",
+          title: `📎 مستند مرفوع من موكل: ${a.title}`,
+          desc: `${a.clientName || "موكل"} • ${a.caseLabel || ""} (${a.category || "مستند"})`,
+          caseId: a.caseId || "", attId: a.id
+        });
+      });
+
       alerts.sort((a, b) => a.priority - b.priority);
       return alerts;
     }
@@ -1879,7 +2132,9 @@
           }
         });
       });
-      return { dCases, dClients, dTasks, dPayments, total: dCases.length + dClients.length + dTasks.length + dPayments.length };
+      const dAttachments = allAttachmentsRaw.filter(a => a.deleted);
+      const dExpenses = allExpensesRaw.filter(e => e.deleted);
+      return { dCases, dClients, dTasks, dPayments, dAttachments, dExpenses, total: dCases.length + dClients.length + dTasks.length + dPayments.length + dAttachments.length + dExpenses.length };
     }
 
     function syncBinCountUI() {
@@ -1892,8 +2147,8 @@
     function showLoginScreen(errMsg = "") {
       clearListeners();
       currentUser = null; currentStaff = null; currentClient = null;
-      allCasesRaw = []; allClientsRaw = []; allTasksRaw = [];
-      allCases = []; archivedCases = []; allNonDeletedCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = [];
+      allCasesRaw = []; allClientsRaw = []; allTasksRaw = []; allAttachmentsRaw = []; allExpensesRaw = [];
+      allCases = []; archivedCases = []; allNonDeletedCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = []; allAttachments = []; allExpenses = []; allEstimates = [];
       undoStack = []; redoStack = []; autoSnapScheduled = false;
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "none";
@@ -2058,6 +2313,33 @@
         allLogs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||"")).slice(0, 150);
         if ($("activityLogModal").classList.contains("open")) renderActivityLogs();
       }));
+
+      unsubscribers.push(onSnapshot(doc(db, "settings", "announcements"), (snap) => {
+        if (snap.exists()) officeAnnouncement = { active: false, title: "", body: "", style: "info", ...snap.data() };
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "attachments"), (snap) => {
+        allAttachmentsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        allAttachments = allAttachmentsRaw.filter(a => !a.deleted);
+        syncBinCountUI();
+        syncAlertsUI();
+        if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "expenses"), (snap) => {
+        allExpensesRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+        allExpenses = allExpensesRaw.filter(x => !x.deleted);
+        renderAdminAll();
+        syncBinCountUI();
+        if ($("officeExpensesModal").classList.contains("open")) window.app.renderOfficeExpensesList();
+        if ($("taxSummaryModal").classList.contains("open")) window.app.renderTaxSummary();
+        if ($("monthlyReportModal").classList.contains("open")) window.app.renderMonthlyReport();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "estimates"), (snap) => {
+        allEstimates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        if ($("estimatesModal").classList.contains("open")) renderEstimatesList();
+      }));
     }
 
     function startClientMode(user) {
@@ -2081,9 +2363,21 @@
         renderClientPortal();
       }));
 
+      unsubscribers.push(onSnapshot(doc(db, "settings", "announcements"), (snap) => {
+        if (snap.exists()) officeAnnouncement = { active: false, title: "", body: "", style: "info", ...snap.data() };
+        else officeAnnouncement = { active: false, title: "", body: "", style: "info" };
+        renderClientPortal();
+      }));
+
       const qCases = query(collection(db, "cases"), where("clientAuthEmail", "==", clientEmail));
       unsubscribers.push(onSnapshot(qCases, (snap) => {
         allCases = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => !c.deleted).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        renderClientPortal();
+      }));
+
+      const qAtts = query(collection(db, "attachments"), where("clientAuthEmail", "==", clientEmail));
+      unsubscribers.push(onSnapshot(qAtts, (snap) => {
+        allAttachments = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => !a.deleted).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
         renderClientPortal();
       }));
     }
@@ -2097,6 +2391,15 @@
     function renderClientPortal() {
       if (!currentClient) return;
       const myCases = allCases;
+      const annEl = $("clientAnnouncementBanner");
+      if (annEl) {
+        if (officeAnnouncement && officeAnnouncement.active && (officeAnnouncement.title || officeAnnouncement.body)) {
+          annEl.className = `announce-banner show ${officeAnnouncement.style || "info"}`;
+          annEl.innerHTML = `<div style="font-weight:800;margin-bottom:3px;">📢 ${esc(officeAnnouncement.title || "إعلان من المكتب")}</div><div>${esc(officeAnnouncement.body || "")}</div>`;
+        } else {
+          annEl.className = "announce-banner";
+        }
+      }
       $("clientWelcomeTitle").textContent = `أهلاً بك أ/ ${currentClient.name}`;
       $("clientWelcomeMsg").textContent = officeSettings.welcomeMsg;
       let btns = "";
@@ -2138,10 +2441,24 @@
             ${stages.length ? `<div class="split-lists"><div class="list-box"><h4 style="color:var(--green);">✅ ما تم إنجازه (${done.length})</h4>${done.length?`<ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")}</ul>`:`<div style="font-size:0.8rem;color:var(--muted);">جاري البدء</div>`}</div><div class="list-box"><h4 style="color:var(--warn);">⏳ المتبقي (${todo.length})</h4>${todo.length?`<ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")}</ul>`:`<div style="font-size:0.8rem;color:var(--green);">تم إنجاز جميع المراحل!</div>`}</div></div>` : ''}
             ${c.notes ? `<div class="notes-box"><b>📌 ملخص التقرير:</b><br>${esc(c.notes)}</div>` : ''}
             ${reports.length ? `<div style="margin-top:12px;"><div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">📜 سجل الجلسات والتقارير:</div>${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.nextSession?'• التالية: '+esc(r.nextSession):''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>` : ''}
+            ${(() => {
+              const cAtts = allAttachments.filter(a => a.caseId === c.id && (a.visibleToClient !== false || a.uploadedBy === "client"));
+              if (!cAtts.length) return "";
+              return `<div style="margin-top:12px;"><div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">📎 مستندات القضية (${cAtts.length}):</div><div class="att-grid">${cAtts.map(a => `
+                <div class="att-card">
+                  <img class="att-thumb" src="${a.dataUrl}" alt="${esc(a.title)}" onclick="app.openViewDoc('${esc(a.id)}')" />
+                  <div style="font-size:0.78rem;font-weight:700;">${esc(a.title)}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <span class="badge ${a.status==='pending'?'badge-warn':a.status==='rejected'?'badge-red':'badge-green'}">${a.status==='pending'?'قيد المراجعة':a.status==='rejected'?'مرفوض':'معتمد ✅'}</span>
+                    <button class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.7rem;" onclick="app.openViewDoc('${esc(a.id)}')">عرض</button>
+                  </div>
+                </div>`).join("")}</div></div>`;
+            })()}
             <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="app.openUploadDocModal('${c.id}', 'client')">📤 إرسال مستند للمكتب</button>
               <button class="btn btn-secondary btn-sm" onclick="app.printCaseReport('${c.id}')">🖨️ طباعة التقرير</button>
               ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
-              ${c.docLink ? `<a class="btn btn-blue btn-sm" target="_blank" href="${esc(c.docLink)}">📎 المستندات</a>` : ''}
+              ${c.docLink ? `<a class="btn btn-blue btn-sm" target="_blank" href="${esc(c.docLink)}">🔗 رابط خارجي</a>` : ''}
               ${wa ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent('أستفسر عن قضية رقم '+c.caseNumber+'/'+c.caseYear)}">💬 استفسار</a>` : ''}
             </div>
           </div>`;
@@ -2160,7 +2477,15 @@
       $("feesTotal").textContent = formatMoney(totalFees);
       $("feesPaid").textContent = formatMoney(paidFees);
       $("feesRemain").textContent = formatMoney(remainFees);
-      $("feesExpenses").textContent = formatMoney(allNonDeletedCases.reduce((s,c) => s + Number(c.expenses || 0), 0));
+      const officeExpTotal = allExpenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const caseExpTotal = allNonDeletedCases.reduce((s,c) => s + Number(c.expenses || 0), 0);
+      $("feesExpenses").textContent = formatMoney(officeExpTotal + caseExpTotal);
+      const tmrBtn = $("tomorrowRemindersBtn");
+      if (tmrBtn) {
+        const tmr = addDaysToDateStr(getTodayStr(), 1);
+        const tmrCount = allCases.filter(c => c.nextSession === tmr && c.status !== "منتهية").length;
+        tmrBtn.textContent = tmrCount ? `📲 تذكيرات الغد (${tmrCount})` : "📲 تذكيرات الغد";
+      }
       const archBtn = $("archivePillBtn");
       if (archBtn) archBtn.textContent = `📦 الأرشيف (${archivedCases.length})`;
       renderAgenda(); renderCases(); renderClients(); renderTasks(); renderFees(); syncAlertsUI();
@@ -2274,6 +2599,7 @@
           <div class="cred-box">🔐 <b>دخول الموكل:</b> رقم <code>${esc(c.phone)}</code> | ${c.authEmail ? '<span style="color:var(--green);font-weight:700;">حساب مشفّر ومؤمّن ✅</span>' : '<span style="color:var(--warn);font-weight:700;">يحتاج ترحيل من الإعدادات ⚠️</span>'}</div>
           ${c.notes ? `<div class="notes-box">${esc(c.notes)}</div>` : ''}
           <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="app.openClientStatement('${c.id}')">💳 كشف حساب</button>
             <button class="btn btn-green btn-sm" onclick="app.sendClientLoginWa('${c.id}')">📲 رابط البوابة واتساب</button>
             <button class="btn btn-secondary btn-sm" onclick="app.copyClientLogin('${c.id}')">📋 نسخ الرابط</button>
             ${c.phone ? `<a class="btn btn-blue btn-sm" href="tel:${normPhone(c.phone)}">📞</a>` : ''}
@@ -2324,7 +2650,10 @@
                 ${activePays.slice(-5).reverse().map(p => `
                   <div class="pay-row">
                     <div><b>${formatMoney(p.amount)} ج.م</b> <span style="color:var(--muted);">• ${esc(p.date||'')} ${p.note ? '— '+esc(p.note) : ''}</span></div>
-                    ${isAd ? `<button class="btn btn-red btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.deletePayment('${c.id}', ${p._idx})" title="نقل الدفعة للسلة">🗑️</button>` : ''}
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn btn-blue btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.printPaymentReceipt('${c.id}', ${p._idx})" title="طباعة إيصال رسمي">🧾 إيصال</button>
+                      ${isAd ? `<button class="btn btn-red btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.deletePayment('${c.id}', ${p._idx})" title="نقل الدفعة للسلة">🗑️</button>` : ''}
+                    </div>
                   </div>`).join("")}
               </div>` : ''}
             ${isEd ? `<div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.openPaymentModal('${c.id}')">💵 + دفعة</button><button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل</button></div>` : ''}
@@ -2361,6 +2690,18 @@
         sum.dPayments.forEach(p => items.push({
           kind: "payment", badge: "دفعة أتعاب", title: `💵 ${formatMoney(p.amount)} ج.م — ${p.clientName}`,
           sub: `قضية ${p.caseNumber}/${p.caseYear} ${p.note ? "• " + p.note : ""}`, deletedAt: p.deletedAt, deletedBy: p.deletedBy, id: p.caseId, payIdx: p.payIdx
+        }));
+      }
+      if (binFilter === "all" || binFilter === "attachments") {
+        sum.dAttachments.forEach(a => items.push({
+          kind: "attachment", badge: "مستند", title: `📎 ${a.title}`,
+          sub: `${a.caseLabel || ""} • ${a.category || ""}`, deletedAt: a.deletedAt, deletedBy: a.deletedBy, id: a.id
+        }));
+      }
+      if (binFilter === "all" || binFilter === "expenses") {
+        sum.dExpenses.forEach(e => items.push({
+          kind: "expense", badge: "مصروف مكتب", title: `🏢 ${e.title} (${formatMoney(e.amount)} ج.م)`,
+          sub: `${e.category || ""} • ${e.date || ""}`, deletedAt: e.deletedAt, deletedBy: e.deletedBy, id: e.id
         }));
       }
       items.sort((a, b) => (b.deletedAt || "").localeCompare(a.deletedAt || ""));
@@ -2739,7 +3080,266 @@
       } finally { $("addStaffBtn").disabled = false; $("addStaffBtn").textContent = "إنشاء حساب الموظف"; }
     });
 
-    $("saveOfficeSettingsBtn").addEventListener("click", async () => {
+    // --- Stage 4: Document Scanner & Compression Engine ---
+    function processImageFileToDataUrl(file, applyScanFilter = true) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("ملف الصورة غير مدعوم"));
+          img.onload = () => {
+            const maxDim = 1100;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            if (applyScanFilter) {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const gray = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                let v = (gray - 128) * 1.85 + 148;
+                if (v > 215) v = 255;
+                else if (v < 45) v = 0;
+                else v = Math.max(0, Math.min(255, v));
+                d[i] = d[i+1] = d[i+2] = v;
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+
+            let quality = 0.72;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length > 520000) {
+              quality = 0.52;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            if (dataUrl.length > 720000) {
+              quality = 0.38;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve({ dataUrl, sizeKb: Math.round((dataUrl.length * 3) / 4 / 1024) });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function refreshDocPreview() {
+      if (!lastDocRawFile) return;
+      try {
+        $("docPreviewMeta").textContent = "جاري معالجة الصورة وتطبيق الفلتر...";
+        const res = await processImageFileToDataUrl(lastDocRawFile, $("docScanFilter").checked);
+        preparedDocDataUrl = res.dataUrl;
+        preparedDocSizeKb = res.sizeKb;
+        const img = $("docPreviewImg");
+        img.src = preparedDocDataUrl;
+        img.classList.add("show");
+        $("docPreviewMeta").textContent = `✅ الصورة جاهزة للرفع — الحجم بعد الضغط: ${res.sizeKb} كيلوبايت ${$("docScanFilter").checked ? "(فلتر مسح ضوئي)" : "(ألوان أصلية)"}`;
+      } catch (err) {
+        preparedDocDataUrl = "";
+        $("docPreviewMeta").textContent = "⚠️ " + err.message;
+      }
+    }
+
+    $("docFileInput").addEventListener("change", (e) => {
+      lastDocRawFile = e.target.files[0] || null;
+      refreshDocPreview();
+    });
+    $("docScanFilter").addEventListener("change", refreshDocPreview);
+
+    $("uploadDocForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mode = $("docUploaderMode").value;
+      const caseId = $("docCaseId").value;
+      const title = $("docTitle").value.trim();
+      const category = $("docCategory").value;
+      if (!preparedDocDataUrl) return showToast("اختر صورة المستند أولاً", true);
+      if (preparedDocDataUrl.length > 880000) return showToast("حجم الصورة كبير جداً، جرّب صورة أصغر", true);
+
+      $("saveDocBtn").disabled = true; $("saveDocBtn").textContent = "جاري رفع المستند...";
+      try {
+        if (mode === "client") {
+          const c = allCases.find(x => x.id === caseId);
+          const clientEmail = String(currentUser?.email || "").toLowerCase();
+          await addDoc(collection(db, "attachments"), {
+            caseId,
+            caseLabel: c ? `قضية ${c.caseNumber}/${c.caseYear}` : "",
+            clientName: currentClient?.name || (c ? c.clientName : "موكل"),
+            clientAuthEmail: clientEmail,
+            title, category,
+            dataUrl: preparedDocDataUrl,
+            sizeKb: preparedDocSizeKb,
+            scanMode: $("docScanFilter").checked,
+            uploadedBy: "client",
+            uploaderName: currentClient?.name || "الموكل",
+            status: "pending",
+            visibleToClient: true,
+            deleted: false,
+            createdAt: new Date().toISOString()
+          });
+          showToast("✅ تم إرسال المستند للمكتب وسيتم مراجعته وإضافته للملف");
+        } else {
+          if (!canEdit()) return showToast("لا تملك صلاحية الرفع", true);
+          const c = allNonDeletedCases.find(x => x.id === caseId);
+          await addDoc(collection(db, "attachments"), {
+            caseId,
+            caseLabel: c ? `قضية ${c.caseNumber}/${c.caseYear}` : "",
+            clientName: c ? c.clientName : "",
+            clientAuthEmail: c ? (c.clientAuthEmail || toClientAuthEmail(c.clientPhone)) : "",
+            title, category,
+            dataUrl: preparedDocDataUrl,
+            sizeKb: preparedDocSizeKb,
+            scanMode: $("docScanFilter").checked,
+            uploadedBy: "staff",
+            uploaderName: currentStaff?.name || currentStaff?.phone || "محامي",
+            status: "approved",
+            visibleToClient: $("docVisibleToClient").checked,
+            deleted: false,
+            createdAt: new Date().toISOString()
+          });
+          await logActivity("إضافة", "رفع مستند لقضية", title, c ? `قضية ${c.caseNumber}/${c.caseYear}` : "");
+          showToast("✅ تم حفظ المستند في ملف القضية");
+        }
+        window.app.closeModal("uploadDocModal");
+      } catch (err) {
+        showToast("تعذر رفع المستند: " + err.message, true);
+      } finally {
+        $("saveDocBtn").disabled = false; $("saveDocBtn").textContent = "💾 حفظ ورفع المستند";
+      }
+    });
+
+    // --- Stage 4: Office Expenses Form ---
+    $("officeExpenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+      const title = $("expTitle").value.trim();
+      const amount = Number($("expAmount").value || 0);
+      if (!title || amount <= 0) return;
+      const data = {
+        title, category: $("expCategory").value, amount,
+        date: $("expDate").value || getTodayStr(),
+        notes: $("expNotes").value.trim(),
+        by: currentStaff?.name || currentStaff?.phone || "محامي",
+        deleted: false, createdAt: new Date().toISOString()
+      };
+      const ref = await addDoc(collection(db, "expenses"), data);
+      if (canAdmin()) {
+        pushHistory(`مصروف مكتب: ${title} (${formatMoney(amount)} ج.م)`,
+          async () => { await updateDoc(doc(db, "expenses", ref.id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: "تراجع" }); },
+          async () => { await updateDoc(doc(db, "expenses", ref.id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+        );
+      }
+      await logActivity("أتعاب", "تسجيل مصروف مكتب", title, `${formatMoney(amount)} ج.م — ${data.category}`);
+      $("officeExpenseForm").reset(); $("expDate").value = getTodayStr();
+      showToast("تم تسجيل مصروف المكتب ✅", false, canAdmin());
+    });
+
+    // --- Stage 4: Estimates (Fee Quotes) ---
+    function updateEstLiveTotal() {
+      const amts = [...document.querySelectorAll(".est-item-amt")].map(el => Number(el.value || 0));
+      const sum = amts.reduce((s, n) => s + n, 0);
+      $("estLiveTotal").textContent = formatMoney(sum) + " ج.م";
+    }
+
+    function renderEstimatesList() {
+      const box = $("estimatesList");
+      if (!box) return;
+      if (!allEstimates.length) { box.innerHTML = `<div class="empty-state">لا توجد مقايسات محفوظة بعد.</div>`; return; }
+      box.innerHTML = allEstimates.map(es => `
+        <div class="staff-row">
+          <div class="staff-row-top">
+            <div>
+              <b>${esc(es.clientName)} — ${esc(es.subject)}</b>
+              <div class="helper-hint" style="margin:0;">${esc(es.caseType||'')} ${es.clientPhone ? '• 📱 '+esc(es.clientPhone) : ''} • ${esc(fmtDateTime(es.createdAt))}</div>
+            </div>
+            <span class="badge badge-green">${formatMoney(es.totalAmount)} ج.م</span>
+          </div>
+          <div style="font-size:0.78rem;margin:6px 0;color:var(--muted);">
+            ${(es.items || []).map(it => `• ${esc(it.label)}: <b>${formatMoney(it.amount)} ج.م</b>`).join("<br>")}
+          </div>
+          ${es.notes ? `<div class="helper-hint" style="margin-bottom:6px;">📝 ${esc(es.notes)}</div>` : ''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-primary btn-sm" onclick="app.printEstimate('${esc(es.id)}')">🖨️ طباعة</button>
+            <button class="btn btn-green btn-sm" onclick="app.sendEstimateWa('${esc(es.id)}')">💬 واتساب</button>
+            ${canEdit() ? `<button class="btn btn-blue btn-sm" onclick="app.convertEstimateToCase('${esc(es.id)}')">📂 تحويل لقضية</button>` : ''}
+            ${canAdmin() ? `<button class="btn btn-red btn-sm" onclick="app.deleteEstimate('${esc(es.id)}')">🗑️</button>` : ''}
+          </div>
+        </div>`).join("");
+    }
+
+    $("estimateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+      const rows = [...document.querySelectorAll("#estItemsBuilder .est-item-row")];
+      const items = rows.map(r => ({
+        label: r.querySelector(".est-item-lbl").value.trim(),
+        amount: Number(r.querySelector(".est-item-amt").value || 0)
+      })).filter(it => it.label && it.amount > 0);
+      if (!items.length) return showToast("أضف بنداً واحداً على الأقل بمبلغ أكبر من صفر", true);
+      const totalAmount = items.reduce((s, it) => s + it.amount, 0);
+      const data = {
+        clientName: $("estClientName").value.trim(),
+        clientPhone: $("estClientPhone").value.trim(),
+        subject: $("estSubject").value.trim(),
+        caseType: $("estCaseType").value,
+        items, totalAmount,
+        notes: $("estNotes").value.trim(),
+        by: currentStaff?.name || "",
+        createdAt: new Date().toISOString()
+      };
+      await addDoc(collection(db, "estimates"), data);
+      await logActivity("أتعاب", "إنشاء مقايسة أتعاب", `${data.clientName} — ${data.subject}`, `الإجمالي: ${formatMoney(totalAmount)} ج.م`);
+      $("estimateForm").reset();
+      window.app.resetEstBuilder();
+      showToast("تم حفظ المقايسة بنجاح 📋");
+    });
+
+    // --- Stage 4: Announcements Form ---
+    $("announcementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canAdmin()) return showToast("للمدير فقط", true);
+      const data = {
+        active: $("annActive").checked,
+        title: $("annTitle").value.trim(),
+        body: $("annBody").value.trim(),
+        style: $("annStyle").value || "info",
+        updatedAt: new Date().toISOString()
+      };
+      await setDoc(doc(db, "settings", "announcements"), data, { merge: true });
+      await logActivity("أمان", data.active ? "نشر إعلان للموكلين" : "إيقاف إعلان المكتب", data.title || "إعلان");
+      window.app.closeModal("announcementModal");
+      showToast(data.active ? "📢 تم نشر الإعلان في بوابة الموكلين" : "تم إيقاف الإعلان");
+    });
+
+    function getAllActivePaymentsList() {
+      const rows = [];
+      allNonDeletedCases.forEach(c => {
+        (c.payments || []).forEach((p, idx) => {
+          if (p && !p.deleted && Number(p.amount || 0) > 0) {
+            rows.push({
+              caseId: c.id, caseNumber: c.caseNumber, caseYear: c.caseYear,
+              clientName: c.clientName, clientPhone: c.clientPhone, court: c.court,
+              payIdx: idx, amount: Number(p.amount || 0),
+              date: p.date || String(c.createdAt || "").slice(0, 10),
+              note: p.note || "", by: p.by || ""
+            });
+          }
+        });
+      });
+      return rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+        $("saveOfficeSettingsBtn").addEventListener("click", async () => {
       if (!canAdmin()) return showToast("للمدير فقط", true);
       await setDoc(doc(db, "settings", "office"), {
         officeName: $("setOfficeName").value.trim() || "مكتب الصباغ للمحاماة", lawyerName: $("setLawyerName").value.trim(),
@@ -2815,6 +3415,568 @@
 
     window.app = {
       closeModal(id) { $(id).classList.remove("open"); },
+
+      // --- Stage 4: Documents & Scanner Public Methods ---
+      openUploadDocModal(caseId, mode = "staff") {
+        $("uploadDocForm").reset();
+        $("docCaseId").value = caseId;
+        $("docUploaderMode").value = mode;
+        preparedDocDataUrl = ""; preparedDocSizeKb = 0; lastDocRawFile = null;
+        $("docPreviewImg").classList.remove("show");
+        $("docPreviewImg").src = "";
+        $("docPreviewMeta").textContent = "";
+        $("docScanFilter").checked = true;
+        $("docVisibleToClient").checked = true;
+        $("docVisibleRow").style.display = mode === "staff" ? "flex" : "none";
+        $("uploadDocTitle").textContent = mode === "client" ? "📤 إرسال مستند للمكتب" : "📷 مسح ضوئي / رفع مستند للقضية";
+        const c = (mode === "client" ? allCases : allNonDeletedCases).find(x => x.id === caseId);
+        $("docCaseLabel").textContent = c ? `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}` : "";
+        $("uploadDocModal").classList.add("open");
+      },
+      openViewDoc(attId) {
+        const a = allAttachments.find(x => x.id === attId); if (!a) return;
+        $("viewDocTitle").textContent = a.title || "معاينة مستند";
+        $("viewDocMeta").textContent = `${a.caseLabel || ""} • ${a.category || "مستند"} • ${a.uploadedBy === "client" ? "مرفوع من الموكل" : "مرفوع من المكتب"} • ${fmtDateTime(a.createdAt)}`;
+        $("viewDocImg").src = a.dataUrl;
+        const isStaff = !!currentStaff;
+        $("viewDocActions").innerHTML = `
+          <a class="btn btn-primary btn-sm" href="${a.dataUrl}" download="${esc((a.title||'document').replace(/\s+/g,'_'))}.jpg">📥 تحميل الصورة</a>
+          <button class="btn btn-secondary btn-sm" onclick="app.printAttachment('${esc(a.id)}')">🖨️ طباعة</button>
+          ${isStaff && canEdit() && a.status === "pending" ? `<button class="btn btn-green btn-sm" onclick="app.reviewAttachment('${esc(a.id)}', 'approved');app.closeModal('viewDocModal')">✅ اعتماد وإضافة للملف</button>` : ''}
+          ${isStaff && canEdit() ? `<button class="btn btn-blue btn-sm" onclick="app.toggleAttachmentClientVis('${esc(a.id)}', ${a.visibleToClient === false})">${a.visibleToClient === false ? '👁️ إظهار للموكل' : '🙈 إخفاء عن الموكل'}</button>` : ''}
+        `;
+        $("viewDocModal").classList.add("open");
+      },
+      printAttachment(attId) {
+        const a = allAttachments.find(x => x.id === attId); if (!a) return;
+        $("printArea").innerHTML = `<div style="text-align:center;"><h3>${esc(officeSettings.officeName)} — ${esc(a.title)} (${esc(a.caseLabel||'')})</h3><img src="${a.dataUrl}" style="max-width:100%;max-height:90vh;border:1px solid #000;" /></div>`;
+        window.print();
+      },
+      async reviewAttachment(attId, status) {
+        if (!canEdit()) return;
+        const a = allAttachments.find(x => x.id === attId);
+        await updateDoc(doc(db, "attachments", attId), { status, reviewedBy: currentStaff?.name || "", reviewedAt: new Date().toISOString() });
+        await logActivity("تعديل", status === "approved" ? "اعتماد مستند موكل" : "رفض مستند موكل", a ? a.title : attId);
+        showToast(status === "approved" ? "✅ تم اعتماد المستند وإضافته للملف" : "تم رفض المستند");
+      },
+      async toggleAttachmentClientVis(attId, visible) {
+        if (!canEdit()) return;
+        await updateDoc(doc(db, "attachments", attId), { visibleToClient: visible });
+        showToast(visible ? "المستند ظاهر للموكل الآن" : "تم إخفاء المستند عن الموكل");
+        this.openViewDoc(attId);
+      },
+      async deleteAttachment(attId) {
+        if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
+        if (!confirm("نقل المستند إلى سلة المحذوفات؟")) return;
+        const a = allAttachments.find(x => x.id === attId);
+        const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff?.name || "المدير" };
+        await updateDoc(doc(db, "attachments", attId), delMeta);
+        pushHistory(`نقل مستند للسلة: ${a ? a.title : ""}`,
+          async () => { await updateDoc(doc(db, "attachments", attId), { deleted: false, deletedAt: "", deletedBy: "" }); },
+          async () => { await updateDoc(doc(db, "attachments", attId), delMeta); }
+        );
+        await logActivity("حذف", "نقل مستند لسلة المحذوفات", a ? a.title : attId);
+        showToast("تم نقل المستند لسلة المحذوفات 🗑️", false, true);
+      },
+
+      // --- Stage 4: Unified Client Financial Statement & Payment Receipts ---
+      openClientStatement(clientId) {
+        const cl = allClients.find(x => x.id === clientId); if (!cl) return;
+        const cPhone = normPhone(cl.phone), cName = (cl.name || "").trim();
+        const cases = allNonDeletedCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName));
+        const totalFees = cases.reduce((s, c) => s + Number(c.totalFees || 0), 0);
+        const paidFees = cases.reduce((s, c) => s + Number(c.paidFees || 0), 0);
+        const expenses = cases.reduce((s, c) => s + Number(c.expenses || 0), 0);
+        const remain = Math.max(0, totalFees - paidFees);
+        const pays = [];
+        cases.forEach(c => {
+          (c.payments || []).forEach((p, idx) => {
+            if (p && !p.deleted) pays.push({ ...p, caseId: c.id, caseNum: `${c.caseNumber}/${c.caseYear}`, payIdx: idx });
+          });
+        });
+        pays.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+        $("stmtTitle").textContent = `💳 كشف حساب: أ/ ${cl.name}`;
+        $("stmtBody").innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">إجمالي الأتعاب (${cases.length} قضية)</div><div class="stat-value">${formatMoney(totalFees)}</div></div>
+            <div class="stat-card"><div class="stat-label">إجمالي المسدّد</div><div class="stat-value val-green">${formatMoney(paidFees)}</div></div>
+            <div class="stat-card"><div class="stat-label">المتبقي للسداد</div><div class="stat-value ${remain>0?'val-red':'val-green'}">${formatMoney(remain)}</div></div>
+            <div class="stat-card"><div class="stat-label">رسوم ومصروفات</div><div class="stat-value val-warn">${formatMoney(expenses)}</div></div>
+          </div>
+          <div class="setting-block">
+            <h4>📂 تفصيل القضايا</h4>
+            ${cases.length ? `<div class="table-wrap"><table class="data-table">
+              <thead><tr><th>القضية</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th></tr></thead>
+              <tbody>${cases.map(c => `<tr><td>${esc(c.caseNumber)}/${esc(c.caseYear)} (${esc(c.court)})</td><td>${formatMoney(c.totalFees)}</td><td>${formatMoney(c.paidFees)}</td><td><b>${formatMoney(Math.max(0, Number(c.totalFees||0)-Number(c.paidFees||0)))}</b></td></tr>`).join("")}</tbody>
+            </table></div>` : `<div class="helper-hint">لا توجد قضايا مسجلة لهذا الموكل.</div>`}
+          </div>
+          <div class="setting-block">
+            <h4>💵 سجل الدفعات والإيصالات (${pays.length})</h4>
+            ${pays.length ? pays.map(p => `
+              <div class="pay-row">
+                <div><b>${formatMoney(p.amount)} ج.م</b> • ${esc(p.date||'')} • قضية ${esc(p.caseNum)} ${p.note ? '— '+esc(p.note) : ''}</div>
+                <button class="btn btn-blue btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.printPaymentReceipt('${esc(p.caseId)}', ${p.payIdx})">🧾 إيصال</button>
+              </div>`).join("") : `<div class="helper-hint">لا توجد دفعات مسجلة.</div>`}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="app.printClientStatement('${esc(cl.id)}')">🖨️ طباعة كشف الحساب</button>
+            ${cl.phone ? `<button class="btn btn-green btn-sm" onclick="app.sendClientStatementWa('${esc(cl.id)}')">💬 إرسال ملخص واتساب</button>` : ''}
+          </div>
+        `;
+        $("clientStatementModal").classList.add("open");
+      },
+      printClientStatement(clientId) {
+        const cl = allClients.find(x => x.id === clientId); if (!cl) return;
+        const cPhone = normPhone(cl.phone), cName = (cl.name || "").trim();
+        const cases = allNonDeletedCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName));
+        const totalFees = cases.reduce((s, c) => s + Number(c.totalFees || 0), 0);
+        const paidFees = cases.reduce((s, c) => s + Number(c.paidFees || 0), 0);
+        const expenses = cases.reduce((s, c) => s + Number(c.expenses || 0), 0);
+        const remain = Math.max(0, totalFees - paidFees);
+        const pays = [];
+        cases.forEach(c => (c.payments || []).forEach(p => { if (p && !p.deleted) pays.push({ ...p, caseNum: `${c.caseNumber}/${c.caseYear}` }); }));
+        $("printArea").innerHTML = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div>
+            <h3>كشف حساب مالي موحّد — تاريخ الإصدار: ${getTodayStr()}</h3>
+          </div>
+          <div class="print-box"><b>اسم الموكل:</b> أ/ ${esc(cl.name)} &nbsp;|&nbsp; <b>الموبايل:</b> ${esc(cl.phone||'—')} &nbsp;|&nbsp; <b>التوكيل:</b> ${esc(cl.poa||'—')}</div>
+          <div class="print-box">
+            <b>ملخص الحساب:</b> إجمالي الأتعاب: <b>${formatMoney(totalFees)} ج.م</b> | المدفوع: <b>${formatMoney(paidFees)} ج.م</b> | المتبقي: <b>${formatMoney(remain)} ج.م</b> | رسوم ومصروفات: <b>${formatMoney(expenses)} ج.م</b>
+          </div>
+          <div class="print-box"><b>تفصيل القضايا:</b>
+            <table><thead><tr><th>رقم القضية</th><th>المحكمة</th><th>الأتعاب</th><th>المدفوع</th><th>المتبقي</th></tr></thead>
+            <tbody>${cases.map(c => `<tr><td>${esc(c.caseNumber)}/${esc(c.caseYear)}</td><td>${esc(c.court)}</td><td>${formatMoney(c.totalFees)}</td><td>${formatMoney(c.paidFees)}</td><td>${formatMoney(Math.max(0, Number(c.totalFees||0)-Number(c.paidFees||0)))}</td></tr>`).join("")}</tbody></table>
+          </div>
+          <div class="print-box"><b>سجل الدفعات المسددة:</b>
+            <table><thead><tr><th>التاريخ</th><th>القضية</th><th>المبلغ (ج.م)</th><th>البيان</th></tr></thead>
+            <tbody>${pays.map(p => `<tr><td>${esc(p.date||'')}</td><td>${esc(p.caseNum)}</td><td>${formatMoney(p.amount)}</td><td>${esc(p.note||'دفعة أتعاب')}</td></tr>`).join("") || '<tr><td colspan="4">لا توجد دفعات</td></tr>'}</tbody></table>
+          </div>`;
+        window.print();
+      },
+      sendClientStatementWa(clientId) {
+        const cl = allClients.find(x => x.id === clientId); if (!cl || !cl.phone) return;
+        const cPhone = normPhone(cl.phone), cName = (cl.name || "").trim();
+        const cases = allNonDeletedCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName));
+        const totalFees = cases.reduce((s, c) => s + Number(c.totalFees || 0), 0);
+        const paidFees = cases.reduce((s, c) => s + Number(c.paidFees || 0), 0);
+        const remain = Math.max(0, totalFees - paidFees);
+        const msg = `كشف حساب مالي من *${officeSettings.officeName}* ⚖️
+الموكل: أ/ ${cl.name}
+عدد القضايا: ${cases.length}
+💰 إجمالي الأتعاب: ${formatMoney(totalFees)} ج.م
+✅ إجمالي المدفوع: ${formatMoney(paidFees)} ج.م
+📌 المتبقي للسداد: ${formatMoney(remain)} ج.م
+تاريخ البيان: ${getTodayStr()}`;
+        window.open(`https://wa.me/${formatWaPhone(cl.phone)}?text=${encodeURIComponent(msg)}`, "_blank");
+      },
+      printPaymentReceipt(caseId, payIdx) {
+        const c = allNonDeletedCases.find(x => x.id === caseId);
+        if (!c || !c.payments || !c.payments[payIdx]) return;
+        const p = c.payments[payIdx];
+        const recNo = `REC-${String(c.caseNumber||"0")}-${payIdx + 1}`;
+        const remain = Math.max(0, Number(c.totalFees || 0) - Number(c.paidFees || 0));
+        $("printArea").innerHTML = `
+          <div style="border:2px solid #000;border-radius:10px;padding:22px;max-width:650px;margin:0 auto;">
+            <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px;">
+              <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+              <div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div>
+              <h2 style="margin:10px 0 0;">إيصال استلام نقدية / أتعاب محاماة</h2>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:700;">
+              <span>رقم الإيصال: ${esc(recNo)}</span>
+              <span>التاريخ: ${esc(p.date || getTodayStr())}</span>
+            </div>
+            <div class="print-box" style="line-height:2.1;font-size:15px;">
+              استلمنا من السيد / <b>${esc(c.clientName)}</b><br>
+              مبلغ وقدره: <b>${formatMoney(p.amount)} جنيهاً مصرياً لا غير</b><br>
+              وذلك قيمة: <b>${esc(p.note || "دفعة من أتعاب المحاماة")}</b> — عن القضية رقم <b>${esc(c.caseNumber)}/${esc(c.caseYear)}</b> (${esc(c.court)})<br>
+              إجمالي الأتعاب المتفق عليها: ${formatMoney(c.totalFees)} ج.م &nbsp;|&nbsp; إجمالي المسدّد حتى تاريخه: ${formatMoney(c.paidFees)} ج.م &nbsp;|&nbsp; المتبقي: <b>${formatMoney(remain)} ج.م</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:34px;padding:0 20px;">
+              <div style="text-align:center;"><b>المستلم (عن المكتب)</b><br><br>........................</div>
+              <div style="text-align:center;"><b>ختم المكتب</b><br><br>........................</div>
+            </div>
+          </div>`;
+        window.print();
+      },
+
+      // --- Stage 4: Office Expenses Public Methods ---
+      openOfficeExpensesModal() {
+        $("expDate").value = getTodayStr();
+        const curY = new Date().getFullYear();
+        const years = new Set([curY, curY - 1]);
+        allExpenses.forEach(x => { if (x.date) years.add(Number(String(x.date).slice(0, 4))); });
+        const sortedY = [...years].filter(Boolean).sort((a, b) => b - a);
+        $("expYearFilter").innerHTML = `<option value="all">كل السنوات</option>` + sortedY.map(y => `<option value="${y}" ${y===curY?'selected':''}>${y}</option>`).join("");
+        this.renderOfficeExpensesList();
+        $("officeExpensesModal").classList.add("open");
+      },
+      renderOfficeExpensesList() {
+        const yf = $("expYearFilter").value;
+        const cf = $("expCatFilter").value;
+        const list = allExpenses.filter(x => (yf === "all" || String(x.date || "").startsWith(yf)) && (cf === "all" || x.category === cf));
+        const total = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+        $("officeExpensesSummary").innerHTML = `إجمالي المصروفات الظاهرة (${list.length} بند): <b style="color:var(--warn);font-size:0.95rem;">${formatMoney(total)} ج.م</b>`;
+        if (!list.length) { $("officeExpensesList").innerHTML = `<div class="empty-state">لا توجد مصروفات مسجلة في هذا التصنيف.</div>`; return; }
+        $("officeExpensesList").innerHTML = list.map(x => `
+          <div class="pay-row">
+            <div>
+              <b>${esc(x.title)}</b> <span class="badge badge-warn">${esc(x.category||'')}</span>
+              <div style="font-size:0.74rem;color:var(--muted);">📅 ${esc(x.date||'')} ${x.notes ? '• '+esc(x.notes) : ''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <b style="color:var(--red);">${formatMoney(x.amount)} ج.م</b>
+              ${canAdmin() ? `<button class="btn btn-red btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.deleteOfficeExpense('${esc(x.id)}')">🗑️</button>` : ''}
+            </div>
+          </div>`).join("");
+      },
+      async deleteOfficeExpense(id) {
+        if (!canAdmin()) return;
+        const ex = allExpenses.find(x => x.id === id);
+        const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff?.name || "المدير" };
+        await updateDoc(doc(db, "expenses", id), delMeta);
+        pushHistory(`نقل مصروف للسلة: ${ex ? ex.title : ""}`,
+          async () => { await updateDoc(doc(db, "expenses", id), { deleted: false, deletedAt: "", deletedBy: "" }); },
+          async () => { await updateDoc(doc(db, "expenses", id), delMeta); }
+        );
+        await logActivity("حذف", "نقل مصروف مكتب للسلة", ex ? ex.title : id);
+        showToast("تم نقل المصروف لسلة المحذوفات 🗑️", false, true);
+      },
+
+      // --- Stage 4: Fee Estimates Public Methods ---
+      resetEstBuilder() {
+        $("estItemsBuilder").innerHTML = "";
+        this.addEstItemRow("أتعاب المحاماة", "");
+        this.addEstItemRow("رسوم قضائية وإعلانات", "");
+        updateEstLiveTotal();
+      },
+      addEstItemRow(defaultLbl = "", defaultAmt = "") {
+        const div = document.createElement("div");
+        div.className = "est-item-row";
+        div.innerHTML = `
+          <input type="text" class="est-item-lbl" placeholder="وصف البند" value="${esc(defaultLbl)}" />
+          <input type="number" class="est-item-amt" min="0" placeholder="المبلغ" value="${esc(defaultAmt)}" />
+          <button type="button" class="btn btn-red btn-sm" style="padding:6px;" onclick="this.parentElement.remove();app.recalcEstTotal()">✕</button>`;
+        div.querySelector(".est-item-amt").addEventListener("input", updateEstLiveTotal);
+        $("estItemsBuilder").appendChild(div);
+      },
+      recalcEstTotal() { updateEstLiveTotal(); },
+      openEstimatesModal() {
+        this.resetEstBuilder();
+        renderEstimatesList();
+        $("estimatesModal").classList.add("open");
+      },
+      printEstimate(id) {
+        const es = allEstimates.find(x => x.id === id); if (!es) return;
+        $("printArea").innerHTML = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div>
+            <h3>مقايسة وعرض أتعاب قانونية — ${getTodayStr()}</h3>
+          </div>
+          <div class="print-box"><b>السيد /</b> ${esc(es.clientName)} ${es.clientPhone?'• موبايل: '+esc(es.clientPhone):''}<br><b>الموضوع:</b> ${esc(es.subject)} (${esc(es.caseType||'')})</div>
+          <div class="print-box">
+            <table><thead><tr><th>البند</th><th>القيمة (ج.م)</th></tr></thead>
+            <tbody>${(es.items||[]).map(it => `<tr><td>${esc(it.label)}</td><td>${formatMoney(it.amount)}</td></tr>`).join("")}
+            <tr><th>الإجمالي الكلي</th><th>${formatMoney(es.totalAmount)} ج.م</th></tr></tbody></table>
+          </div>
+          ${es.notes ? `<div class="print-box"><b>شروط وملاحظات:</b><br>${esc(es.notes)}</div>` : ''}`;
+        window.print();
+      },
+      sendEstimateWa(id) {
+        const es = allEstimates.find(x => x.id === id); if (!es) return;
+        const lines = (es.items || []).map(it => `• ${it.label}: ${formatMoney(it.amount)} ج.م`).join("
+");
+        const msg = `عرض أتعاب ومقايسة من *${officeSettings.officeName}* ⚖️
+السيد أ/ ${es.clientName}
+الموضوع: ${es.subject}
+
+*تفاصيل التكلفة:*
+${lines}
+
+💰 *الإجمالي: ${formatMoney(es.totalAmount)} ج.م*${es.notes ? "
+
+📝 " + es.notes : ""}`;
+        const url = es.clientPhone ? `https://wa.me/${formatWaPhone(es.clientPhone)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
+      },
+      convertEstimateToCase(id) {
+        const es = allEstimates.find(x => x.id === id); if (!es) return;
+        this.closeModal("estimatesModal");
+        this.openCaseModal("");
+        $("caseClientName").value = es.clientName || "";
+        $("caseClientPhone").value = es.clientPhone || "";
+        $("caseTotalFees").value = es.totalAmount || 0;
+        $("caseNotes").value = `${es.subject}${es.notes ? "
+" + es.notes : ""}`;
+        showToast("تم تعبئة بيانات القضية من المقايسة — استكمل الرقم والمحكمة واحفظ");
+      },
+      async deleteEstimate(id) {
+        if (!canAdmin() || !confirm("حذف هذه المقايسة؟")) return;
+        await deleteDoc(doc(db, "estimates", id));
+        showToast("تم حذف المقايسة");
+      },
+
+      // --- Stage 4: Annual Tax Summary ---
+      openTaxSummaryModal() {
+        const curY = new Date().getFullYear();
+        const years = new Set([curY, curY - 1, curY - 2]);
+        getAllActivePaymentsList().forEach(p => { if (p.date) years.add(Number(String(p.date).slice(0, 4))); });
+        allExpenses.forEach(x => { if (x.date) years.add(Number(String(x.date).slice(0, 4))); });
+        const sortedY = [...years].filter(Boolean).sort((a, b) => b - a);
+        $("taxYearSelect").innerHTML = sortedY.map(y => `<option value="${y}" ${y===curY?'selected':''}>سنة ${y}</option>`).join("");
+        this.renderTaxSummary();
+        $("taxSummaryModal").classList.add("open");
+      },
+      _calcTaxData(yearStr) {
+        const pays = getAllActivePaymentsList().filter(p => String(p.date || "").startsWith(yearStr));
+        const exps = allExpenses.filter(x => String(x.date || "").startsWith(yearStr));
+        const revenue = pays.reduce((s, p) => s + p.amount, 0);
+        const officeExp = exps.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const caseExp = allNonDeletedCases
+          .filter(c => String(c.createdAt || "").startsWith(yearStr) || String(c.caseYear || "") === yearStr)
+          .reduce((s, c) => s + Number(c.expenses || 0), 0);
+        const byCat = {};
+        exps.forEach(x => { byCat[x.category || "أخرى"] = (byCat[x.category || "أخرى"] || 0) + Number(x.amount || 0); });
+        return { yearStr, pays, exps, revenue, officeExp, caseExp, totalExp: officeExp + caseExp, net: revenue - (officeExp + caseExp), byCat };
+      },
+      renderTaxSummary() {
+        const y = $("taxYearSelect").value || String(new Date().getFullYear());
+        const d = this._calcTaxData(y);
+        const catRows = Object.entries(d.byCat).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${formatMoney(v)} ج.م</td></tr>`).join("");
+        $("taxSummaryBody").innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">إجمالي الأتعاب المحصّلة (${d.pays.length} دفعة)</div><div class="stat-value val-green">${formatMoney(d.revenue)}</div></div>
+            <div class="stat-card"><div class="stat-label">مصروفات المكتب (${d.exps.length} بند)</div><div class="stat-value val-warn">${formatMoney(d.officeExp)}</div></div>
+            <div class="stat-card"><div class="stat-label">رسوم ومصروفات القضايا</div><div class="stat-value">${formatMoney(d.caseExp)}</div></div>
+            <div class="stat-card"><div class="stat-label">صافي الدخل السنوي</div><div class="stat-value ${d.net>=0?'val-green':'val-red'}">${formatMoney(d.net)}</div></div>
+          </div>
+          <div class="setting-block">
+            <h4>🏢 توزيع مصروفات المكتب حسب التصنيف</h4>
+            ${catRows ? `<table class="data-table"><thead><tr><th>التصنيف</th><th>الإجمالي</th></tr></thead><tbody>${catRows}</tbody></table>` : `<div class="helper-hint">لا توجد مصروفات مكتب مسجلة لسنة ${esc(y)}.</div>`}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="app.printTaxSummary('${esc(y)}')">🖨️ طباعة الملخص الضريبي</button>
+            <button class="btn btn-green btn-sm" onclick="app.exportTaxCsv('${esc(y)}')">📊 تصدير CSV للمحاسب</button>
+          </div>`;
+      },
+      printTaxSummary(y) {
+        const d = this._calcTaxData(y);
+        $("printArea").innerHTML = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <h3>الملخص المالي والضريبي السنوي لعام ${esc(y)}</h3>
+          </div>
+          <div class="print-box">
+            <table>
+              <tr><th>إجمالي الأتعاب المحصّلة فعلياً خلال ${esc(y)}</th><td><b>${formatMoney(d.revenue)} ج.م</b> (${d.pays.length} دفعة)</td></tr>
+              <tr><th>إجمالي مصروفات المكتب العامة</th><td>${formatMoney(d.officeExp)} ج.م (${d.exps.length} بند)</td></tr>
+              <tr><th>رسوم ومصروفات القضايا</th><td>${formatMoney(d.caseExp)} ج.م</td></tr>
+              <tr><th>صافي الإيراد السنوي التقديري</th><td><b>${formatMoney(d.net)} ج.م</b></td></tr>
+            </table>
+          </div>
+          <div class="print-box"><b>تفصيل مصروفات المكتب:</b>
+            <table><thead><tr><th>التصنيف</th><th>المبلغ (ج.م)</th></tr></thead>
+            <tbody>${Object.entries(d.byCat).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${formatMoney(v)}</td></tr>`).join("") || '<tr><td colspan="2">لا توجد مصروفات مسجلة</td></tr>'}</tbody></table>
+          </div>`;
+        window.print();
+      },
+      exportTaxCsv(y) {
+        const d = this._calcTaxData(y);
+        const rows = [
+          ["النوع", "التاريخ", "البند / الموكل", "التصنيف / القضية", "المبلغ (ج.م)"],
+          ...d.pays.map(p => ["إيراد أتعاب", p.date, p.clientName, `قضية ${p.caseNumber}/${p.caseYear} ${p.note}`, p.amount]),
+          ...d.exps.map(x => ["مصروف مكتب", x.date, x.title, x.category, -Math.abs(Number(x.amount || 0))])
+        ];
+        const csv = "﻿" + rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("
+");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = `el-sabbagh-tax-${y}.csv`; a.click();
+        showToast("تم تصدير ملف الضرائب للمحاسب 📊");
+      },
+
+      // --- Stage 4: Monthly Report ---
+      openMonthlyReportModal() {
+        $("reportMonthInput").value = getTodayStr().slice(0, 7);
+        this.renderMonthlyReport();
+        $("monthlyReportModal").classList.add("open");
+      },
+      renderMonthlyReport() {
+        const ym = $("reportMonthInput").value || getTodayStr().slice(0, 7);
+        const newCases = allNonDeletedCases.filter(c => String(c.createdAt || "").startsWith(ym));
+        const pays = getAllActivePaymentsList().filter(p => String(p.date || "").startsWith(ym));
+        const exps = allExpenses.filter(x => String(x.date || "").startsWith(ym));
+        let sessionsLogged = 0;
+        allNonDeletedCases.forEach(c => { (c.reports || []).forEach(r => { if (String(r.date || "").startsWith(ym)) sessionsLogged++; }); });
+        const rev = pays.reduce((s, p) => s + p.amount, 0);
+        const expSum = exps.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const net = rev - expSum;
+        const byType = {};
+        allCases.forEach(c => { byType[c.caseType || "أخرى"] = (byType[c.caseType || "أخرى"] || 0) + 1; });
+
+        $("monthlyReportBody").innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">تحصيل الشهر (${pays.length} دفعة)</div><div class="stat-value val-green">${formatMoney(rev)}</div></div>
+            <div class="stat-card"><div class="stat-label">مصروفات الشهر</div><div class="stat-value val-warn">${formatMoney(expSum)}</div></div>
+            <div class="stat-card"><div class="stat-label">صافي الشهر</div><div class="stat-value ${net>=0?'val-green':'val-red'}">${formatMoney(net)}</div></div>
+            <div class="stat-card"><div class="stat-label">قضايا جديدة / تقارير جلسات</div><div class="stat-value">${newCases.length} / ${sessionsLogged}</div></div>
+          </div>
+          <div class="setting-block">
+            <h4>📊 توزيع القضايا الشغالة حسب النوع</h4>
+            <table class="data-table"><thead><tr><th>نوع القضية</th><th>العدد</th></tr></thead>
+            <tbody>${Object.entries(byType).map(([k,v]) => `<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("") || '<tr><td colspan="2">لا توجد قضايا</td></tr>'}</tbody></table>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="app.printMonthlyReport('${esc(ym)}')">🖨️ طباعة التقرير الشهري</button>
+          </div>`;
+      },
+      printMonthlyReport(ym) {
+        const newCases = allNonDeletedCases.filter(c => String(c.createdAt || "").startsWith(ym));
+        const pays = getAllActivePaymentsList().filter(p => String(p.date || "").startsWith(ym));
+        const exps = allExpenses.filter(x => String(x.date || "").startsWith(ym));
+        const rev = pays.reduce((s, p) => s + p.amount, 0);
+        const expSum = exps.reduce((s, x) => s + Number(x.amount || 0), 0);
+        $("printArea").innerHTML = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <h3>التقرير الشهري لأداء المكتب — شهر ${esc(ym)}</h3>
+          </div>
+          <div class="print-box">
+            <b>تحصيل الأتعاب:</b> ${formatMoney(rev)} ج.م (${pays.length} دفعة) | <b>مصروفات المكتب:</b> ${formatMoney(expSum)} ج.م | <b>الصافي:</b> ${formatMoney(rev - expSum)} ج.م | <b>قضايا جديدة:</b> ${newCases.length}
+          </div>
+          <div class="print-box"><b>دفعات الشهر:</b>
+            <table><thead><tr><th>التاريخ</th><th>الموكل</th><th>القضية</th><th>المبلغ</th></tr></thead>
+            <tbody>${pays.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(p.clientName)}</td><td>${esc(p.caseNumber)}/${esc(p.caseYear)}</td><td>${formatMoney(p.amount)}</td></tr>`).join("") || '<tr><td colspan="4">لا توجد دفعات</td></tr>'}</tbody></table>
+          </div>`;
+        window.print();
+      },
+
+      // --- Stage 4: Daily Court Roll ---
+      openCourtRollModal() {
+        $("rollDateInput").value = getTodayStr();
+        const opts = `<option value="all">كل محامين المكتب</option>` + allStaff.filter(u => u.active !== false).map(u => `<option value="${esc(u.uid)}">${esc(u.name || u.phone)}</option>`).join("");
+        $("rollLawyerSelect").innerHTML = opts;
+        this.renderCourtRoll();
+        $("courtRollModal").classList.add("open");
+      },
+      setRollQuickDate(offsetDays) {
+        $("rollDateInput").value = offsetDays === 0 ? getTodayStr() : addDaysToDateStr(getTodayStr(), offsetDays);
+        this.renderCourtRoll();
+      },
+      _getCourtRollItems() {
+        const dt = $("rollDateInput").value || getTodayStr();
+        const lw = $("rollLawyerSelect").value || "all";
+        return allCases
+          .filter(c => c.nextSession === dt && c.status !== "منتهية")
+          .filter(c => lw === "all" || c.assignedToUid === lw)
+          .sort((a, b) => (a.court || "").localeCompare(b.court || "", "ar") || (a.sessionTime || "").localeCompare(b.sessionTime || ""));
+      },
+      renderCourtRoll() {
+        const dt = $("rollDateInput").value || getTodayStr();
+        const list = this._getCourtRollItems();
+        if (!list.length) {
+          $("courtRollBody").innerHTML = `<div class="empty-state">لا توجد جلسات مجدولة بتاريخ ${esc(dt)}.</div>`;
+          return;
+        }
+        $("courtRollBody").innerHTML = `
+          <div class="helper-hint" style="margin-bottom:8px;">عدد الجلسات في الرول: <b>${list.length} جلسة</b> ليوم <b>${esc(dt)}</b></div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>#</th><th>القضية</th><th>المحكمة / الدائرة</th><th>الموكل ضد الخصم</th><th>المحامي / آخر قرار</th></tr></thead>
+            <tbody>${list.map((c, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td><b>${esc(c.caseNumber)}/${esc(c.caseYear)}</b><br><span style="font-size:0.72rem;color:var(--muted);">${esc(c.litigationDegree||'أول درجة')}</span></td>
+                <td>${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''} ${c.sessionTime?'<br>🕘 '+esc(c.sessionTime):''}</td>
+                <td><b>${esc(c.clientName)}</b><br><span style="color:var(--muted);">ضد: ${esc(c.opponent||'—')}</span></td>
+                <td>${esc(c.assignedToName||'—')}<br><span style="font-size:0.72rem;color:var(--muted);">${esc((c.notes||'').slice(0, 50))}</span></td>
+              </tr>`).join("")}</tbody>
+          </table></div>`;
+      },
+      printCourtRoll() {
+        const dt = $("rollDateInput").value || getTodayStr();
+        const list = this._getCourtRollItems();
+        if (!list.length) return showToast("لا توجد جلسات للطباعة في هذا اليوم", true);
+        $("printArea").innerHTML = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <h3>رول جلسات يوم: ${esc(dt)} (إجمالي ${list.length} جلسة)</h3>
+          </div>
+          <table>
+            <thead><tr><th>م</th><th>رقم القضية</th><th>المحكمة والدائرة</th><th>الموكل</th><th>الخصم</th><th>المحامي</th><th>القرار الجديد (يدوي)</th></tr></thead>
+            <tbody>${list.map((c, i) => `<tr><td>${i+1}</td><td>${esc(c.caseNumber)}/${esc(c.caseYear)}</td><td>${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''}</td><td>${esc(c.clientName)}</td><td>${esc(c.opponent||'—')}</td><td>${esc(c.assignedToName||'')}</td><td style="min-width:110px;"></td></tr>`).join("")}</tbody>
+          </table>`;
+        window.print();
+      },
+      copyCourtRollText() {
+        const dt = $("rollDateInput").value || getTodayStr();
+        const list = this._getCourtRollItems();
+        if (!list.length) return showToast("لا توجد جلسات للنسخ", true);
+        const lines = list.map((c, i) => `${i+1}. قضية *${c.caseNumber}/${c.caseYear}* — ${c.court} ${c.circuit?'('+c.circuit+')':''}
+   الموكل: ${c.clientName} | الخصم: ${c.opponent||'—'}${c.assignedToName?' | المحامي: '+c.assignedToName:''}`).join("
+");
+        const text = `📜 *رول جلسات ${officeSettings.officeName}*
+📅 التاريخ: ${dt} (${list.length} جلسة)
+
+${lines}`;
+        navigator.clipboard.writeText(text);
+        showToast("تم نسخ رول الجلسات للواتساب 📋");
+      },
+
+      // --- Stage 4: Tomorrow's Reminders ---
+      openTomorrowRemindersModal() {
+        const tmr = addDaysToDateStr(getTodayStr(), 1);
+        const list = allCases.filter(c => c.nextSession === tmr && c.status !== "منتهية");
+        const sentKey = "sabbagh_reminded_" + tmr;
+        let sentIds = [];
+        try { sentIds = JSON.parse(localStorage.getItem(sentKey) || "[]"); } catch (_) {}
+        if (!list.length) {
+          $("tomorrowRemindersBody").innerHTML = `<div class="empty-state">لا توجد جلسات مجدولة ليوم غد (${esc(tmr)}) ✨</div>`;
+        } else {
+          $("tomorrowRemindersBody").innerHTML = `
+            <div class="helper-hint" style="margin-bottom:10px;">جلسات غداً (${esc(tmr)}) — اضغط على كل زر لإرسال تذكير واتساب جاهز للموكل:</div>
+            ${list.map(c => {
+              const isSent = sentIds.includes(c.id);
+              return `<div class="staff-row">
+                <div class="staff-row-top">
+                  <div><b>قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.clientName)}</b><div class="helper-hint" style="margin:0;">🏛️ ${esc(c.court)} ${c.sessionTime?'• 🕘 '+esc(c.sessionTime):''}</div></div>
+                  ${isSent ? '<span class="badge badge-green">تم الإرسال ✓</span>' : '<span class="badge badge-warn">بانتظار الإرسال</span>'}
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  ${c.clientPhone ? `<button class="btn btn-green btn-sm" onclick="app.sendTomorrowReminderWa('${esc(c.id)}', '${esc(tmr)}')">💬 إرسال تذكير واتساب</button>` : '<span class="helper-hint">لا يوجد رقم موبايل مسجّل</span>'}
+                </div>
+              </div>`;
+            }).join("")}`;
+        }
+        $("tomorrowRemindersModal").classList.add("open");
+      },
+      sendTomorrowReminderWa(caseId, tmrDate) {
+        const c = allCases.find(x => x.id === caseId); if (!c || !c.clientPhone) return;
+        const sentKey = "sabbagh_reminded_" + tmrDate;
+        let sentIds = [];
+        try { sentIds = JSON.parse(localStorage.getItem(sentKey) || "[]"); } catch (_) {}
+        if (!sentIds.includes(caseId)) { sentIds.push(caseId); localStorage.setItem(sentKey, JSON.stringify(sentIds)); }
+        const msg = `تذكير ودي من *${officeSettings.officeName}* ⚖️
+مرحباً أ/ ${c.clientName}
+نحيطكم علماً بأن لديكم جلسة غداً بتاريخ *${tmrDate}*${c.sessionTime ? " الساعة " + c.sessionTime : ""}
+📂 قضية رقم: ${c.caseNumber}/${c.caseYear}
+🏛️ المحكمة: ${c.court} ${c.circuit ? "— " + c.circuit : ""}
+سنتابع الجلسة ونوافيكم بالقرار فور صدوره بإذن الله.`;
+        window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(msg)}`, "_blank");
+        this.openTomorrowRemindersModal();
+      },
+
+      // --- Stage 4: Office Announcements ---
+      openAnnouncementModal() {
+        if (!canAdmin()) return showToast("للمدير فقط", true);
+        $("annActive").checked = !!officeAnnouncement.active;
+        $("annTitle").value = officeAnnouncement.title || "";
+        $("annBody").value = officeAnnouncement.body || "";
+        $("annStyle").value = officeAnnouncement.style || "info";
+        $("announcementModal").classList.add("open");
+      },
       setAccent(val) { localStorage.setItem("sabbagh_accent", val); window.uiApplyPrefs(); },
       setFont(val) { localStorage.setItem("sabbagh_font", val); window.uiApplyPrefs(); },
       async triggerInstall() {
@@ -2961,6 +4123,20 @@
             if (typeof rest.deleted !== "boolean") rest.deleted = false;
             id ? await setDoc(doc(db, "tasks", id), rest, { merge: true }) : await addDoc(collection(db, "tasks"), rest);
           }
+          for (const item of (data.expenses || [])) {
+            const { id, ...rest } = item;
+            if (typeof rest.deleted !== "boolean") rest.deleted = false;
+            id ? await setDoc(doc(db, "expenses", id), rest, { merge: true }) : await addDoc(collection(db, "expenses"), rest);
+          }
+          for (const item of (data.estimates || [])) {
+            const { id, ...rest } = item;
+            id ? await setDoc(doc(db, "estimates", id), rest, { merge: true }) : await addDoc(collection(db, "estimates"), rest);
+          }
+          for (const item of (data.attachments || [])) {
+            const { id, ...rest } = item;
+            if (typeof rest.deleted !== "boolean") rest.deleted = false;
+            id ? await setDoc(doc(db, "attachments", id), rest, { merge: true }) : await addDoc(collection(db, "attachments"), rest);
+          }
 
           await logActivity("أمان", "استعادة نسخة احتياطية", mode === "replace" ? "استبدال كامل" : "دمج مع الموجود", "تم حفظ نقطة أمان تلقائية قبل التنفيذ");
           this.closeModal("restoreModal");
@@ -3021,6 +4197,14 @@
               async () => { await updateDoc(doc(db, "cases", id), after); }
             );
             await logActivity("أتعاب", "استعادة دفعة أتعاب من السلة", `${c.clientName} (${formatMoney(amt)} ج.م)`);
+          } else if (kind === "attachment") {
+            const a = allAttachmentsRaw.find(x => x.id === id);
+            await updateDoc(doc(db, "attachments", id), { deleted: false, deletedAt: "", deletedBy: "" });
+            await logActivity("حذف", "استعادة مستند من السلة", a ? a.title : id);
+          } else if (kind === "expense") {
+            const ex = allExpensesRaw.find(x => x.id === id);
+            await updateDoc(doc(db, "expenses", id), { deleted: false, deletedAt: "", deletedBy: "" });
+            await logActivity("حذف", "استعادة مصروف مكتب من السلة", ex ? ex.title : id);
           }
           showToast("♻️ تمت الاستعادة بنجاح", false, true);
         } catch (err) { showToast("تعذر الاستعادة: " + err.message, true); }
@@ -3048,6 +4232,14 @@
             const newPays = c.payments.filter((_, i) => i !== payIdx);
             await updateDoc(doc(db, "cases", id), { payments: newPays });
             await logActivity("حذف", "حذف نهائي لدفعة أتعاب", `${c.clientName} (${formatMoney(amt)} ج.م)`);
+          } else if (kind === "attachment") {
+            const a = allAttachmentsRaw.find(x => x.id === id);
+            await deleteDoc(doc(db, "attachments", id));
+            await logActivity("حذف", "حذف نهائي لمستند", a ? a.title : id);
+          } else if (kind === "expense") {
+            const ex = allExpensesRaw.find(x => x.id === id);
+            await deleteDoc(doc(db, "expenses", id));
+            await logActivity("حذف", "حذف نهائي لمصروف مكتب", ex ? ex.title : id);
           }
           showToast("تم الحذف النهائي");
         } catch (err) { showToast("خطأ: " + err.message, true); }
@@ -3061,6 +4253,8 @@
           for (const c of sum.dCases) await deleteDoc(doc(db, "cases", c.id));
           for (const c of sum.dClients) await deleteDoc(doc(db, "clients", c.id));
           for (const t of sum.dTasks) await deleteDoc(doc(db, "tasks", t.id));
+          for (const a of sum.dAttachments) await deleteDoc(doc(db, "attachments", a.id));
+          for (const ex of sum.dExpenses) await deleteDoc(doc(db, "expenses", ex.id));
           const caseIdsWithDeletedPay = [...new Set(sum.dPayments.map(p => p.caseId))];
           for (const cid of caseIdsWithDeletedPay) {
             const c = allCasesRaw.find(x => x.id === cid);
@@ -3535,6 +4729,26 @@
 
           <div class="setting-block"><div class="progress-head"><span>📊 نسبة الإنجاز</span><span>${prog}%</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${prog}%"></div></div>${isEd ? `<input type="range" min="0" max="100" step="5" value="${prog}" onchange="app.updateCaseProgress('${id}', this.value)" />` : ''}</div>
           <div class="setting-block"><h4>✅ مراحل الإنجاز</h4>${stages.map((s,i)=>`<div class="stage-item ${s.done?'done':''}"><div class="stage-left"><input type="checkbox" ${s.done?'checked':''} ${isEd?'':'disabled'} onchange="app.toggleStage('${id}',${i},this.checked)" /><span class="stage-text">${esc(s.text)}</span></div>${isEd ? `<button class="btn btn-red btn-sm" onclick="app.deleteStage('${id}',${i})">✕</button>` : ''}</div>`).join("")}${isEd ? `<div class="input-row" style="margin-top:8px;"><input type="text" id="newStageInput" placeholder="أضف خطوة جديدة..." /><button class="btn btn-primary btn-sm" onclick="app.addStage('${id}')">إضافة</button></div>` : ''}</div>
+          ${(() => {
+            const cAtts = allAttachments.filter(a => a.caseId === id);
+            const pendCount = cAtts.filter(a => a.status === "pending").length;
+            return `<div class="setting-block">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <h4 style="margin:0;">📎 مستندات وصور القضية (${cAtts.length}) ${pendCount ? `<span class="badge badge-warn">${pendCount} بانتظار المراجعة</span>` : ''}</h4>
+                ${isEd ? `<button class="btn btn-primary btn-sm" onclick="app.openUploadDocModal('${id}', 'staff')">📷 مسح / رفع مستند</button>` : ''}
+              </div>
+              ${cAtts.length ? `<div class="att-grid">${cAtts.map(a => `
+                <div class="att-card" style="${a.status==='pending'?'border-color:var(--warn);':''}">
+                  <img class="att-thumb" src="${a.dataUrl}" alt="${esc(a.title)}" onclick="app.openViewDoc('${esc(a.id)}')" />
+                  <div style="font-size:0.78rem;font-weight:800;">${esc(a.title)}</div>
+                  <div style="font-size:0.7rem;color:var(--muted);">${esc(a.category||'مستند')} • ${a.uploadedBy==='client'?'📤 من الموكل':'⚖️ من المكتب'}</div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+                    ${a.status==='pending' && isEd ? `<button class="btn btn-green btn-sm" style="padding:3px 6px;font-size:0.7rem;" onclick="app.reviewAttachment('${esc(a.id)}', 'approved')">✅ قبول</button><button class="btn btn-red btn-sm" style="padding:3px 6px;font-size:0.7rem;" onclick="app.reviewAttachment('${esc(a.id)}', 'rejected')">❌ رفض</button>` : `<span class="badge ${a.status==='rejected'?'badge-red':'badge-green'}">${a.status==='rejected'?'مرفوض':'معتمد'}</span>`}
+                    ${canAdmin() ? `<button class="btn btn-red btn-sm" style="padding:3px 6px;font-size:0.7rem;margin-right:auto;" onclick="app.deleteAttachment('${esc(a.id)}')">🗑️</button>` : ''}
+                  </div>
+                </div>`).join("")}</div>` : `<div class="helper-hint">لا توجد مستندات مرفوعة لهذه القضية بعد — اضغط «📷 مسح / رفع مستند».</div>`}
+            </div>`;
+          })()}
           <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
           <div class="card-actions">
             <button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>
