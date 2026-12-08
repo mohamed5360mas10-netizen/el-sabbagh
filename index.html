@@ -1079,7 +1079,7 @@
       <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary btn-sm" onclick="app.setRollQuickDate(0)">اليوم</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="app.setRollQuickDate(1)">غداً</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="app.printCourtRoll()">🖨️ طباعة الرول</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.printCourtRoll()">📄 رول PDF</button>
         <button type="button" class="btn btn-green btn-sm" onclick="app.copyCourtRollText()">📋 نسخ للواتساب</button>
       </div>
       <div id="courtRollBody"></div>
@@ -1115,6 +1115,20 @@
         </div>
         <button type="submit" class="btn btn-primary btn-full">حفظ ونشر الإعلان</button>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء ومشاركة PDF -->
+  <div class="modal-overlay" id="pdfActionModal">
+    <div class="modal">
+      <div class="modal-head"><h3 id="pdfModalTitle">📄 تجهيز ملف PDF</h3><button class="icon-btn" onclick="app.closeModal('pdfActionModal')">✕</button></div>
+      <div id="pdfStatusBox" class="helper-hint" style="margin-bottom:10px;font-weight:700;">جاري تجهيز التقرير...</div>
+      <div id="pdfPreviewFrame" style="background:#fff;color:#000;border-radius:12px;padding:14px;max-height:46vh;overflow-y:auto;border:1px solid var(--border);font-size:0.82rem;margin-bottom:12px;"></div>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-green btn-sm" id="pdfShareWaBtn" onclick="app.shareGeneratedPdfWa()">📤 إرسال PDF للواتساب</button>
+        <button type="button" class="btn btn-primary btn-sm" id="pdfSaveBtn" onclick="app.saveGeneratedPdf()">📥 حفظ PDF على الهاتف</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-full btn-sm" onclick="app.printCurrentPdfHtml()">🖨️ طباعة ورقية (اختياري)</button>
     </div>
   </div>
 
@@ -2456,7 +2470,7 @@
             })()}
             <div class="card-actions">
               <button class="btn btn-primary btn-sm" onclick="app.openUploadDocModal('${c.id}', 'client')">📤 إرسال مستند للمكتب</button>
-              <button class="btn btn-secondary btn-sm" onclick="app.printCaseReport('${c.id}')">🖨️ طباعة التقرير</button>
+              <button class="btn btn-secondary btn-sm" onclick="app.printCaseReport('${c.id}')">📄 إنشاء PDF</button>
               ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
               ${c.docLink ? `<a class="btn btn-blue btn-sm" target="_blank" href="${esc(c.docLink)}">🔗 رابط خارجي</a>` : ''}
               ${wa ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent('أستفسر عن قضية رقم '+c.caseNumber+'/'+c.caseYear)}">💬 استفسار</a>` : ''}
@@ -2790,10 +2804,7 @@
 
     // Navigation & Filters
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
-      btn.classList.add("active"); $("tab-" + btn.dataset.tab).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      switchAdminTab(btn.dataset.tab, false);
     }));
     $("caseSearch").addEventListener("input", renderCases);
     $("clientSearch").addEventListener("input", renderClients);
@@ -3413,8 +3424,211 @@
       e.target.value = "";
     });
 
-    window.app = {
+    // --- FIX 2: Real Arabic PDF Generator (html2pdf.js lazy loader + Share to WhatsApp / Save) ---
+    let currentPdfHtml = "", currentPdfFileName = "report.pdf", currentPdfWaPhone = "", currentPdfTitle = "تقرير";
+    let html2pdfLoadedPromise = null;
+
+    function loadHtml2PdfLib() {
+      if (window.html2pdf) return Promise.resolve(window.html2pdf);
+      if (html2pdfLoadedPromise) return html2pdfLoadedPromise;
+      html2pdfLoadedPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+        s.onload = () => window.html2pdf ? resolve(window.html2pdf) : reject(new Error("تعذر تحميل مكتبة PDF"));
+        s.onerror = () => reject(new Error("إنشاء ملف PDF يتطلب اتصالاً بالإنترنت لأول مرة"));
+        document.head.appendChild(s);
+      });
+      return html2pdfLoadedPromise;
+    }
+
+    async function buildPdfBlobFromCurrent() {
+      await loadHtml2PdfLib();
+      const wrap = document.createElement("div");
+      wrap.dir = "rtl";
+      wrap.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#ffffff;color:#000000;padding:24px;font-family:'Cairo',sans-serif;line-height:1.6;";
+      wrap.innerHTML = `<style>
+        .print-box { border: 1px solid #222; padding: 12px; margin-bottom: 12px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+        th, td { border: 1px solid #222; padding: 6px 8px; text-align: right; }
+        th { background: #eeeeee; }
+      </style>${currentPdfHtml}`;
+      document.body.appendChild(wrap);
+      try {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: currentPdfFileName,
+          image: { type: "jpeg", quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+        const blob = await window.html2pdf().set(opt).from(wrap).outputPdf("blob");
+        return blob;
+      } finally {
+        wrap.remove();
+      }
+    }
+
+    // --- FIX 3: Smart Hardware Back Button Navigation (Modals -> Tab History -> Double-Tap to Exit) ---
+    let tabHistoryStack = ["agenda"];
+    let openModalStack = [];
+    let isHandlingPopstate = false;
+    let lastBackExitTs = 0;
+
+    function pushNavState(kind, id) {
+      if (isHandlingPopstate) return;
+      try { history.pushState({ sabbaghNav: true, kind, id, ts: Date.now() }, ""); } catch (_) {}
+    }
+
+    // Initialize base state so first hardware Back press is intercepted cleanly
+    try {
+      if (!history.state || !history.state.sabbaghBase) {
+        history.replaceState({ sabbaghBase: true }, "");
+        history.pushState({ sabbaghNav: true, kind: "root" }, "");
+      }
+    } catch (_) {}
+
+    // Observe modal class changes to automatically track openModalStack
+    const modalObserver = new MutationObserver((mutations) => {
+      mutations.forEach(m => {
+        const el = m.target;
+        if (!el || !el.classList || !el.classList.contains("modal-overlay") || !el.id) return;
+        const isOpen = el.classList.contains("open");
+        const idx = openModalStack.indexOf(el.id);
+        if (isOpen && idx === -1) {
+          openModalStack.push(el.id);
+          pushNavState("modal", el.id);
+        } else if (!isOpen && idx !== -1) {
+          openModalStack.splice(idx, 1);
+        }
+      });
+    });
+    document.querySelectorAll(".modal-overlay").forEach(m => modalObserver.observe(m, { attributes: true, attributeFilter: ["class"] }));
+
+    function switchAdminTab(tabName, fromBack = false) {
+      const targetBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      const targetSec = $("tab-" + tabName);
+      if (!targetBtn || !targetSec) return;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      targetBtn.classList.add("active");
+      targetSec.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!fromBack) {
+        if (tabHistoryStack[tabHistoryStack.length - 1] !== tabName) {
+          tabHistoryStack.push(tabName);
+          if (tabHistoryStack.length > 25) tabHistoryStack.shift();
+          pushNavState("tab", tabName);
+        }
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      isHandlingPopstate = true;
+      try {
+        // 1. If any modal is open, close the top-most modal first
+        if (openModalStack.length > 0) {
+          const topId = openModalStack.pop();
+          const el = $(topId);
+          if (el) el.classList.remove("open");
+          pushNavState("guard", "after-modal");
+          return;
+        }
+        // 2. If in admin mode and we have previous tabs, go back step by step
+        if ($("adminApp") && $("adminApp").style.display !== "none" && tabHistoryStack.length > 1) {
+          tabHistoryStack.pop();
+          const prevTab = tabHistoryStack[tabHistoryStack.length - 1] || "agenda";
+          switchAdminTab(prevTab, true);
+          pushNavState("guard", "after-tab");
+          return;
+        }
+        // 3. On main screen: require double Back press within 2 seconds to exit
+        const now = Date.now();
+        if (now - lastBackExitTs < 2000) {
+          // Allow exit on second press
+          history.go(-2);
+          return;
+        }
+        lastBackExitTs = now;
+        showToast("اضغط رجوع مرة أخرى للخروج من التطبيق");
+        pushNavState("guard", "exit-confirm");
+      } finally {
+        setTimeout(() => { isHandlingPopstate = false; }, 50);
+      }
+    });
+
+        window.app = {
       closeModal(id) { $(id).classList.remove("open"); },
+      _openPdfModal(title, htmlContent, fileName, waPhone = "") {
+        currentPdfTitle = title || "تقرير";
+        currentPdfHtml = htmlContent || "";
+        currentPdfFileName = fileName || `el-sabbagh-${getTodayStr()}.pdf`;
+        currentPdfWaPhone = waPhone || "";
+        $("pdfModalTitle").textContent = `📄 ${currentPdfTitle}`;
+        $("pdfPreviewFrame").innerHTML = currentPdfHtml;
+        $("pdfStatusBox").textContent = "جاهز — اختر إرسال ملف PDF على واتساب مباشرة أو حفظه على الهاتف:";
+        $("pdfActionModal").classList.add("open");
+      },
+      async saveGeneratedPdf() {
+        const btn = $("pdfSaveBtn");
+        btn.disabled = true; btn.textContent = "جاري إنشاء PDF...";
+        $("pdfStatusBox").textContent = "⏳ جاري تحويل التقرير إلى ملف PDF...";
+        try {
+          const blob = await buildPdfBlobFromCurrent();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = currentPdfFileName;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          $("pdfStatusBox").textContent = "✅ تم حفظ ملف PDF على الهاتف بنجاح";
+          showToast("📥 تم حفظ ملف PDF على الهاتف");
+        } catch (err) {
+          $("pdfStatusBox").textContent = "⚠️ " + err.message;
+          showToast("تعذر إنشاء PDF: " + err.message, true);
+        } finally {
+          btn.disabled = false; btn.textContent = "📥 حفظ PDF على الهاتف";
+        }
+      },
+      async shareGeneratedPdfWa() {
+        const btn = $("pdfShareWaBtn");
+        btn.disabled = true; btn.textContent = "جاري التجهيز...";
+        $("pdfStatusBox").textContent = "⏳ جاري تجهيز ملف PDF للمشاركة على واتساب...";
+        try {
+          const blob = await buildPdfBlobFromCurrent();
+          const file = new File([blob], currentPdfFileName, { type: "application/pdf" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: currentPdfTitle,
+              text: `${currentPdfTitle} — ${officeSettings.officeName}`,
+              files: [file]
+            });
+            $("pdfStatusBox").textContent = "✅ تمت المشاركة بنجاح";
+          } else {
+            // Fallback for desktop / browsers without file share: download PDF + open WhatsApp
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = currentPdfFileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            const waText = `مرفق لكم: *${currentPdfTitle}* من *${officeSettings.officeName}* ⚖️`;
+            const waUrl = currentPdfWaPhone ? `https://wa.me/${formatWaPhone(currentPdfWaPhone)}?text=${encodeURIComponent(waText)}` : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            window.open(waUrl, "_blank");
+            $("pdfStatusBox").textContent = "📥 تم تحميل ملف PDF — أرفقه في محادثة الواتساب التي فُتحت الآن.";
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            $("pdfStatusBox").textContent = "⚠️ " + err.message;
+            showToast("تعذر المشاركة: " + err.message, true);
+          } else {
+            $("pdfStatusBox").textContent = "تم إلغاء المشاركة";
+          }
+        } finally {
+          btn.disabled = false; btn.textContent = "📤 إرسال PDF للواتساب";
+        }
+      },
+      printCurrentPdfHtml() {
+        $("printArea").innerHTML = currentPdfHtml;
+        window.print();
+      },
+
 
       // --- Stage 4: Documents & Scanner Public Methods ---
       openUploadDocModal(caseId, mode = "staff") {
@@ -3449,8 +3663,7 @@
       },
       printAttachment(attId) {
         const a = allAttachments.find(x => x.id === attId); if (!a) return;
-        $("printArea").innerHTML = `<div style="text-align:center;"><h3>${esc(officeSettings.officeName)} — ${esc(a.title)} (${esc(a.caseLabel||'')})</h3><img src="${a.dataUrl}" style="max-width:100%;max-height:90vh;border:1px solid #000;" /></div>`;
-        window.print();
+        this._openPdfModal(`مستند: ${a.title}`, `<div style="text-align:center;"><h3>${esc(officeSettings.officeName)} — ${esc(a.title)} (${esc(a.caseLabel||'')})</h3><img src="${a.dataUrl}" style="max-width:100%;border:1px solid #000;" /></div>`, `doc-${getTodayStr()}.pdf`);
       },
       async reviewAttachment(attId, status) {
         if (!canEdit()) return;
@@ -3520,7 +3733,7 @@
               </div>`).join("") : `<div class="helper-hint">لا توجد دفعات مسجلة.</div>`}
           </div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" onclick="app.printClientStatement('${esc(cl.id)}')">🖨️ طباعة كشف الحساب</button>
+            <button class="btn btn-primary btn-sm" onclick="app.printClientStatement('${esc(cl.id)}')">📄 كشف حساب PDF</button>
             ${cl.phone ? `<button class="btn btn-green btn-sm" onclick="app.sendClientStatementWa('${esc(cl.id)}')">💬 إرسال ملخص واتساب</button>` : ''}
           </div>
         `;
@@ -3554,7 +3767,7 @@
             <table><thead><tr><th>التاريخ</th><th>القضية</th><th>المبلغ (ج.م)</th><th>البيان</th></tr></thead>
             <tbody>${pays.map(p => `<tr><td>${esc(p.date||'')}</td><td>${esc(p.caseNum)}</td><td>${formatMoney(p.amount)}</td><td>${esc(p.note||'دفعة أتعاب')}</td></tr>`).join("") || '<tr><td colspan="4">لا توجد دفعات</td></tr>'}</tbody></table>
           </div>`;
-        window.print();
+        this._openPdfModal(`كشف حساب: ${cl.name}`, $("printArea").innerHTML, `statement-${normPhone(cl.phone)||getTodayStr()}.pdf`, cl.phone||"");
       },
       sendClientStatementWa(clientId) {
         const cl = allClients.find(x => x.id === clientId); if (!cl || !cl.phone) return;
@@ -3600,7 +3813,7 @@
               <div style="text-align:center;"><b>ختم المكتب</b><br><br>........................</div>
             </div>
           </div>`;
-        window.print();
+        this._openPdfModal(`إيصال سداد ${recNo}`, $("printArea").innerHTML, `receipt-${recNo}.pdf`, c.clientPhone||"");
       },
 
       // --- Stage 4: Office Expenses Public Methods ---
@@ -3684,12 +3897,11 @@
             <tr><th>الإجمالي الكلي</th><th>${formatMoney(es.totalAmount)} ج.م</th></tr></tbody></table>
           </div>
           ${es.notes ? `<div class="print-box"><b>شروط وملاحظات:</b><br>${esc(es.notes)}</div>` : ''}`;
-        window.print();
+        this._openPdfModal(`مقايسة أتعاب: ${es.clientName}`, $("printArea").innerHTML, `estimate-${getTodayStr()}.pdf`, es.clientPhone||"");
       },
       sendEstimateWa(id) {
         const es = allEstimates.find(x => x.id === id); if (!es) return;
-        const lines = (es.items || []).map(it => `• ${it.label}: ${formatMoney(it.amount)} ج.م`).join("
-");
+        const lines = (es.items || []).map(it => `• ${it.label}: ${formatMoney(it.amount)} ج.م`).join("\n");
         const msg = `عرض أتعاب ومقايسة من *${officeSettings.officeName}* ⚖️
 السيد أ/ ${es.clientName}
 الموضوع: ${es.subject}
@@ -3759,7 +3971,7 @@ ${lines}
             ${catRows ? `<table class="data-table"><thead><tr><th>التصنيف</th><th>الإجمالي</th></tr></thead><tbody>${catRows}</tbody></table>` : `<div class="helper-hint">لا توجد مصروفات مكتب مسجلة لسنة ${esc(y)}.</div>`}
           </div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" onclick="app.printTaxSummary('${esc(y)}')">🖨️ طباعة الملخص الضريبي</button>
+            <button class="btn btn-primary btn-sm" onclick="app.printTaxSummary('${esc(y)}')">📄 ملخص ضريبي PDF</button>
             <button class="btn btn-green btn-sm" onclick="app.exportTaxCsv('${esc(y)}')">📊 تصدير CSV للمحاسب</button>
           </div>`;
       },
@@ -3782,7 +3994,7 @@ ${lines}
             <table><thead><tr><th>التصنيف</th><th>المبلغ (ج.م)</th></tr></thead>
             <tbody>${Object.entries(d.byCat).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${formatMoney(v)}</td></tr>`).join("") || '<tr><td colspan="2">لا توجد مصروفات مسجلة</td></tr>'}</tbody></table>
           </div>`;
-        window.print();
+        this._openPdfModal(`الملخص الضريبي ${y}`, $("printArea").innerHTML, `tax-summary-${y}.pdf`);
       },
       exportTaxCsv(y) {
         const d = this._calcTaxData(y);
@@ -3791,8 +4003,7 @@ ${lines}
           ...d.pays.map(p => ["إيراد أتعاب", p.date, p.clientName, `قضية ${p.caseNumber}/${p.caseYear} ${p.note}`, p.amount]),
           ...d.exps.map(x => ["مصروف مكتب", x.date, x.title, x.category, -Math.abs(Number(x.amount || 0))])
         ];
-        const csv = "﻿" + rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("
-");
+        const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
         a.download = `el-sabbagh-tax-${y}.csv`; a.click();
         showToast("تم تصدير ملف الضرائب للمحاسب 📊");
@@ -3830,7 +4041,7 @@ ${lines}
             <tbody>${Object.entries(byType).map(([k,v]) => `<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("") || '<tr><td colspan="2">لا توجد قضايا</td></tr>'}</tbody></table>
           </div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" onclick="app.printMonthlyReport('${esc(ym)}')">🖨️ طباعة التقرير الشهري</button>
+            <button class="btn btn-primary btn-sm" onclick="app.printMonthlyReport('${esc(ym)}')">📄 تقرير شهري PDF</button>
           </div>`;
       },
       printMonthlyReport(ym) {
@@ -3851,7 +4062,7 @@ ${lines}
             <table><thead><tr><th>التاريخ</th><th>الموكل</th><th>القضية</th><th>المبلغ</th></tr></thead>
             <tbody>${pays.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(p.clientName)}</td><td>${esc(p.caseNumber)}/${esc(p.caseYear)}</td><td>${formatMoney(p.amount)}</td></tr>`).join("") || '<tr><td colspan="4">لا توجد دفعات</td></tr>'}</tbody></table>
           </div>`;
-        window.print();
+        this._openPdfModal(`التقرير الشهري ${ym}`, $("printArea").innerHTML, `monthly-report-${ym}.pdf`);
       },
 
       // --- Stage 4: Daily Court Roll ---
@@ -3908,15 +4119,14 @@ ${lines}
             <thead><tr><th>م</th><th>رقم القضية</th><th>المحكمة والدائرة</th><th>الموكل</th><th>الخصم</th><th>المحامي</th><th>القرار الجديد (يدوي)</th></tr></thead>
             <tbody>${list.map((c, i) => `<tr><td>${i+1}</td><td>${esc(c.caseNumber)}/${esc(c.caseYear)}</td><td>${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''}</td><td>${esc(c.clientName)}</td><td>${esc(c.opponent||'—')}</td><td>${esc(c.assignedToName||'')}</td><td style="min-width:110px;"></td></tr>`).join("")}</tbody>
           </table>`;
-        window.print();
+        this._openPdfModal(`رول جلسات ${dt}`, $("printArea").innerHTML, `court-roll-${dt}.pdf`);
       },
       copyCourtRollText() {
         const dt = $("rollDateInput").value || getTodayStr();
         const list = this._getCourtRollItems();
         if (!list.length) return showToast("لا توجد جلسات للنسخ", true);
         const lines = list.map((c, i) => `${i+1}. قضية *${c.caseNumber}/${c.caseYear}* — ${c.court} ${c.circuit?'('+c.circuit+')':''}
-   الموكل: ${c.clientName} | الخصم: ${c.opponent||'—'}${c.assignedToName?' | المحامي: '+c.assignedToName:''}`).join("
-");
+   الموكل: ${c.clientName} | الخصم: ${c.opponent||'—'}${c.assignedToName?' | المحامي: '+c.assignedToName:''}`).join("\n");
         const text = `📜 *رول جلسات ${officeSettings.officeName}*
 📅 التاريخ: ${dt} (${list.length} جلسة)
 
@@ -4751,7 +4961,7 @@ ${lines}`;
           })()}
           <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>
+            <button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">📄 إنشاء PDF</button>
             ${c.nextSession?`<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${id}')">📅 للتقويم</button>`:''}
             ${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 واتساب</button>`:''}
             ${isEd?`<button class="btn btn-warn btn-sm" onclick="app.toggleArchiveCase('${id}')">${c.archived ? '📤 إخراج من الأرشيف' : '📦 نقل للأرشيف'}</button>`:''}
@@ -4930,7 +5140,7 @@ ${lines}`;
         const st = c.stages||[], done = st.filter(s=>s.done), todo = st.filter(s=>!s.done), reps = [...(c.reports||[])].reverse();
         const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
         $("printArea").innerHTML = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;"><h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1><div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div><h3>تقرير متابعة قضية رسمي رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${getTodayStr()}</h3></div><div class="print-box"><b>الموكل:</b> ${esc(c.clientName)} (${esc(c.clientRole||'موكل')}) | <b>الخصم:</b> ${esc(c.opponent||'—')}<br><b>المحكمة:</b> ${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''} | <b>الحالة:</b> ${esc(c.status||'متداولة')} | <b>الإنجاز:</b> ${c.progress||0}% | <b>الجلسة القادمة:</b> ${esc(c.nextSession||'—')}</div><div class="print-box"><b>✅ ما تم إنجازه:</b><ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>جاري بدء الإجراءات</li>'}</ul><b>⏳ المتبقي في القضية:</b><ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>مكتملة</li>'}</ul></div><div class="print-box"><b>📜 سجل التحديثات والقرارات:</b>${reps.map(r=>`<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")||`<p>${esc(c.notes||'لا توجد تقارير مسجلة')}</p>`}</div>${officeSettings.showFeesToClient ? `<div class="print-box"><b>💰 الملخص المالي:</b> إجمالي الأتعاب: ${formatMoney(c.totalFees)} ج.م &nbsp;|&nbsp; المدفوع: ${formatMoney(c.paidFees)} ج.م &nbsp;|&nbsp; المتبقي: ${formatMoney(remain)} ج.م</div>` : ''}`;
-        window.print();
+        this._openPdfModal(`تقرير قضية ${c.caseNumber}/${c.caseYear}`, $("printArea").innerHTML, `case-${c.caseNumber}-${c.caseYear}.pdf`, c.clientPhone||"");
       },
       async toggleTask(id, done) {
         if (!canEdit()) return;
