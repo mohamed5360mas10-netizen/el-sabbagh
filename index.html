@@ -53,6 +53,10 @@
     .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 14px; margin-bottom: 18px; border: 1px solid var(--border); }
     .role-btn { border: none; background: transparent; color: var(--muted); padding: 10px 8px; border-radius: 10px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--accent); color: var(--accent-text); }
+    #appLockOverlay { position: fixed; inset: 0; background: rgba(7,7,7,0.96); backdrop-filter: blur(18px); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 1500; }
+    #appLockOverlay.open { display: flex; }
+    .lock-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 360px; text-align: center; box-shadow: var(--shadow); }
+    .pin-input { text-align: center; letter-spacing: 10px; font-size: 1.4rem; font-weight: 900; direction: ltr; }
     header { position: sticky; top: 0; z-index: 60; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge { width: 42px; height: 42px; border-radius: 12px; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
@@ -60,6 +64,7 @@
     .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 38px; height: 38px; border-radius: 11px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .role-banner { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 14px; font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     main { max-width: 820px; margin: 0 auto; padding: 14px; }
     .tab-section { display: none; animation: fadeIn 0.2s ease; }
     .tab-section.active { display: block; }
@@ -81,6 +86,7 @@
     .pill { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px 13px; border-radius: 20px; font-size: 0.8rem; font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .pill.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .btn { border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: var(--accent-text); }
     .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(34,197,94,0.3); }
@@ -146,6 +152,11 @@
     .setting-block { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
     .setting-block h4 { margin: 0 0 10px; font-size: 0.92rem; }
     .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; font-size: 0.85rem; }
+    .staff-row { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .staff-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .log-item { background: var(--surface-2); border: 1px solid var(--border); border-right: 3px solid var(--accent); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; font-size: 0.82rem; }
+    .log-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+    .helper-hint { font-size: 0.74rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-90px); background: var(--accent); color: var(--accent-text); padding: 10px 20px; border-radius: 12px; font-weight: 800; font-size: 0.86rem; z-index: 2000; transition: transform 0.25s ease; box-shadow: var(--shadow); border: 1px solid var(--border); max-width: 90%; text-align: center; }
     #toast.show { transform: translateX(-50%) translateY(0); }
     #toast.error { background: var(--red); color: #fff; }
@@ -161,6 +172,24 @@
 <body>
   <div id="toast"></div>
   <div id="printArea"></div>
+
+  <!-- شاشة قفل التطبيق السريع -->
+  <div id="appLockOverlay">
+    <div class="lock-box">
+      <div class="app-emblem" style="width:68px;height:68px;"><img src="icon.png" alt="مكتب الصباغ" /></div>
+      <h2 style="margin:0 0 4px;font-size:1.2rem;">🔒 التطبيق مقفل</h2>
+      <p style="margin:0 0 16px;font-size:0.82rem;color:var(--muted);">أدخل رمز القفل السريع للمتابعة</p>
+      <form id="unlockPinForm">
+        <div class="form-group">
+          <input type="password" id="unlockPinInput" class="pin-input" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">فتح التطبيق</button>
+      </form>
+      <button type="button" id="unlockBioBtn" class="btn btn-blue btn-full" style="margin-top:8px;display:none;" onclick="app.unlockWithBiometric()">👆 فتح بالبصمة / الوجه</button>
+      <div id="unlockPinError" style="color:var(--red);font-size:0.8rem;font-weight:700;margin-top:8px;"></div>
+      <button type="button" class="btn btn-secondary btn-sm btn-full" style="margin-top:14px;" onclick="app.logoutFromLock()">نسيت الرمز؟ تسجيل خروج كامل</button>
+    </div>
+  </div>
 
   <!-- شاشة تسجيل الدخول -->
   <div id="loginScreen">
@@ -192,13 +221,18 @@
 
       <form id="adminLoginForm">
         <div class="form-group">
-          <label>كلمة مرور إدارة المكتب</label>
-          <input type="password" id="adLoginPass" required placeholder="كلمة المرور (الافتراضية: 1234)" />
+          <label>رقم التليفون (أو البريد الإلكتروني)</label>
+          <input type="text" id="adLoginPhone" required placeholder="01xxxxxxxxx" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="adLoginPass" required placeholder="أدخل كلمة مرور حسابك" autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary btn-full" id="adLoginBtn">دخول لوحة المحامي</button>
       </form>
 
-      <div id="loginError" style="color:var(--red); font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+      <div id="loginError" style="color:var(--red); font-size:0.82rem; font-weight:700; margin-top:10px; line-height:1.5;"></div>
+      <div id="authCheckingHint" style="color:var(--muted); font-size:0.76rem; margin-top:8px;"></div>
     </div>
   </div>
 
@@ -224,6 +258,11 @@
       if (accEl) accEl.value = accent;
       if (fntEl) fntEl.value = font;
       if (lblEl) lblEl.textContent = theme === "light" ? "🌙 التبديل للوضع الليلي" : "☀️ التبديل للوضع النهاري";
+      var cachedOffice = localStorage.getItem("sabbagh_office_name");
+      if (cachedOffice) {
+        var lName = document.getElementById("loginOfficeName");
+        if (lName) lName.textContent = cachedOffice;
+      }
     }
     function uiToggleTheme() {
       var cur = document.documentElement.getAttribute("data-theme") || "dark";
@@ -266,10 +305,16 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="quickLockBtn" onclick="app.lockNow()" title="قفل سريع" style="display:none;">🔒</button>
+        <button class="icon-btn" onclick="app.openActivityLog()" title="سجل النشاط">📋</button>
         <button class="icon-btn" onclick="uiToggleTheme()" id="adminThemeBtn" title="نهاري / ليلي">☀️</button>
         <button class="icon-btn" onclick="app.openSettings()" title="الإعدادات">⚙️</button>
       </div>
     </header>
+    <div class="role-banner" id="staffRoleBanner">
+      <span id="staffUserInfo">جاري تحميل الحساب...</span>
+      <span class="badge badge-accent" id="staffRoleBadge">—</span>
+    </div>
 
     <main>
       <section id="tab-agenda" class="tab-section active">
@@ -279,23 +324,30 @@
           <div class="stat-card"><div class="stat-label">مهام إدارية معلّقة</div><div class="stat-value val-warn" id="statOpenTasks">0</div></div>
           <div class="stat-card"><div class="stat-label">متبقي أتعاب (ج.م)</div><div class="stat-value val-green" id="statRemainingFees">0</div></div>
         </div>
-        <div class="quick-bar">
+        <div class="quick-bar" id="adminQuickBar">
           <button class="btn btn-primary btn-sm" onclick="app.openCaseModal()">+ قضية جديدة</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openClientModal()">+ موكل جديد</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openTaskModal()">+ مهمة جديدة</button>
         </div>
-        <div class="section-head"><h2>📅 أجندة الجلسات القادمة</h2></div>
+        <div class="section-head">
+          <h2>📅 أجندة الجلسات القادمة</h2>
+          <div class="pills" id="agendaOwnerPills" style="margin:0;padding:0;">
+            <button class="pill active" data-owner="all">كل المكتب</button>
+            <button class="pill" data-owner="mine">جلساتي فقط</button>
+          </div>
+        </div>
         <div id="agendaList"></div>
       </section>
 
       <section id="tab-cases" class="tab-section">
         <div class="section-head">
           <h2>📂 سجل القضايا ومتابعة الإنجاز</h2>
-          <button class="btn btn-primary btn-sm" onclick="app.openCaseModal()">+ قضية</button>
+          <button class="btn btn-primary btn-sm edit-only" onclick="app.openCaseModal()">+ قضية</button>
         </div>
-        <div class="search-box"><input type="search" id="caseSearch" placeholder="🔍 ابحث برقم القضية، الموكل، الخصم، المحكمة..." /></div>
+        <div class="search-box"><input type="search" id="caseSearch" placeholder="🔍 ابحث برقم القضية، الموكل، الخصم، المحكمة، المحامي..." /></div>
         <div class="pills" id="caseStatusPills">
           <button class="pill active" data-status="all">الكل</button>
+          <button class="pill" data-status="mine">👨‍⚖️ قضاياي فقط</button>
           <button class="pill" data-status="متداولة">متداولة</button>
           <button class="pill" data-status="محجوزة للحكم">محجوزة للحكم</button>
           <button class="pill" data-status="منتهية">منتهية</button>
@@ -306,7 +358,7 @@
       <section id="tab-clients" class="tab-section">
         <div class="section-head">
           <h2>👥 الموكلين وحسابات الدخول</h2>
-          <button class="btn btn-primary btn-sm" onclick="app.openClientModal()">+ موكل</button>
+          <button class="btn btn-primary btn-sm edit-only" onclick="app.openClientModal()">+ موكل</button>
         </div>
         <div class="search-box"><input type="search" id="clientSearch" placeholder="🔍 ابحث باسم الموكل، الموبايل، التوكيل..." /></div>
         <div id="clientsList"></div>
@@ -315,10 +367,11 @@
       <section id="tab-tasks" class="tab-section">
         <div class="section-head">
           <h2>✅ مهام المكتب والإداريات</h2>
-          <button class="btn btn-primary btn-sm" onclick="app.openTaskModal()">+ مهمة</button>
+          <button class="btn btn-primary btn-sm edit-only" onclick="app.openTaskModal()">+ مهمة</button>
         </div>
         <div class="pills" id="taskFilterPills">
           <button class="pill active" data-filter="open">قيد التنفيذ</button>
+          <button class="pill" data-filter="mine">مهامي فقط</button>
           <button class="pill" data-filter="done">مكتملة</button>
           <button class="pill" data-filter="all">الكل</button>
         </div>
@@ -378,7 +431,7 @@
     </main>
   </div>
 
-  <!-- النوافذ المنبثقة -->
+  <!-- نافذة تفاصيل القضية -->
   <div class="modal-overlay" id="caseDetailsModal">
     <div class="modal">
       <div class="modal-head"><h3 id="detTitle">ملف القضية</h3><button class="icon-btn" onclick="app.closeModal('caseDetailsModal')">✕</button></div>
@@ -386,6 +439,7 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة / تعديل قضية -->
   <div class="modal-overlay" id="caseModal">
     <div class="modal">
       <div class="modal-head"><h3 id="caseModalTitle">إضافة قضية جديدة</h3><button class="icon-btn" onclick="app.closeModal('caseModal')">✕</button></div>
@@ -404,6 +458,7 @@
           <div class="form-group"><label>اسم الخصم</label><input type="text" id="caseOpponent" placeholder="اسم الخصم" /></div>
           <div class="form-group"><label>تاريخ الجلسة القادمة</label><input type="date" id="caseNextSession" /></div>
           <div class="form-group"><label>نسبة الإنجاز (%)</label><input type="number" id="caseProgress" min="0" max="100" value="15" /></div>
+          <div class="form-group full"><label>👨‍⚖️ المحامي المسؤول عن القضية</label><select id="caseAssignedTo"></select></div>
           <div class="form-group"><label>إجمالي الأتعاب (ج.م)</label><input type="number" id="caseTotalFees" min="0" value="0" /></div>
           <div class="form-group"><label>المدفوع حتى الآن (ج.م)</label><input type="number" id="casePaidFees" min="0" value="0" /></div>
           <div class="form-group"><label>مصروفات ورسوم (ج.م)</label><input type="number" id="caseExpenses" min="0" value="0" /></div>
@@ -415,6 +470,7 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة / تعديل موكل -->
   <div class="modal-overlay" id="clientModal">
     <div class="modal">
       <div class="modal-head"><h3 id="clientModalTitle">إضافة موكل وحساب متابعة</h3><button class="icon-btn" onclick="app.closeModal('clientModal')">✕</button></div>
@@ -422,19 +478,41 @@
         <input type="hidden" id="clientId" />
         <div class="form-group"><label>اسم الموكل بالكامل *</label><input type="text" id="clientName" required placeholder="الاسم الرباعي" /></div>
         <div class="form-grid">
-          <div class="form-group"><label>رقم الموبايل (اسم المستخدم) *</label><input type="tel" id="clientPhone" required placeholder="01xxxxxxxxx" /></div>
-          <div class="form-group"><label>كلمة مرور الموكل *</label><div class="input-row"><input type="text" id="clientPassword" required placeholder="5482" /><button type="button" class="btn btn-secondary btn-sm" onclick="app.genClientPass()">🎲</button></div></div>
+          <div class="form-group"><label>رقم الموبايل (دخول البوابة) *</label><input type="tel" id="clientPhone" required placeholder="01xxxxxxxxx" /></div>
+          <div class="form-group" id="clientPassGroup">
+            <label>كلمة مرور الموكل (6 أرقام/أحرف على الأقل) *</label>
+            <div class="input-row">
+              <input type="text" id="clientPassword" minlength="6" placeholder="مثال: 548291" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="app.genClientPass()">🎲</button>
+            </div>
+            <div class="helper-hint" id="clientPassHint">تُشفّر فوراً في نظام الأمان ولا تُحفظ كنص مكشوف.</div>
+          </div>
           <div class="form-group"><label>رقم التوكيل</label><input type="text" id="clientPoa" placeholder="مثال: 2345 حرف أ" /></div>
           <div class="form-group"><label>نوع التوكيل</label><select id="clientPoaType"><option value="توكيل عام قضايا">توكيل عام قضايا</option><option value="توكيل خاص">توكيل خاص</option><option value="بدون توكيل حالياً">بدون توكيل حالياً</option></select></div>
           <div class="form-group"><label>الرقم القومي</label><input type="text" id="clientNationalId" placeholder="14 رقم" /></div>
           <div class="form-group"><label>رابط التوكيل (Drive)</label><input type="url" id="clientDocLink" placeholder="اختياري" /></div>
         </div>
         <div class="form-group"><label>العنوان وملاحظات</label><textarea id="clientNotes" rows="2"></textarea></div>
-        <button type="submit" class="btn btn-primary btn-full">حفظ بيانات وحساب الموكل</button>
+        <button type="submit" class="btn btn-primary btn-full" id="saveClientBtn">حفظ بيانات وحساب الموكل</button>
       </form>
     </div>
   </div>
 
+  <!-- نافذة عرض بيانات الدخول مرة واحدة بعد الإنشاء -->
+  <div class="modal-overlay" id="oneTimeCredModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🔐 بيانات الدخول الجديدة (تُعرض مرة واحدة)</h3><button class="icon-btn" onclick="app.closeModal('oneTimeCredModal')">✕</button></div>
+      <div class="notes-box" style="margin-top:0;margin-bottom:12px;">حمايةً للخصوصية، تم تشفير كلمة المرور على خوادم Firebase ولن تظهر مرة أخرى. انسخها أو أرسلها الآن:</div>
+      <div class="cred-box" id="oneTimeCredBody" style="font-size:0.9rem;line-height:1.8;white-space:pre-wrap;"></div>
+      <div class="card-actions">
+        <button class="btn btn-green btn-sm" id="oneTimeWaBtn">📲 إرسال واتساب الآن</button>
+        <button class="btn btn-primary btn-sm" id="oneTimeCopyBtn">📋 نسخ البيانات</button>
+        <button class="btn btn-secondary btn-sm" onclick="app.closeModal('oneTimeCredModal')">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة قرار جلسة -->
   <div class="modal-overlay" id="decisionModal">
     <div class="modal">
       <div class="modal-head"><h3>📝 تسجيل قرار جلسة وتحديث التقرير</h3><button class="icon-btn" onclick="app.closeModal('decisionModal')">✕</button></div>
@@ -452,6 +530,7 @@
     </div>
   </div>
 
+  <!-- نافذة مهمة إدارية -->
   <div class="modal-overlay" id="taskModal">
     <div class="modal">
       <div class="modal-head"><h3>✅ إضافة مهمة إدارية</h3><button class="icon-btn" onclick="app.closeModal('taskModal')">✕</button></div>
@@ -460,6 +539,7 @@
         <div class="form-grid">
           <div class="form-group"><label>تاريخ الاستحقاق</label><input type="date" id="taskDueDate" /></div>
           <div class="form-group"><label>الأولوية</label><select id="taskPriority"><option value="عاجل">🔴 عاجل</option><option value="عادي" selected>⚪ عادي</option></select></div>
+          <div class="form-group full"><label>إسناد إلى محامي / موظف</label><select id="taskAssignedTo"></select></div>
         </div>
         <div class="form-group"><label>مرتبطة بقضية (اختياري)</label><input type="text" id="taskCaseRef" /></div>
         <button type="submit" class="btn btn-primary btn-full">حفظ المهمة</button>
@@ -467,6 +547,7 @@
     </div>
   </div>
 
+  <!-- نافذة تسجيل دفعة أتعاب -->
   <div class="modal-overlay" id="paymentModal">
     <div class="modal">
       <div class="modal-head"><h3>💵 تسجيل دفعة أتعاب</h3><button class="icon-btn" onclick="app.closeModal('paymentModal')">✕</button></div>
@@ -483,9 +564,63 @@
     </div>
   </div>
 
+  <!-- نافذة إدارة فريق المكتب والصلاحيات -->
+  <div class="modal-overlay" id="staffModal">
+    <div class="modal">
+      <div class="modal-head"><h3>👥 فريق المكتب والصلاحيات</h3><button class="icon-btn" onclick="app.closeModal('staffModal')">✕</button></div>
+      <div class="setting-block">
+        <h4>➕ إضافة محامي أو سكرتير جديد</h4>
+        <form id="addStaffForm">
+          <div class="form-grid">
+            <div class="form-group"><label>الاسم *</label><input type="text" id="newStaffName" required placeholder="أ/ أحمد محمود" /></div>
+            <div class="form-group"><label>رقم الموبايل للدخول *</label><input type="tel" id="newStaffPhone" required placeholder="01xxxxxxxxx" /></div>
+            <div class="form-group">
+              <label>كلمة المرور (6+ أحرف/أرقام) *</label>
+              <div class="input-row">
+                <input type="text" id="newStaffPass" required minlength="6" placeholder="كلمة مرور قوية" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.genStaffPass()">🎲</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>درجة الصلاحية *</label>
+              <select id="newStaffRole">
+                <option value="editor">محامي / محرر (إضافة وتعديل فقط)</option>
+                <option value="viewer">مشاهد فقط (بدون تعديل أو حذف)</option>
+                <option value="admin">مدير مكتب (صلاحية كاملة)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-sm" id="addStaffBtn">إنشاء حساب الموظف</button>
+        </form>
+      </div>
+      <div class="setting-block">
+        <h4>📋 أعضاء الفريق المسجلون</h4>
+        <div id="staffListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة سجل النشاط -->
+  <div class="modal-overlay" id="activityLogModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📋 سجل نشاط المكتب (غير قابل للحذف)</h3><button class="icon-btn" onclick="app.closeModal('activityLogModal')">✕</button></div>
+      <div class="pills" id="logFilterPills">
+        <button class="pill active" data-log="all">الكل</button>
+        <button class="pill" data-log="إضافة">إضافة</button>
+        <button class="pill" data-log="تعديل">تعديل</button>
+        <button class="pill" data-log="حذف">حذف</button>
+        <button class="pill" data-log="أتعاب">أتعاب</button>
+        <button class="pill" data-log="أمان">فريق وأمان</button>
+      </div>
+      <div id="activityLogList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal">
       <div class="modal-head"><h3>⚙️ إعدادات التطبيق والمكتب</h3><button class="icon-btn" onclick="app.closeModal('settingsModal')">✕</button></div>
+
       <div class="setting-block">
         <h4>🎨 المظهر وتثبيت التطبيق</h4>
         <div class="switch-row"><span>وضع العرض (نهاري / ليلي)</span><button class="btn btn-secondary btn-sm" onclick="uiToggleTheme()" id="setThemeToggleLabel">تبديل الوضع</button></div>
@@ -495,7 +630,23 @@
         </div>
         <button class="btn btn-primary btn-full btn-sm" onclick="app.triggerInstall()">📲 تثبيت التطبيق بأيقونة على الهاتف</button>
       </div>
-      <div class="setting-block">
+
+      <div class="setting-block admin-only">
+        <h4>👥 فريق المكتب والصلاحيات وسجل النشاط</h4>
+        <div class="form-grid">
+          <button class="btn btn-primary btn-sm" onclick="app.openStaffModal()">👥 إدارة فريق المكتب</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.openActivityLog()">📋 عرض سجل النشاط</button>
+        </div>
+      </div>
+
+      <div class="setting-block admin-only">
+        <h4>🔄 فحص وترحيل البيانات القديمة (أول مرة)</h4>
+        <div class="helper-hint" style="margin-bottom:8px;">يربط القضايا القديمة بحسابات الموكلين الجديدة، ينقل الموكلين لنظام التشفير، ويحذف أي كلمات سر نصية قديمة نهائياً.</div>
+        <button class="btn btn-warn btn-full btn-sm" id="runMigrationBtn" onclick="app.runLegacyMigration()">🔄 تشغيل الفحص والترحيل الآمن الآن</button>
+        <div id="migrationResultBox" class="cred-box" style="display:none;white-space:pre-wrap;margin-top:8px;"></div>
+      </div>
+
+      <div class="setting-block admin-only">
         <h4>🏛️ بيانات المكتب</h4>
         <div class="form-grid">
           <div class="form-group"><label>اسم المكتب</label><input type="text" id="setOfficeName" /></div>
@@ -509,24 +660,55 @@
         <div class="switch-row"><span>إظهار اسم الخصم للموكل</span><input type="checkbox" id="setShowOpponent" /></div>
         <button class="btn btn-primary btn-full btn-sm" id="saveOfficeSettingsBtn" style="margin-top:8px;">حفظ بيانات المكتب</button>
       </div>
+
       <div class="setting-block">
         <h4>🔗 رابط بوابة الموكلين</h4>
         <div class="input-row"><input type="text" id="clientPortalLinkInput" readonly /><button class="btn btn-secondary btn-sm" onclick="app.copyPortalLink()">نسخ</button></div>
       </div>
+
+      <div class="setting-block">
+        <h4>🔒 قفل التطبيق السريع (PIN / البصمة)</h4>
+        <div class="helper-hint" style="margin-bottom:8px;">يقفل شاشة التطبيق تلقائياً لحمايتها لو الموبايل وقع في إيد حد غيرك.</div>
+        <div class="form-grid">
+          <div class="form-group"><label>رمز القفل (4 أرقام)</label><input type="password" id="setPinInput" inputmode="numeric" maxlength="4" placeholder="مثال: 5820" /></div>
+          <div class="form-group">
+            <label>القفل التلقائي بعد</label>
+            <select id="setLockTimeout">
+              <option value="5">5 دقائق</option>
+              <option value="2">دقيقتين</option>
+              <option value="15">15 دقيقة</option>
+              <option value="0">يدوي فقط (زر 🔒)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <button class="btn btn-primary btn-sm" onclick="app.savePinLock()">حفظ وتفعيل القفل</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.disablePinLock()">إلغاء القفل السريع</button>
+        </div>
+        <button class="btn btn-blue btn-full btn-sm" id="enableBioBtn" style="margin-top:8px;display:none;" onclick="app.setupBiometric()">👆 تفعيل الفتح بالبصمة / الوجه لهذا الجهاز</button>
+      </div>
+
       <div class="setting-block">
         <h4>💾 النسخ الاحتياطي والتصدير</h4>
         <div class="form-grid">
           <button class="btn btn-blue btn-sm" id="exportBackupBtn">📥 تحميل نسخة (JSON)</button>
           <button class="btn btn-green btn-sm" id="exportCsvBtn">📊 تصدير إكسل (CSV)</button>
         </div>
-        <div style="margin-top:8px;">
+        <div class="admin-only" style="margin-top:8px;">
           <input type="file" id="restoreFileInput" accept=".json" style="display:none;" />
           <button class="btn btn-warn btn-full btn-sm" onclick="document.getElementById('restoreFileInput').click()">📤 استعادة نسخة احتياطية</button>
         </div>
       </div>
+
       <div class="setting-block">
-        <h4>🔐 الأمان وكلمة المرور</h4>
-        <div class="input-row" style="margin-bottom:10px;"><input type="password" id="newPasswordInput" placeholder="كلمة مرور الإدارة الجديدة" /><button class="btn btn-primary btn-sm" id="savePasswordBtn">تغيير</button></div>
+        <h4>🔐 أمان حسابي وتسجيل الخروج</h4>
+        <div class="form-group">
+          <label>تغيير كلمة مرور حسابك الحالي (6+ أحرف/أرقام)</label>
+          <div class="input-row">
+            <input type="password" id="newPasswordInput" minlength="6" placeholder="كلمة المرور الجديدة" />
+            <button class="btn btn-primary btn-sm" id="savePasswordBtn">تغيير</button>
+          </div>
+        </div>
         <button class="btn btn-red btn-full btn-sm" onclick="app.logout()">🚪 تسجيل الخروج</button>
       </div>
     </div>
@@ -534,7 +716,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged, updatePassword, setPersistence, inMemoryPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      setDoc, getDoc, getDocs, onSnapshot, query, where, deleteField
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC-RQfUyyWcPDztqf8oAzEOiEI6P94GYtU",
@@ -546,17 +735,26 @@
       measurementId: "G-KV18GP6K4E"
     };
 
+    const OWNER_EMAIL = "01003768900@m.app";
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOCKOUT_MS = 15 * 60 * 1000;
+
     const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
 
+    // Secondary Auth instance in memory so Admin can create Client/Staff Auth accounts without signing out
+    const secondaryApp = initializeApp(firebaseConfig, "SecondaryAuth");
+    const secondaryAuth = getAuth(secondaryApp);
+    setPersistence(secondaryAuth, inMemoryPersistence).catch(() => {});
+
     if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
-
-
 
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault(); deferredPrompt = e;
-      document.getElementById("loginInstallBtn").style.display = "inline-flex";
+      const btn = document.getElementById("loginInstallBtn");
+      if (btn) btn.style.display = "inline-flex";
     });
 
     const DEFAULT_STAGES = [
@@ -568,23 +766,153 @@
       { text: "صدور الحكم واستلام الصورة التنفيذية", done: false }
     ];
 
+    const ROLE_LABELS = {
+      admin: "مدير المكتب (كاملة)",
+      editor: "محامي / محرر",
+      viewer: "مشاهد فقط"
+    };
+
     let officeSettings = {
       officeName: "مكتب الصباغ للمحاماة", lawyerName: "", phone: "", whatsapp: "", address: "",
       welcomeMsg: "يمكنك متابعة حالة قضاياك، نسبة الإنجاز، ما تم وما هو متبقي، ومواعيد الجلسات لحظة بلحظة.",
       showFeesToClient: true, showOpponentToClient: true
     };
 
-    let allCases = [], allClients = [], allTasks = [];
-    let currentClient = null, activeDetailsCaseId = null;
-    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all";
+    let allCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [];
+    let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null;
+    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all";
+    let unsubscribers = [];
+    let idleTimer = null;
+    let oneTimeCredCache = null;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-    const normPhone = (p) => { let s = String(p || "").replace(/[^\d]/g, ""); if (s.startsWith("0020")) s = s.slice(3); else if (s.startsWith("20") && s.length === 12) s = s.slice(1); return s; };
+    const normPhone = (p) => {
+      let s = String(p || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
+      if (s.startsWith("0020")) s = s.slice(3);
+      else if (s.startsWith("20") && s.length === 12) s = s.slice(1);
+      return s;
+    };
+    const toStaffAuthEmail = (val) => {
+      const v = String(val || "").trim();
+      if (v.includes("@")) return v.toLowerCase();
+      const ph = normPhone(v);
+      return ph ? `${ph}@m.app` : "";
+    };
+    const toClientAuthEmail = (phone) => {
+      const ph = normPhone(phone);
+      return ph ? `${ph}@c.app` : "";
+    };
     const formatWaPhone = (p) => { let s = normPhone(p); return (s.startsWith("01") && s.length === 11) ? "2" + s : s; };
     const getTodayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatMoney = (n) => Number(n || 0).toLocaleString("ar-EG");
     const getPortalUrl = () => location.origin + location.pathname + "?portal=client";
+
+    const canEdit = () => !!(currentStaff && (currentStaff.role === "admin" || currentStaff.role === "editor"));
+    const canAdmin = () => !!(currentStaff && currentStaff.role === "admin");
+
+    function clearListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubscribers = [];
+    }
+
+    function showToast(msg, isError = false) {
+      const t = $("toast"); t.textContent = msg;
+      t.className = isError ? "show error" : "show";
+      setTimeout(() => { t.className = ""; }, 2800);
+    }
+
+    async function hashString(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sabbagh_salt_" + str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 0;
+      for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+      return "fb_" + Math.abs(h).toString(16);
+    }
+
+    // --- Login Rate Limiter (5 failed attempts -> 15 min lockout) ---
+    function getLoginGuard() {
+      try { return JSON.parse(localStorage.getItem("sabbagh_login_guard") || '{"attempts":0,"lockedUntil":0}'); }
+      catch (_) { return { attempts: 0, lockedUntil: 0 }; }
+    }
+    function setLoginGuard(g) { localStorage.setItem("sabbagh_login_guard", JSON.stringify(g)); }
+    function checkLoginLockout() {
+      const g = getLoginGuard();
+      const now = Date.now();
+      if (g.lockedUntil && now < g.lockedUntil) {
+        const remSec = Math.ceil((g.lockedUntil - now) / 1000);
+        const mins = Math.floor(remSec / 60);
+        const secs = remSec % 60;
+        return `تم قفل محاولات الدخول مؤقتاً للحماية بعد 5 محاولات خاطئة. حاول مرة أخرى بعد ${mins} دقيقة و ${secs} ثانية.`;
+      }
+      if (g.lockedUntil && now >= g.lockedUntil) {
+        setLoginGuard({ attempts: 0, lockedUntil: 0 });
+      }
+      return null;
+    }
+    function recordFailedLogin() {
+      const g = getLoginGuard();
+      g.attempts = (g.attempts || 0) + 1;
+      if (g.attempts >= MAX_LOGIN_ATTEMPTS) {
+        g.lockedUntil = Date.now() + LOCKOUT_MS;
+        g.attempts = 0;
+        setLoginGuard(g);
+        return "تم تجاوز 5 محاولات دخول خاطئة. تم قفل الدخول مؤقتاً لمدة 15 دقيقة لحماية الحساب.";
+      }
+      setLoginGuard(g);
+      return `رقم التليفون أو كلمة المرور غير صحيحة (متبقي ${MAX_LOGIN_ATTEMPTS - g.attempts} محاولات قبل القفل المؤقت).`;
+    }
+    function clearLoginGuard() { localStorage.removeItem("sabbagh_login_guard"); }
+
+    // --- Activity Logger ---
+    async function logActivity(category, action, targetLabel, details = "") {
+      if (!canEdit()) return;
+      try {
+        await addDoc(collection(db, "activity_logs"), {
+          category, action, targetLabel: String(targetLabel || ""), details: String(details || ""),
+          actorUid: currentStaff.uid, actorName: currentStaff.name || currentStaff.phone || "محامي",
+          actorRole: currentStaff.role, createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    // --- App Quick Lock (PIN + Biometrics) ---
+    function isPinEnabled() { return !!localStorage.getItem("sabbagh_pin_hash"); }
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (!currentStaff || !isPinEnabled()) return;
+      const mins = Number(localStorage.getItem("sabbagh_lock_mins") ?? 5);
+      if (mins <= 0) return;
+      idleTimer = setTimeout(() => { window.app.lockNow(); }, mins * 60 * 1000);
+    }
+    ["click", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+
+    function syncPinUI() {
+      const enabled = isPinEnabled();
+      const qBtn = $("quickLockBtn");
+      if (qBtn) qBtn.style.display = enabled ? "flex" : "none";
+      const bioBtn = $("enableBioBtn");
+      if (bioBtn) bioBtn.style.display = (enabled && window.PublicKeyCredential) ? "inline-flex" : "none";
+      const tSel = $("setLockTimeout");
+      if (tSel) tSel.value = localStorage.getItem("sabbagh_lock_mins") ?? "5";
+    }
+
+    $("unlockPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = $("unlockPinInput").value.trim();
+      const hashed = await hashString(pin);
+      if (hashed === localStorage.getItem("sabbagh_pin_hash")) {
+        $("unlockPinInput").value = "";
+        $("unlockPinError").textContent = "";
+        $("appLockOverlay").classList.remove("open");
+        resetIdleTimer();
+      } else {
+        $("unlockPinError").textContent = "رمز القفل غير صحيح";
+        $("unlockPinInput").value = "";
+      }
+    });
 
     function countdownBadge(dateStr) {
       if (!dateStr) return `<span class="badge badge-accent">غير محددة</span>`;
@@ -595,117 +923,260 @@
       return `<span class="badge badge-accent">بعد ${diff} يوم (${esc(dateStr)})</span>`;
     }
 
-    function showToast(msg, isError = false) {
-      const t = $("toast"); t.textContent = msg;
-      t.className = isError ? "show error" : "show";
-      setTimeout(() => { t.className = ""; }, 2600);
-    }
-
     $("todayHeaderDate").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
-    onSnapshot(doc(db, "settings", "office"), (snap) => {
-      if (snap.exists()) officeSettings = { ...officeSettings, ...snap.data() };
+    function applyOfficeSettingsUI() {
       document.title = officeSettings.officeName;
+      localStorage.setItem("sabbagh_office_name", officeSettings.officeName);
       $("loginOfficeName").textContent = officeSettings.officeName;
       $("adminOfficeTitle").textContent = officeSettings.officeName;
       $("clientOfficeTitle").textContent = officeSettings.officeName;
-      if (currentClient) renderClientPortal();
-    });
-
-    const savedRole = localStorage.getItem("sabbagh_role");
-    if (savedRole === "admin") startAdminMode();
-    else if (savedRole === "client" && localStorage.getItem("sabbagh_client_id")) {
-      startClientMode(localStorage.getItem("sabbagh_client_id"), localStorage.getItem("sabbagh_client_pass") || "");
     }
 
-    $("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const entered = $("adLoginPass").value.trim();
-      $("adLoginBtn").textContent = "جاري التحقق...";
-      let realPass = "1234";
+    function applyRoleVisibility() {
+      const isEd = canEdit();
+      const isAd = canAdmin();
+      document.querySelectorAll(".edit-only").forEach(el => { el.style.display = isEd ? "" : "none"; });
+      document.querySelectorAll(".admin-only").forEach(el => { el.style.display = isAd ? "" : "none"; });
+      const qb = $("adminQuickBar");
+      if (qb) qb.style.display = isEd ? "grid" : "none";
+      if (currentStaff) {
+        $("staffUserInfo").textContent = `👤 ${currentStaff.name || currentStaff.phone} (${currentStaff.phone || currentStaff.email})`;
+        $("staffRoleBadge").textContent = ROLE_LABELS[currentStaff.role] || currentStaff.role;
+        $("staffRoleBadge").className = "badge " + (isAd ? "badge-green" : isEd ? "badge-blue" : "badge-warn");
+      }
+      syncPinUI();
+    }
+
+    function populateStaffDropdowns() {
+      const activeList = allStaff.filter(u => u.active !== false);
+      const opts = `<option value="">— عام للمكتب / غير محدد —</option>` +
+        activeList.map(u => `<option value="${esc(u.uid)}">${esc(u.name || u.phone)} (${esc(ROLE_LABELS[u.role] || u.role)})</option>`).join("");
+      const cSel = $("caseAssignedTo");
+      const tSel = $("taskAssignedTo");
+      if (cSel) { const v = cSel.value; cSel.innerHTML = opts; if (v) cSel.value = v; }
+      if (tSel) { const v = tSel.value; tSel.innerHTML = opts; if (v) tSel.value = v; }
+    }
+
+    function showLoginScreen(errMsg = "") {
+      clearListeners();
+      currentUser = null; currentStaff = null; currentClient = null;
+      allCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = [];
+      $("adminApp").style.display = "none";
+      $("clientApp").style.display = "none";
+      $("appLockOverlay").classList.remove("open");
+      $("loginScreen").style.display = "flex";
+      $("authCheckingHint").textContent = "";
+      if (errMsg) $("loginError").textContent = errMsg;
+    }
+
+    // --- Auth State Listener (Single Source of Truth) ---
+    $("authCheckingHint").textContent = "جاري التحقق من حالة الجلسة...";
+    onAuthStateChanged(auth, async (user) => {
+      clearListeners();
+      if (!user) {
+        showLoginScreen();
+        return;
+      }
+      currentUser = user;
+      const email = String(user.email || "").toLowerCase();
+
+      if (email.endsWith("@c.app")) {
+        startClientMode(user);
+        return;
+      }
+
+      // Staff authentication verification
       try {
-        const snap = await getDoc(doc(db, "settings", "auth"));
-        if (snap.exists() && snap.data().password) realPass = String(snap.data().password);
-      } catch (err) {}
-      $("adLoginBtn").textContent = "دخول لوحة المحامي";
-      if (entered === realPass) {
-        localStorage.setItem("sabbagh_role", "admin");
-        $("loginError").textContent = "";
+        const isOwner = email === OWNER_EMAIL;
+        const userRef = doc(db, "users", user.uid);
+        let snap = await getDoc(userRef);
+
+        if (isOwner && !snap.exists()) {
+          const ownerDoc = {
+            uid: user.uid,
+            name: "مدير المكتب",
+            phone: "01003768900",
+            email: OWNER_EMAIL,
+            role: "admin",
+            active: true,
+            isOwner: true,
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(userRef, ownerDoc);
+          currentStaff = ownerDoc;
+        } else if (isOwner && snap.exists()) {
+          currentStaff = { uid: user.uid, ...snap.data(), role: "admin", active: true, isOwner: true };
+        } else {
+          if (!snap.exists() || snap.data().active !== true) {
+            await signOut(auth);
+            showLoginScreen("هذا الحساب غير مفعّل أو تم إيقافه من قِبل مدير المكتب.");
+            return;
+          }
+          currentStaff = { uid: user.uid, ...snap.data(), isOwner: false };
+        }
+
+        clearLoginGuard();
         startAdminMode();
-      } else {
-        $("loginError").textContent = "كلمة مرور الإدارة غير صحيحة";
+      } catch (err) {
+        await signOut(auth);
+        showLoginScreen("تعذر التحقق من صلاحية الحساب: " + err.message);
       }
     });
 
-    $("clientLoginForm").addEventListener("submit", async (e) => {
+    // --- Admin / Staff Login Submit ---
+    $("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const phone = normPhone($("clLoginPhone").value);
-      const pass = $("clLoginPass").value.trim();
-      if (!phone || !pass) return;
-      $("clLoginBtn").textContent = "جاري التحقق...";
+      const lockMsg = checkLoginLockout();
+      if (lockMsg) { $("loginError").textContent = lockMsg; return; }
+
+      const email = toStaffAuthEmail($("adLoginPhone").value);
+      const pass = $("adLoginPass").value;
+      if (!email || !pass) { $("loginError").textContent = "أدخل رقم التليفون وكلمة المرور."; return; }
+
+      $("adLoginBtn").disabled = true;
+      $("adLoginBtn").textContent = "جاري التحقق الآمن...";
       $("loginError").textContent = "";
       try {
-        const snap = await getDocs(collection(db, "clients"));
-        let matched = null;
-        snap.forEach(d => {
-          const data = d.data();
-          if (normPhone(data.phone) === phone && String(data.password || "").trim() === pass) matched = { id: d.id, ...data };
-        });
-        $("clLoginBtn").textContent = "دخول لمتابعة قضاياك";
-        if (matched) {
-          localStorage.setItem("sabbagh_role", "client");
-          localStorage.setItem("sabbagh_client_id", matched.id);
-          localStorage.setItem("sabbagh_client_pass", pass);
-          startClientMode(matched.id, pass);
-        } else {
-          $("loginError").textContent = "رقم التليفون أو كلمة المرور غير صحيحة.";
-        }
+        await signInWithEmailAndPassword(auth, email, pass);
+        $("adLoginPass").value = "";
       } catch (err) {
+        if (err.code === "auth/too-many-requests") {
+          $("loginError").textContent = "تم حظر المحاولات مؤقتاً من الخادم لكثرة المحاولات الخاطئة. انتظر قليلاً ثم أعد المحاولة.";
+        } else {
+          $("loginError").textContent = recordFailedLogin();
+        }
+      } finally {
+        $("adLoginBtn").disabled = false;
+        $("adLoginBtn").textContent = "دخول لوحة المحامي";
+      }
+    });
+
+    // --- Client Login Submit ---
+    $("clientLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const lockMsg = checkLoginLockout();
+      if (lockMsg) { $("loginError").textContent = lockMsg; return; }
+
+      const email = toClientAuthEmail($("clLoginPhone").value);
+      const pass = $("clLoginPass").value;
+      if (!email || !pass) { $("loginError").textContent = "أدخل رقم التليفون وكلمة المرور."; return; }
+
+      $("clLoginBtn").disabled = true;
+      $("clLoginBtn").textContent = "جاري التحقق الآمن...";
+      $("loginError").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        $("clLoginPass").value = "";
+        clearLoginGuard();
+      } catch (err) {
+        if (err.code === "auth/too-many-requests") {
+          $("loginError").textContent = "تم حظر المحاولات مؤقتاً لكثرة المحاولات الخاطئة. انتظر قليلاً ثم حاول مجدداً.";
+        } else {
+          $("loginError").textContent = recordFailedLogin();
+        }
+      } finally {
+        $("clLoginBtn").disabled = false;
         $("clLoginBtn").textContent = "دخول لمتابعة قضاياك";
-        $("loginError").textContent = "خطأ في الاتصال: " + err.message;
       }
     });
 
     function startAdminMode() {
-      $("loginScreen").style.display = "none"; $("clientApp").style.display = "none"; $("adminApp").style.display = "block";
-      onSnapshot(collection(db, "cases"), (snap) => {
-        allCases = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+      $("loginScreen").style.display = "none";
+      $("clientApp").style.display = "none";
+      $("adminApp").style.display = "block";
+      $("authCheckingHint").textContent = "";
+      applyRoleVisibility();
+      resetIdleTimer();
+
+      unsubscribers.push(onSnapshot(doc(db, "settings", "office"), (snap) => {
+        if (snap.exists()) officeSettings = { ...officeSettings, ...snap.data() };
+        applyOfficeSettingsUI();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "users"), (snap) => {
+        allStaff = snap.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a,b) => (a.createdAt||"").localeCompare(b.createdAt||""));
+        populateStaffDropdowns();
+        if ($("staffModal").classList.contains("open")) renderStaffList();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "cases"), (snap) => {
+        allCases = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(c => !c.deleted)
+          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
         renderAdminAll();
         if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
-      });
-      onSnapshot(collection(db, "clients"), (snap) => {
-        allClients = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.name||"").localeCompare(b.name||"", "ar"));
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "clients"), (snap) => {
+        allClients = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(c => !c.deleted)
+          .sort((a,b) => (a.name||"").localeCompare(b.name||"", "ar"));
         $("clientsDatalist").innerHTML = allClients.map(c => `<option value="${esc(c.name)}"></option>`).join("");
         renderAdminAll();
-      });
-      onSnapshot(collection(db, "tasks"), (snap) => {
-        allTasks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => Number(a.done)-Number(b.done) || (a.dueDate||"9999").localeCompare(b.dueDate||"9999"));
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "tasks"), (snap) => {
+        allTasks = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(t => !t.deleted)
+          .sort((a,b) => Number(a.done)-Number(b.done) || (a.dueDate||"9999").localeCompare(b.dueDate||"9999"));
         renderAdminAll();
-      });
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "activity_logs"), (snap) => {
+        allLogs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""))
+          .slice(0, 120);
+        if ($("activityLogModal").classList.contains("open")) renderActivityLogs();
+      }));
     }
 
-    function startClientMode(clientId, savedPass) {
-      $("loginScreen").style.display = "none"; $("adminApp").style.display = "none"; $("clientApp").style.display = "block";
-      onSnapshot(doc(db, "clients", clientId), (snap) => {
-        if (!snap.exists() || String(snap.data().password || "").trim() !== savedPass) { window.app.logout(); return; }
-        currentClient = { id: snap.id, ...snap.data() };
+    function startClientMode(user) {
+      $("loginScreen").style.display = "none";
+      $("adminApp").style.display = "none";
+      $("clientApp").style.display = "block";
+      $("authCheckingHint").textContent = "";
+
+      const clientEmail = String(user.email || "").toLowerCase();
+
+      unsubscribers.push(onSnapshot(doc(db, "settings", "office"), (snap) => {
+        if (snap.exists()) officeSettings = { ...officeSettings, ...snap.data() };
+        applyOfficeSettingsUI();
         renderClientPortal();
-      });
-      onSnapshot(collection(db, "cases"), (snap) => {
-        allCases = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+      }));
+
+      // Strict query matching Firestore Rules: client can ONLY read their own document
+      const qClient = query(collection(db, "clients"), where("authEmail", "==", clientEmail));
+      unsubscribers.push(onSnapshot(qClient, (snap) => {
+        const activeDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.deleted);
+        currentClient = activeDocs[0] || { name: "موكلنا الكريم", phone: clientEmail.replace("@c.app", "") };
         renderClientPortal();
-      });
+      }));
+
+      // Strict query matching Firestore Rules: client can ONLY read cases linked to their authEmail
+      const qCases = query(collection(db, "cases"), where("clientAuthEmail", "==", clientEmail));
+      unsubscribers.push(onSnapshot(qCases, (snap) => {
+        allCases = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(c => !c.deleted)
+          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        renderClientPortal();
+      }));
     }
 
-    function getClientCases(client) {
-      if (!client) return [];
+    function getClientCasesCount(client) {
+      if (!client) return 0;
       const cPhone = normPhone(client.phone), cName = (client.name || "").trim();
-      return allCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName));
+      return allCases.filter(cs => (cPhone && normPhone(cs.clientPhone) === cPhone) || (cName && (cs.clientName || "").trim() === cName)).length;
     }
 
     function renderClientPortal() {
       if (!currentClient) return;
-      const myCases = getClientCases(currentClient);
+      const myCases = allCases;
       $("clientWelcomeTitle").textContent = `أهلاً بك أ/ ${currentClient.name}`;
       $("clientWelcomeMsg").textContent = officeSettings.welcomeMsg;
       let btns = "";
@@ -749,6 +1220,7 @@
             ${reports.length ? `<div style="margin-top:12px;"><div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">📜 سجل الجلسات والتقارير:</div>${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.nextSession?'• التالية: '+esc(r.nextSession):''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>` : ''}
             <div class="card-actions">
               <button class="btn btn-secondary btn-sm" onclick="app.printCaseReport('${c.id}')">🖨️ طباعة التقرير</button>
+              ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
               ${c.docLink ? `<a class="btn btn-blue btn-sm" target="_blank" href="${esc(c.docLink)}">📎 المستندات</a>` : ''}
               ${wa ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent('أستفسر عن قضية رقم '+c.caseNumber+'/'+c.caseYear)}">💬 استفسار</a>` : ''}
             </div>
@@ -774,38 +1246,63 @@
 
     function renderAgenda() {
       const today = getTodayStr();
-      const list = allCases.filter(c => c.nextSession && c.status !== "منتهية").sort((a,b) => a.nextSession.localeCompare(b.nextSession));
-      if (!list.length) { $("agendaList").innerHTML = `<div class="empty-state">لا توجد جلسات مجدولة حالياً. أضف قضية جديدة لتظهر هنا.</div>`; return; }
+      const isEd = canEdit();
+      const list = allCases
+        .filter(c => c.nextSession && c.status !== "منتهية")
+        .filter(c => agendaOwnerFilter === "all" || (currentStaff && c.assignedToUid === currentStaff.uid))
+        .sort((a,b) => a.nextSession.localeCompare(b.nextSession));
+      if (!list.length) { $("agendaList").innerHTML = `<div class="empty-state">لا توجد جلسات مجدولة حالياً في هذا العرض.</div>`; return; }
       $("agendaList").innerHTML = list.map(c => `
         <div class="card ${c.nextSession <= today ? 'urgent' : 'upcoming'}">
-          <div class="card-top"><div><h3 class="card-title">قضية ${esc(c.caseNumber)} / ${esc(c.caseYear)} (${esc(c.caseType||'')})</h3><div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'— '+esc(c.circuit):''}</div></div>${countdownBadge(c.nextSession)}</div>
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">قضية ${esc(c.caseNumber)} / ${esc(c.caseYear)} (${esc(c.caseType||'')})</h3>
+              <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'— '+esc(c.circuit):''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
+            </div>
+            ${countdownBadge(c.nextSession)}
+          </div>
           <div class="meta-grid"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div></div>
           <div class="progress-wrap"><div class="progress-head"><span>الإنجاز</span><span>${Number(c.progress||0)}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Number(c.progress||0)}%"></div></div></div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار/تأجيل</button>
+            ${isEd ? `<button class="btn btn-primary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار/تأجيل</button>` : ''}
+            <button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>
             <button class="btn btn-secondary btn-sm" onclick="app.openCaseDetails('${c.id}')">📊 ملف القضية</button>
-            ${c.clientPhone ? `<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${c.id}')">💬 تقرير واتساب</button>` : ''}
+            ${c.clientPhone ? `<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${c.id}')">💬 واتساب</button>` : ''}
           </div>
         </div>`).join("");
     }
 
     function renderCases() {
       const q = $("caseSearch").value.trim().toLowerCase();
-      const filtered = allCases.filter(c => (caseFilterStatus === "all" || c.status === caseFilterStatus) && (!q || `${c.caseNumber} ${c.caseYear} ${c.clientName} ${c.opponent} ${c.court} ${c.notes}`.toLowerCase().includes(q)));
+      const isEd = canEdit(), isAd = canAdmin();
+      const filtered = allCases.filter(c => {
+        const matchStatus = caseFilterStatus === "all" ? true
+          : caseFilterStatus === "mine" ? (currentStaff && c.assignedToUid === currentStaff.uid)
+          : c.status === caseFilterStatus;
+        const matchQ = !q || `${c.caseNumber} ${c.caseYear} ${c.clientName} ${c.opponent} ${c.court} ${c.assignedToName||""} ${c.notes}`.toLowerCase().includes(q);
+        return matchStatus && matchQ;
+      });
       if (!filtered.length) { $("casesList").innerHTML = `<div class="empty-state">لا توجد قضايا مطابقة للبحث.</div>`; return; }
       $("casesList").innerHTML = filtered.map(c => {
         const stages = Array.isArray(c.stages) ? c.stages : [];
         const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
         return `
           <div class="card">
-            <div class="card-top"><div><h3 class="card-title">رقم ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.caseType||'')}</h3><div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''}</div></div><span class="badge ${c.status==='منتهية'?'badge-green':c.status==='محجوزة للحكم'?'badge-blue':'badge-accent'}">${esc(c.status||'متداولة')}</span></div>
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">رقم ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.caseType||'')}</h3>
+                <div class="card-sub">🏛️ ${esc(c.court)} ${c.circuit?'('+esc(c.circuit)+')':''} ${c.assignedToName ? '• 👨‍⚖️ '+esc(c.assignedToName) : ''}</div>
+              </div>
+              <span class="badge ${c.status==='منتهية'?'badge-green':c.status==='محجوزة للحكم'?'badge-blue':'badge-accent'}">${esc(c.status||'متداولة')}</span>
+            </div>
             <div class="progress-wrap"><div class="progress-head"><span>الإنجاز (${stages.filter(s=>s.done).length}/${stages.length} خطوة)</span><span>${Number(c.progress||0)}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Number(c.progress||0)}%"></div></div></div>
             <div class="meta-grid"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div><div class="meta-item"><span>الجلسة القادمة</span><b>${esc(c.nextSession||'غير محددة')}</b></div><div class="meta-item"><span>متبقي الأتعاب</span><b>${formatMoney(remain)} ج.م</b></div></div>
             <div class="card-actions">
               <button class="btn btn-primary btn-sm" onclick="app.openCaseDetails('${c.id}')">👁️ الإنجاز والتقرير</button>
-              <button class="btn btn-secondary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار</button>
-              <button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">✏️</button>
-              <button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')">🗑️</button>
+              ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار</button>` : ''}
+              ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
+              ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">✏️</button>` : ''}
+              ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')">🗑️</button>` : ''}
             </div>
           </div>`;
       }).join("");
@@ -813,34 +1310,48 @@
 
     function renderClients() {
       const q = $("clientSearch").value.trim().toLowerCase();
+      const isEd = canEdit(), isAd = canAdmin();
       const filtered = allClients.filter(c => !q || `${c.name} ${c.phone} ${c.poa} ${c.notes}`.toLowerCase().includes(q));
       if (!filtered.length) { $("clientsList").innerHTML = `<div class="empty-state">لا يوجد موكلين مسجلين حالياً.</div>`; return; }
       $("clientsList").innerHTML = filtered.map(c => `
         <div class="card">
-          <div class="card-top"><div><h3 class="card-title">👤 ${esc(c.name)}</h3><div class="card-sub">📱 ${esc(c.phone||'—')} ${c.poa?'• توكيل: '+esc(c.poa):''}</div></div><span class="badge badge-accent">${getClientCases(c).length} قضية</span></div>
-          <div class="cred-box">🔐 <b>دخول الموكل:</b> رقم <code>${esc(c.phone)}</code> | كلمة المرور: <b>${esc(c.password||'—')}</b></div>
+          <div class="card-top"><div><h3 class="card-title">👤 ${esc(c.name)}</h3><div class="card-sub">📱 ${esc(c.phone||'—')} ${c.poa?'• توكيل: '+esc(c.poa):''}</div></div><span class="badge badge-accent">${getClientCasesCount(c)} قضية</span></div>
+          <div class="cred-box">🔐 <b>دخول الموكل:</b> رقم <code>${esc(c.phone)}</code> | ${c.authEmail ? '<span style="color:var(--green);font-weight:700;">حساب مشفّر ومؤمّن ✅</span>' : '<span style="color:var(--warn);font-weight:700;">يحتاج ترحيل من الإعدادات ⚠️</span>'}</div>
           ${c.notes ? `<div class="notes-box">${esc(c.notes)}</div>` : ''}
           <div class="card-actions">
-            <button class="btn btn-green btn-sm" onclick="app.sendClientLoginWa('${c.id}')">📲 إرسال الدخول واتساب</button>
-            <button class="btn btn-secondary btn-sm" onclick="app.copyClientLogin('${c.id}')">📋 نسخ</button>
+            <button class="btn btn-green btn-sm" onclick="app.sendClientLoginWa('${c.id}')">📲 رابط البوابة واتساب</button>
+            <button class="btn btn-secondary btn-sm" onclick="app.copyClientLogin('${c.id}')">📋 نسخ الرابط</button>
             ${c.phone ? `<a class="btn btn-blue btn-sm" href="tel:${normPhone(c.phone)}">📞</a>` : ''}
-            <button class="btn btn-secondary btn-sm" onclick="app.openClientModal('${c.id}')">✏️</button>
-            <button class="btn btn-red btn-sm" onclick="app.deleteClient('${c.id}')">🗑️</button>
+            ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openClientModal('${c.id}')">✏️</button>` : ''}
+            ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteClient('${c.id}')">🗑️</button>` : ''}
           </div>
         </div>`).join("");
     }
 
     function renderTasks() {
-      const list = allTasks.filter(t => taskFilter === "open" ? !t.done : taskFilter === "done" ? !!t.done : true);
+      const isEd = canEdit(), isAd = canAdmin();
+      const list = allTasks.filter(t => {
+        if (taskFilter === "open") return !t.done;
+        if (taskFilter === "done") return !!t.done;
+        if (taskFilter === "mine") return !t.done && currentStaff && t.assignedToUid === currentStaff.uid;
+        return true;
+      });
       if (!list.length) { $("tasksList").innerHTML = `<div class="empty-state">لا توجد مهام في هذا القسم.</div>`; return; }
       $("tasksList").innerHTML = list.map(t => `
         <div class="stage-item ${t.done ? 'done' : ''}">
-          <div class="stage-left"><input type="checkbox" ${t.done?'checked':''} onchange="app.toggleTask('${t.id}', this.checked)" /><div><div class="stage-text" style="font-weight:700;">${esc(t.title)}</div><div style="font-size:0.74rem;color:var(--muted);">${t.priority==='عاجل'?'🔴 عاجل • ':''}${t.dueDate?'📅 '+esc(t.dueDate):''} ${t.caseRef?'• 📂 '+esc(t.caseRef):''}</div></div></div>
-          <button class="btn btn-red btn-sm" onclick="app.deleteTask('${t.id}')">✕</button>
+          <div class="stage-left">
+            <input type="checkbox" ${t.done?'checked':''} ${isEd?'':'disabled'} onchange="app.toggleTask('${t.id}', this.checked)" />
+            <div>
+              <div class="stage-text" style="font-weight:700;">${esc(t.title)}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${t.priority==='عاجل'?'🔴 عاجل • ':''}${t.dueDate?'📅 '+esc(t.dueDate):''} ${t.assignedToName?'• 👨‍⚖️ '+esc(t.assignedToName):''} ${t.caseRef?'• 📂 '+esc(t.caseRef):''}</div>
+            </div>
+          </div>
+          ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteTask('${t.id}')">✕</button>` : ''}
         </div>`).join("");
     }
 
     function renderFees() {
+      const isEd = canEdit();
       const list = allCases.filter(c => {
         const total = Number(c.totalFees||0), paid = Number(c.paidFees||0), remain = Math.max(0, total - paid);
         return feesFilter === "remaining" ? remain > 0 : feesFilter === "paid" ? (total > 0 && remain === 0) : (total > 0 || paid > 0 || Number(c.expenses||0) > 0);
@@ -852,11 +1363,73 @@
           <div class="card">
             <div class="card-top"><div><h3 class="card-title">${esc(c.clientName)}</h3><div class="card-sub">قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.court)}</div></div><span class="badge ${remain===0?'badge-green':'badge-red'}">${remain===0?'خالص ✅':'متبقي '+formatMoney(remain)+' ج.م'}</span></div>
             <div class="meta-grid"><div class="meta-item"><span>الإجمالي</span><b>${formatMoney(c.totalFees)} ج.م</b></div><div class="meta-item"><span>المدفوع</span><b class="val-green">${formatMoney(c.paidFees)} ج.م</b></div><div class="meta-item"><span>مصروفات</span><b class="val-warn">${formatMoney(c.expenses)} ج.م</b></div><div class="meta-item"><span>الدفعات</span><b>${(c.payments||[]).length} دفعة</b></div></div>
-            <div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.openPaymentModal('${c.id}')">💵 + دفعة</button><button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل</button></div>
+            ${isEd ? `<div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.openPaymentModal('${c.id}')">💵 + دفعة</button><button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل</button></div>` : ''}
           </div>`;
       }).join("");
     }
 
+    function renderStaffList() {
+      if (!allStaff.length) { $("staffListContainer").innerHTML = `<div class="empty-state">لا يوجد أعضاء مسجلون.</div>`; return; }
+      $("staffListContainer").innerHTML = allStaff.map(u => {
+        const isPrimary = String(u.email || "").toLowerCase() === OWNER_EMAIL;
+        return `
+          <div class="staff-row">
+            <div class="staff-row-top">
+              <div>
+                <b>${esc(u.name || "عضو فريق")}</b> ${isPrimary ? '<span class="badge badge-green">المالك</span>' : ''}
+                <div style="font-size:0.74rem;color:var(--muted);">📱 ${esc(u.phone || u.email)}</div>
+              </div>
+              <span class="badge ${u.active !== false ? 'badge-green' : 'badge-red'}">${u.active !== false ? 'مفعّل' : 'موقوف'}</span>
+            </div>
+            ${isPrimary ? `<div style="font-size:0.74rem;color:var(--muted);">الحساب الأساسي لمدير المكتب (لا يمكن إيقافه)</div>` : `
+              <div class="input-row" style="margin-top:6px;">
+                <select onchange="app.updateStaffRole('${esc(u.uid)}', this.value)" style="padding:6px 8px;font-size:0.78rem;">
+                  <option value="editor" ${u.role==='editor'?'selected':''}>محامي / محرر</option>
+                  <option value="viewer" ${u.role==='viewer'?'selected':''}>مشاهد فقط</option>
+                  <option value="admin" ${u.role==='admin'?'selected':''}>مدير مكتب</option>
+                </select>
+                <button class="btn ${u.active !== false ? 'btn-red' : 'btn-green'} btn-sm" onclick="app.toggleStaffActive('${esc(u.uid)}', ${u.active === false})">${u.active !== false ? 'إيقاف' : 'تفعيل'}</button>
+              </div>
+            `}
+          </div>`;
+      }).join("");
+    }
+
+    function renderActivityLogs() {
+      const list = allLogs.filter(l => logFilter === "all" || l.category === logFilter);
+      if (!list.length) { $("activityLogList").innerHTML = `<div class="empty-state">لا توجد أنشطة مسجلة في هذا التصنيف بعد.</div>`; return; }
+      $("activityLogList").innerHTML = list.map(l => {
+        const dt = l.createdAt ? new Date(l.createdAt).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) : "";
+        const bCls = l.category === "حذف" ? "badge-red" : l.category === "إضافة" ? "badge-green" : l.category === "أتعاب" ? "badge-blue" : "badge-accent";
+        return `
+          <div class="log-item">
+            <div class="log-meta">
+              <span class="badge ${bCls}">${esc(l.action)}</span>
+              <span>👤 ${esc(l.actorName)} • 🕒 ${esc(dt)}</span>
+            </div>
+            <div><b>${esc(l.targetLabel)}</b>${l.details ? ' — ' + esc(l.details) : ''}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function showOneTimeCredentials(title, text, phoneForWa) {
+      oneTimeCredCache = { text, phoneForWa };
+      $("oneTimeCredBody").textContent = text;
+      $("oneTimeWaBtn").style.display = phoneForWa ? "inline-flex" : "none";
+      $("oneTimeCredModal").classList.add("open");
+    }
+
+    $("oneTimeCopyBtn").addEventListener("click", () => {
+      if (!oneTimeCredCache) return;
+      navigator.clipboard.writeText(oneTimeCredCache.text);
+      showToast("تم نسخ بيانات الدخول");
+    });
+    $("oneTimeWaBtn").addEventListener("click", () => {
+      if (!oneTimeCredCache || !oneTimeCredCache.phoneForWa) return;
+      window.open(`https://wa.me/${formatWaPhone(oneTimeCredCache.phoneForWa)}?text=${encodeURIComponent(oneTimeCredCache.text)}`, "_blank");
+    });
+
+    // Navigation & Filters
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => {
       document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
@@ -865,31 +1438,47 @@
     }));
     $("caseSearch").addEventListener("input", renderCases);
     $("clientSearch").addEventListener("input", renderClients);
+    document.querySelectorAll("#agendaOwnerPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#agendaOwnerPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); agendaOwnerFilter = p.dataset.owner; renderAgenda(); }));
     document.querySelectorAll("#caseStatusPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#caseStatusPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); caseFilterStatus = p.dataset.status; renderCases(); }));
     document.querySelectorAll("#taskFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#taskFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); taskFilter = p.dataset.filter; renderTasks(); }));
     document.querySelectorAll("#feesFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#feesFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); feesFilter = p.dataset.filter; renderFees(); }));
+    document.querySelectorAll("#logFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#logFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); logFilter = p.dataset.log; renderActivityLogs(); }));
     $("caseClientName").addEventListener("change", () => { const f = allClients.find(c => c.name === $("caseClientName").value.trim()); if (f && f.phone) $("caseClientPhone").value = f.phone; });
 
+    // --- Form Submissions ---
     $("caseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
       const id = $("caseId").value;
+      const clientPhone = $("caseClientPhone").value.trim();
+      const assignedUid = $("caseAssignedTo").value;
+      const assignedObj = allStaff.find(u => u.uid === assignedUid);
       const data = {
         caseNumber: $("caseNumber").value.trim(), caseYear: $("caseYear").value.trim(), caseType: $("caseType").value,
         status: $("caseStatus").value, court: $("caseCourt").value.trim(), circuit: $("caseCircuit").value.trim(),
-        clientName: $("caseClientName").value.trim(), clientPhone: $("caseClientPhone").value.trim(),
+        clientName: $("caseClientName").value.trim(), clientPhone,
+        clientAuthEmail: toClientAuthEmail(clientPhone),
         clientRole: $("caseClientRole").value, opponent: $("caseOpponent").value.trim(), nextSession: $("caseNextSession").value,
         progress: Math.min(100, Math.max(0, Number($("caseProgress").value || 0))),
+        assignedToUid: assignedUid || "", assignedToName: assignedObj ? (assignedObj.name || assignedObj.phone) : "",
         totalFees: Number($("caseTotalFees").value || 0), paidFees: Number($("casePaidFees").value || 0),
         expenses: Number($("caseExpenses").value || 0), docLink: $("caseDocLink").value.trim(),
         notes: $("caseNotes").value.trim(), updatedAt: new Date().toISOString()
       };
       try {
-        if (id) { await updateDoc(doc(db, "cases", id), data); showToast("تم تحديث القضية"); }
-        else {
-          data.createdAt = new Date().toISOString(); data.stages = DEFAULT_STAGES.map(s => ({ ...s }));
+        if (id) {
+          await updateDoc(doc(db, "cases", id), data);
+          await logActivity("تعديل", "تعديل قضية", `قضية ${data.caseNumber}/${data.caseYear}`, `الموكل: ${data.clientName}`);
+          showToast("تم تحديث القضية");
+        } else {
+          data.deleted = false;
+          data.createdAt = new Date().toISOString();
+          data.stages = DEFAULT_STAGES.map(s => ({ ...s }));
           data.reports = data.notes ? [{ date: getTodayStr(), text: data.notes, nextSession: data.nextSession }] : [];
           data.payments = data.paidFees > 0 ? [{ date: getTodayStr(), amount: data.paidFees, note: "مقدم أتعاب" }] : [];
-          await addDoc(collection(db, "cases"), data); showToast("تمت إضافة القضية");
+          await addDoc(collection(db, "cases"), data);
+          await logActivity("إضافة", "إضافة قضية", `قضية ${data.caseNumber}/${data.caseYear}`, `الموكل: ${data.clientName} — ${data.court}`);
+          showToast("تمت إضافة القضية");
         }
         window.app.closeModal("caseModal");
       } catch (err) { showToast("خطأ: " + err.message, true); }
@@ -897,83 +1486,217 @@
 
     $("clientForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
       const id = $("clientId").value;
-      const data = {
-        name: $("clientName").value.trim(), phone: $("clientPhone").value.trim(), password: $("clientPassword").value.trim(),
-        poa: $("clientPoa").value.trim(), poaType: $("clientPoaType").value, nationalId: $("clientNationalId").value.trim(),
-        docLink: $("clientDocLink").value.trim(), notes: $("clientNotes").value.trim(), updatedAt: new Date().toISOString()
-      };
+      const name = $("clientName").value.trim();
+      const phone = $("clientPhone").value.trim();
+      const pass = $("clientPassword").value.trim();
+      const authEmail = toClientAuthEmail(phone);
+      if (!authEmail) return showToast("رقم الموبايل غير صالح", true);
+
+      $("saveClientBtn").disabled = true;
+      $("saveClientBtn").textContent = "جاري الحفظ والتشفير...";
       try {
-        if (id) { await updateDoc(doc(db, "clients", id), data); showToast("تم تحديث حساب الموكل"); }
-        else { data.createdAt = new Date().toISOString(); await addDoc(collection(db, "clients"), data); showToast("تمت إضافة الموكل"); }
+        let createdAuthNow = false;
+        let authNote = "";
+
+        if (!id || pass.length >= 6) {
+          if (!id && pass.length < 6) {
+            throw new Error("كلمة مرور الموكل يجب أن لا تقل عن 6 أرقام أو أحرف");
+          }
+          if (pass.length >= 6) {
+            try {
+              await createUserWithEmailAndPassword(secondaryAuth, authEmail, pass);
+              await signOut(secondaryAuth);
+              createdAuthNow = true;
+            } catch (authErr) {
+              if (authErr.code === "auth/email-already-in-use") {
+                authNote = "ملاحظة: يوجد حساب دخول مسجّل مسبقاً لهذا الرقم، تم ربط الملف به.";
+              } else {
+                throw authErr;
+              }
+            }
+          }
+        }
+
+        const data = {
+          name, phone, authEmail, hasAuthAccount: true,
+          poa: $("clientPoa").value.trim(), poaType: $("clientPoaType").value,
+          nationalId: $("clientNationalId").value.trim(), docLink: $("clientDocLink").value.trim(),
+          notes: $("clientNotes").value.trim(), updatedAt: new Date().toISOString()
+        };
+
+        if (id) {
+          await updateDoc(doc(db, "clients", id), { ...data, password: deleteField() });
+          await logActivity("تعديل", "تعديل موكل", name, `موبايل: ${phone}`);
+          showToast(authNote || "تم تحديث بيانات الموكل بأمان");
+        } else {
+          data.deleted = false;
+          data.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "clients"), data);
+          await logActivity("إضافة", "إضافة موكل وحساب", name, `موبايل: ${phone}`);
+          showToast("تمت إضافة الموكل وتشفير حسابه");
+        }
+
         window.app.closeModal("clientModal");
-      } catch (err) { showToast("خطأ: " + err.message, true); }
+        if (createdAuthNow) {
+          const msg = `مرحباً أ/ ${name}\nتم إنشاء حساب متابعة قضاياك في *${officeSettings.officeName}* ⚖️:\n🔗 رابط البوابة: ${getPortalUrl()}\n📱 رقم الدخول: ${phone}\n🔐 كلمة المرور: ${pass}`;
+          showOneTimeCredentials("بيانات دخول الموكل", msg, phone);
+        } else if (authNote) {
+          showToast(authNote);
+        }
+      } catch (err) {
+        showToast("خطأ: " + err.message, true);
+      } finally {
+        $("saveClientBtn").disabled = false;
+        $("saveClientBtn").textContent = "حفظ بيانات وحساب الموكل";
+      }
     });
 
     $("decisionForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
       const id = $("decCaseId").value, c = allCases.find(x => x.id === id); if (!c) return;
       const text = $("decReportText").value.trim(), nextDate = $("decNextDate").value;
-      const reports = [...(c.reports || []), { date: getTodayStr(), text, nextSession: nextDate }];
+      const reports = [...(c.reports || []), { date: getTodayStr(), text, nextSession: nextDate, by: currentStaff.name || "" }];
       await updateDoc(doc(db, "cases", id), { nextSession: nextDate, status: $("decStatus").value, progress: Number($("decProgress").value || 0), notes: text, reports, updatedAt: new Date().toISOString() });
+      await logActivity("تعديل", "قرار جلسة", `قضية ${c.caseNumber}/${c.caseYear}`, `${text.slice(0, 70)}${nextDate ? ' | التالية: ' + nextDate : ''}`);
       showToast("تم تحديث الجلسة والتقرير"); window.app.closeModal("decisionModal");
     });
 
     $("taskForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "tasks"), { title: $("taskTitle").value.trim(), dueDate: $("taskDueDate").value, priority: $("taskPriority").value, caseRef: $("taskCaseRef").value.trim(), done: false, createdAt: new Date().toISOString() });
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+      const assignedUid = $("taskAssignedTo").value;
+      const assignedObj = allStaff.find(u => u.uid === assignedUid);
+      const title = $("taskTitle").value.trim();
+      await addDoc(collection(db, "tasks"), {
+        title, dueDate: $("taskDueDate").value, priority: $("taskPriority").value,
+        caseRef: $("taskCaseRef").value.trim(), assignedToUid: assignedUid || "",
+        assignedToName: assignedObj ? (assignedObj.name || assignedObj.phone) : "",
+        done: false, deleted: false, createdAt: new Date().toISOString()
+      });
+      await logActivity("إضافة", "إضافة مهمة", title, assignedObj ? `مسندة إلى: ${assignedObj.name}` : "");
       showToast("تمت إضافة المهمة"); window.app.closeModal("taskModal");
     });
 
     $("paymentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
       const id = $("payCaseId").value, c = allCases.find(x => x.id === id), amount = Number($("payAmount").value || 0);
       if (!c || amount <= 0) return;
-      const payments = [...(c.payments || []), { date: $("payDate").value || getTodayStr(), amount, note: $("payNote").value.trim() }];
+      const note = $("payNote").value.trim();
+      const payments = [...(c.payments || []), { date: $("payDate").value || getTodayStr(), amount, note, by: currentStaff.name || "" }];
       await updateDoc(doc(db, "cases", id), { paidFees: Number(c.paidFees || 0) + amount, payments, updatedAt: new Date().toISOString() });
+      await logActivity("أتعاب", "تسجيل دفعة أتعاب", `${c.clientName} (قضية ${c.caseNumber}/${c.caseYear})`, `المبلغ: ${formatMoney(amount)} ج.م ${note ? '— ' + note : ''}`);
       showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م`); window.app.closeModal("paymentModal");
     });
 
+    // --- Add Staff Member (Admin Only) ---
+    $("addStaffForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canAdmin()) return showToast("هذه الصلاحية لمدير المكتب فقط", true);
+      const name = $("newStaffName").value.trim();
+      const phone = normPhone($("newStaffPhone").value);
+      const pass = $("newStaffPass").value.trim();
+      const role = $("newStaffRole").value;
+      if (!phone || phone.length < 8) return showToast("أدخل رقم موبايل صحيح", true);
+      if (pass.length < 6) return showToast("كلمة المرور يجب أن تكون 6 أحرف/أرقام على الأقل", true);
+      const email = `${phone}@m.app`;
+
+      $("addStaffBtn").disabled = true;
+      $("addStaffBtn").textContent = "جاري إنشاء الحساب...";
+      try {
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
+        const newUid = cred.user.uid;
+        await signOut(secondaryAuth);
+        await setDoc(doc(db, "users", newUid), {
+          uid: newUid, name, phone, email, role, active: true, isOwner: false, createdAt: new Date().toISOString()
+        });
+        await logActivity("أمان", "إضافة عضو فريق", name, `الصلاحية: ${ROLE_LABELS[role]} | موبايل: ${phone}`);
+        $("addStaffForm").reset();
+        showToast("تم إنشاء حساب الموظف بنجاح");
+        const msg = `مرحباً أ/ ${name}\nتم إنشاء حسابك في لوحة إدارة *${officeSettings.officeName}* ⚖️:\n🔗 رابط التطبيق: ${location.origin + location.pathname}\n📱 رقم الدخول: ${phone}\n🔐 كلمة المرور: ${pass}\n🛡️ الصلاحية: ${ROLE_LABELS[role]}`;
+        showOneTimeCredentials("بيانات دخول عضو الفريق", msg, phone);
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") showToast("هذا الرقم مسجّل بالفعل كعضو في المكتب", true);
+        else showToast("خطأ: " + err.message, true);
+      } finally {
+        $("addStaffBtn").disabled = false;
+        $("addStaffBtn").textContent = "إنشاء حساب الموظف";
+      }
+    });
+
     $("saveOfficeSettingsBtn").addEventListener("click", async () => {
+      if (!canAdmin()) return showToast("للمدير فقط", true);
       await setDoc(doc(db, "settings", "office"), {
         officeName: $("setOfficeName").value.trim() || "مكتب الصباغ للمحاماة", lawyerName: $("setLawyerName").value.trim(),
         phone: $("setOfficePhone").value.trim(), whatsapp: $("setOfficeWa").value.trim(), address: $("setOfficeAddress").value.trim(),
         welcomeMsg: $("setWelcomeMsg").value.trim(), showFeesToClient: $("setShowFees").checked, showOpponentToClient: $("setShowOpponent").checked
       }, { merge: true });
+      await logActivity("أمان", "تحديث إعدادات المكتب", $("setOfficeName").value.trim() || "إعدادات المكتب");
       showToast("تم حفظ بيانات المكتب");
     });
 
     $("savePasswordBtn").addEventListener("click", async () => {
       const np = $("newPasswordInput").value.trim();
-      if (np.length < 4) return showToast("4 أحرف/أرقام على الأقل", true);
-      await setDoc(doc(db, "settings", "auth"), { password: np });
-      $("newPasswordInput").value = ""; showToast("تم تغيير كلمة المرور");
+      if (np.length < 6) return showToast("كلمة المرور الجديدة يجب أن تكون 6 أحرف/أرقام على الأقل", true);
+      try {
+        await updatePassword(auth.currentUser, np);
+        $("newPasswordInput").value = "";
+        await logActivity("أمان", "تغيير كلمة المرور", currentStaff.name || currentStaff.phone);
+        showToast("تم تغيير كلمة مرور حسابك بأمان ✅");
+      } catch (err) {
+        if (err.code === "auth/requires-recent-login") {
+          showToast("لأسباب أمنية، سجّل خروج وأعد الدخول أولاً ثم غيّر كلمة المرور", true);
+        } else {
+          showToast("تعذر التغيير: " + err.message, true);
+        }
+      }
     });
 
     $("exportBackupBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ app: "El-Sabbagh v2", exportedAt: new Date().toISOString(), officeSettings, cases: allCases, clients: allClients, tasks: allTasks }, null, 2)], { type: "application/json" });
+      const safeClients = allClients.map(({ password, ...rest }) => rest);
+      const blob = new Blob([JSON.stringify({ app: "El-Sabbagh v3 (Secure)", exportedAt: new Date().toISOString(), officeSettings, cases: allCases, clients: safeClients, tasks: allTasks }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `el-sabbagh-backup-${getTodayStr()}.json`; a.click();
-      showToast("تم تحميل النسخة الاحتياطية");
+      showToast("تم تحميل النسخة الاحتياطية الآمنة");
     });
 
     $("exportCsvBtn").addEventListener("click", () => {
-      const h = ["رقم القضية","السنة","النوع","الحالة","المحكمة","الموكل","الموبايل","الخصم","الجلسة","الإنجاز","الأتعاب","المدفوع","المتبقي"];
-      const r = allCases.map(c => [c.caseNumber,c.caseYear,c.caseType,c.status,c.court,c.clientName,c.clientPhone,c.opponent,c.nextSession,(c.progress||0)+"%",c.totalFees||0,c.paidFees||0,Math.max(0,(c.totalFees||0)-(c.paidFees||0))].map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(","));
+      const h = ["رقم القضية","السنة","النوع","الحالة","المحكمة","الموكل","الموبايل","الخصم","المحامي المسؤول","الجلسة","الإنجاز","الأتعاب","المدفوع","المتبقي"];
+      const r = allCases.map(c => [c.caseNumber,c.caseYear,c.caseType,c.status,c.court,c.clientName,c.clientPhone,c.opponent,c.assignedToName||"",c.nextSession,(c.progress||0)+"%",c.totalFees||0,c.paidFees||0,Math.max(0,(c.totalFees||0)-(c.paidFees||0))].map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(","));
       const blob = new Blob(["\uFEFF" + h.join(",") + "\n" + r.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `el-sabbagh-cases-${getTodayStr()}.csv`; a.click();
       showToast("تم تصدير ملف إكسل");
     });
 
     $("restoreFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0]; if (!file || !confirm("هل تريد استعادة البيانات من هذا الملف؟")) { e.target.value = ""; return; }
+      const file = e.target.files[0];
+      if (!canAdmin()) { e.target.value = ""; return showToast("الاستعادة لمدير المكتب فقط", true); }
+      if (!file || !confirm("هل تريد استعادة البيانات من هذا الملف؟")) { e.target.value = ""; return; }
       try {
         const data = JSON.parse(await file.text());
         if (data.officeSettings) await setDoc(doc(db, "settings", "office"), data.officeSettings, { merge: true });
-        for (const item of (data.clients || [])) { const { id, ...rest } = item; id ? await setDoc(doc(db, "clients", id), rest) : await addDoc(collection(db, "clients"), rest); }
-        for (const item of (data.cases || [])) { const { id, ...rest } = item; id ? await setDoc(doc(db, "cases", id), rest) : await addDoc(collection(db, "cases"), rest); }
-        for (const item of (data.tasks || [])) { const { id, ...rest } = item; id ? await setDoc(doc(db, "tasks", id), rest) : await addDoc(collection(db, "tasks"), rest); }
+        for (const item of (data.clients || [])) {
+          const { id, password, ...rest } = item;
+          if (rest.phone && !rest.authEmail) rest.authEmail = toClientAuthEmail(rest.phone);
+          rest.deleted = false;
+          id ? await setDoc(doc(db, "clients", id), rest, { merge: true }) : await addDoc(collection(db, "clients"), rest);
+        }
+        for (const item of (data.cases || [])) {
+          const { id, ...rest } = item;
+          if (rest.clientPhone && !rest.clientAuthEmail) rest.clientAuthEmail = toClientAuthEmail(rest.clientPhone);
+          rest.deleted = false;
+          id ? await setDoc(doc(db, "cases", id), rest, { merge: true }) : await addDoc(collection(db, "cases"), rest);
+        }
+        for (const item of (data.tasks || [])) {
+          const { id, ...rest } = item;
+          rest.deleted = false;
+          id ? await setDoc(doc(db, "tasks", id), rest, { merge: true }) : await addDoc(collection(db, "tasks"), rest);
+        }
+        await logActivity("أمان", "استعادة نسخة احتياطية", file.name);
         showToast("تمت الاستعادة بنجاح!");
-      } catch (err) { showToast("ملف غير صالح", true); }
+      } catch (err) { showToast("ملف غير صالح: " + err.message, true); }
       e.target.value = "";
     });
 
@@ -990,13 +1713,190 @@
         $("setOfficePhone").value = officeSettings.phone || ""; $("setOfficeWa").value = officeSettings.whatsapp || "";
         $("setOfficeAddress").value = officeSettings.address || ""; $("setWelcomeMsg").value = officeSettings.welcomeMsg || "";
         $("setShowFees").checked = officeSettings.showFeesToClient !== false; $("setShowOpponent").checked = officeSettings.showOpponentToClient !== false;
-        $("clientPortalLinkInput").value = getPortalUrl(); window.uiApplyPrefs(); $("settingsModal").classList.add("open");
+        $("clientPortalLinkInput").value = getPortalUrl();
+        window.uiApplyPrefs(); applyRoleVisibility();
+        $("settingsModal").classList.add("open");
+      },
+      openStaffModal() {
+        if (!canAdmin()) return showToast("للمدير فقط", true);
+        renderStaffList();
+        $("staffModal").classList.add("open");
+      },
+      openActivityLog() {
+        renderActivityLogs();
+        $("activityLogModal").classList.add("open");
+      },
+      async updateStaffRole(uid, role) {
+        if (!canAdmin()) return;
+        const target = allStaff.find(u => u.uid === uid);
+        await updateDoc(doc(db, "users", uid), { role });
+        await logActivity("أمان", "تغيير صلاحية", target ? target.name : uid, `الصلاحية الجديدة: ${ROLE_LABELS[role]}`);
+        showToast("تم تحديث الصلاحية");
+      },
+      async toggleStaffActive(uid, active) {
+        if (!canAdmin()) return;
+        const target = allStaff.find(u => u.uid === uid);
+        await updateDoc(doc(db, "users", uid), { active });
+        await logActivity("أمان", active ? "تفعيل حساب موظف" : "إيقاف حساب موظف", target ? target.name : uid);
+        showToast(active ? "تم تفعيل الحساب" : "تم إيقاف الحساب فوراً");
+      },
+      async runLegacyMigration() {
+        if (!canAdmin()) return showToast("للمدير فقط", true);
+        const btn = $("runMigrationBtn");
+        btn.disabled = true; btn.textContent = "جاري الفحص والترحيل...";
+        const lines = [];
+        try {
+          // 1. Delete legacy plaintext admin password doc if present
+          try {
+            const oldAuthSnap = await getDoc(doc(db, "settings", "auth"));
+            if (oldAuthSnap.exists()) {
+              await deleteDoc(doc(db, "settings", "auth"));
+              lines.push("✅ تم حذف كلمة المرور النصية القديمة نهائياً من قاعدة البيانات.");
+            }
+          } catch (_) {}
+
+          // 2. Link legacy cases to clientAuthEmail
+          let linkedCases = 0;
+          const casesSnap = await getDocs(collection(db, "cases"));
+          for (const d of casesSnap.docs) {
+            const c = d.data();
+            if (c.clientPhone && !c.clientAuthEmail) {
+              await updateDoc(doc(db, "cases", d.id), { clientAuthEmail: toClientAuthEmail(c.clientPhone) });
+              linkedCases++;
+            }
+          }
+          lines.push(`📂 القضايا المربوطة بالنظام الجديد: ${linkedCases}`);
+
+          // 3. Migrate legacy clients to Firebase Auth & wipe plaintext password
+          let migratedClients = 0;
+          const generatedCreds = [];
+          const clientsSnap = await getDocs(collection(db, "clients"));
+          for (const d of clientsSnap.docs) {
+            const c = d.data();
+            const authEmail = toClientAuthEmail(c.phone);
+            if (!authEmail) continue;
+            const needsMigration = !c.authEmail || c.password !== undefined;
+            if (!needsMigration) continue;
+
+            let passToUse = String(c.password || "").trim();
+            let wasGenerated = false;
+            if (passToUse.length < 6) {
+              passToUse = String(Math.floor(100000 + Math.random() * 900000));
+              wasGenerated = true;
+            }
+            try {
+              await createUserWithEmailAndPassword(secondaryAuth, authEmail, passToUse);
+              await signOut(secondaryAuth);
+              if (wasGenerated) generatedCreds.push(`- ${c.name} (${c.phone}): كلمة مرور جديدة ${passToUse}`);
+            } catch (authErr) {
+              if (authErr.code !== "auth/email-already-in-use") {
+                lines.push(`⚠️ تعذر إنشاء حساب لـ ${c.name}: ${authErr.message}`);
+              }
+            }
+            await updateDoc(doc(db, "clients", d.id), { authEmail, hasAuthAccount: true, password: deleteField() });
+            migratedClients++;
+          }
+          lines.push(`👥 حسابات الموكلين التي تم تأمينها وترحيلها: ${migratedClients}`);
+          if (generatedCreds.length) {
+            lines.push("\n🔐 كلمات مرور جديدة (انسخها الآن لأنها لن تظهر مرة أخرى):\n" + generatedCreds.join("\n"));
+          }
+          await logActivity("أمان", "ترحيل البيانات القديمة", `قضايا: ${linkedCases} | موكلين: ${migratedClients}`);
+          $("migrationResultBox").textContent = lines.join("\n");
+          $("migrationResultBox").style.display = "block";
+          showToast("تم الفحص والترحيل بنجاح ✅");
+        } catch (err) {
+          showToast("خطأ أثناء الترحيل: " + err.message, true);
+        } finally {
+          btn.disabled = false; btn.textContent = "🔄 تشغيل الفحص والترحيل الآمن الآن";
+        }
+      },
+      async savePinLock() {
+        const pin = $("setPinInput").value.trim();
+        if (!/^\d{4}$/.test(pin)) return showToast("أدخل رمزاً مكوناً من 4 أرقام بالضبط", true);
+        const hashed = await hashString(pin);
+        localStorage.setItem("sabbagh_pin_hash", hashed);
+        localStorage.setItem("sabbagh_lock_mins", $("setLockTimeout").value);
+        $("setPinInput").value = "";
+        syncPinUI();
+        resetIdleTimer();
+        showToast("تم تفعيل قفل التطبيق السريع 🔒");
+      },
+      disablePinLock() {
+        localStorage.removeItem("sabbagh_pin_hash");
+        localStorage.removeItem("sabbagh_bio_cred_id");
+        if (idleTimer) clearTimeout(idleTimer);
+        syncPinUI();
+        showToast("تم إلغاء القفل السريع");
+      },
+      lockNow() {
+        if (!isPinEnabled()) return;
+        $("unlockPinInput").value = "";
+        $("unlockPinError").textContent = "";
+        $("unlockBioBtn").style.display = (localStorage.getItem("sabbagh_bio_cred_id") && window.PublicKeyCredential) ? "inline-flex" : "none";
+        $("appLockOverlay").classList.add("open");
+      },
+      async setupBiometric() {
+        if (!window.PublicKeyCredential) return showToast("هذا الجهاز لا يدعم البصمة في المتصفح", true);
+        try {
+          const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+          const userId = new Uint8Array(16); crypto.getRandomValues(userId);
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: officeSettings.officeName || "مكتب الصباغ" },
+              user: { id: userId, name: currentStaff.email || "staff", displayName: currentStaff.name || "المحامي" },
+              pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+              authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+            localStorage.setItem("sabbagh_bio_cred_id", b64);
+            showToast("تم ربط البصمة / الوجه بنجاح 👆");
+          }
+        } catch (err) {
+          showToast("تعذر تفعيل البصمة على هذا المتصفح، رمز الـ 4 أرقام يعمل بنجاح", true);
+        }
+      },
+      async unlockWithBiometric() {
+        try {
+          const b64 = localStorage.getItem("sabbagh_bio_cred_id");
+          if (!b64) return;
+          const rawId = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+          const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+          await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: rawId, type: "public-key" }],
+              userVerification: "required",
+              timeout: 60000
+            }
+          });
+          $("appLockOverlay").classList.remove("open");
+          resetIdleTimer();
+        } catch (_) {
+          $("unlockPinError").textContent = "تعذر التحقق بالبصمة، استخدم رمز الـ 4 أرقام.";
+        }
+      },
+      async logoutFromLock() {
+        localStorage.removeItem("sabbagh_pin_hash");
+        localStorage.removeItem("sabbagh_bio_cred_id");
+        await this.logout();
       },
       copyPortalLink() { navigator.clipboard.writeText(getPortalUrl()); showToast("تم نسخ رابط بوابة الموكلين"); },
       genClientPass() { $("clientPassword").value = String(Math.floor(100000 + Math.random() * 900000)); },
-      logout() { localStorage.removeItem("sabbagh_role"); localStorage.removeItem("sabbagh_client_id"); localStorage.removeItem("sabbagh_client_pass"); location.reload(); },
+      genStaffPass() { $("newStaffPass").value = String(Math.floor(100000 + Math.random() * 900000)); },
+      async logout() {
+        clearListeners();
+        if (idleTimer) clearTimeout(idleTimer);
+        await signOut(auth);
+        showLoginScreen();
+      },
       openCaseModal(id = "") {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         $("caseForm").reset(); $("caseId").value = id;
+        populateStaffDropdowns();
         if (id) {
           const c = allCases.find(x => x.id === id); if (!c) return;
           $("caseModalTitle").textContent = "تعديل القضية";
@@ -1006,31 +1906,54 @@
           $("caseClientName").value = c.clientName||""; $("caseClientPhone").value = c.clientPhone||"";
           $("caseClientRole").value = c.clientRole||"مدعي"; $("caseOpponent").value = c.opponent||"";
           $("caseNextSession").value = c.nextSession||""; $("caseProgress").value = c.progress??0;
+          $("caseAssignedTo").value = c.assignedToUid||"";
           $("caseTotalFees").value = c.totalFees||0; $("casePaidFees").value = c.paidFees||0;
           $("caseExpenses").value = c.expenses||0; $("caseDocLink").value = c.docLink||""; $("caseNotes").value = c.notes||"";
-        } else { $("caseModalTitle").textContent = "إضافة قضية جديدة"; $("caseYear").value = new Date().getFullYear(); $("caseProgress").value = 15; }
+        } else {
+          $("caseModalTitle").textContent = "إضافة قضية جديدة";
+          $("caseYear").value = new Date().getFullYear();
+          $("caseProgress").value = 15;
+          if (currentStaff) $("caseAssignedTo").value = currentStaff.uid;
+        }
         $("caseModal").classList.add("open");
       },
       openClientModal(id = "") {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         $("clientForm").reset(); $("clientId").value = id;
         if (id) {
           const c = allClients.find(x => x.id === id); if (!c) return;
-          $("clientModalTitle").textContent = "تعديل حساب الموكل";
-          $("clientName").value = c.name||""; $("clientPhone").value = c.phone||""; $("clientPassword").value = c.password||"";
+          $("clientModalTitle").textContent = "تعديل بيانات الموكل";
+          $("clientName").value = c.name||""; $("clientPhone").value = c.phone||"";
+          $("clientPassword").value = "";
+          $("clientPassword").required = false;
+          $("clientPassHint").textContent = "اتركها فارغة للإبقاء على كلمة المرور المشفّرة الحالية.";
           $("clientPoa").value = c.poa||""; $("clientPoaType").value = c.poaType||"توكيل عام قضايا";
           $("clientNationalId").value = c.nationalId||""; $("clientDocLink").value = c.docLink||""; $("clientNotes").value = c.notes||"";
-        } else { $("clientModalTitle").textContent = "إضافة موكل وحساب متابعة"; this.genClientPass(); }
+        } else {
+          $("clientModalTitle").textContent = "إضافة موكل وحساب متابعة";
+          $("clientPassword").required = true;
+          $("clientPassHint").textContent = "تُشفّر فوراً في نظام الأمان ولا تُحفظ كنص مكشوف.";
+          this.genClientPass();
+        }
         $("clientModal").classList.add("open");
       },
       openDecisionModal(id) {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         const c = allCases.find(x => x.id === id); if (!c) return;
         $("decCaseId").value = id; $("decCaseLabel").textContent = `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
         $("decNextDate").value = c.nextSession||""; $("decStatus").value = c.status||"متداولة";
         $("decProgress").value = c.progress??0; $("decProgVal").textContent = (c.progress??0)+"%"; $("decReportText").value = "";
         $("decisionModal").classList.add("open");
       },
-      openTaskModal() { $("taskForm").reset(); $("taskDueDate").value = getTodayStr(); $("taskModal").classList.add("open"); },
+      openTaskModal() {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+        $("taskForm").reset(); populateStaffDropdowns();
+        $("taskDueDate").value = getTodayStr();
+        if (currentStaff) $("taskAssignedTo").value = currentStaff.uid;
+        $("taskModal").classList.add("open");
+      },
       openPaymentModal(id) {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
         const c = allCases.find(x => x.id === id); if (!c) return;
         $("payCaseId").value = id; $("payCaseLabel").textContent = `${c.clientName} — المتبقي: ${formatMoney(Math.max(0,(c.totalFees||0)-(c.paidFees||0)))} ج.م`;
         $("payAmount").value = ""; $("payDate").value = getTodayStr(); $("payNote").value = ""; $("paymentModal").classList.add("open");
@@ -1038,24 +1961,100 @@
       openCaseDetails(id) {
         const c = allCases.find(x => x.id === id); if (!c) return;
         activeDetailsCaseId = id;
+        const isEd = canEdit();
         const stages = Array.isArray(c.stages) ? c.stages : [], reports = Array.isArray(c.reports) ? [...c.reports].reverse() : [], prog = Number(c.progress||0);
         $("detTitle").textContent = `ملف قضية ${c.caseNumber} / ${c.caseYear}`;
         $("detContent").innerHTML = `
-          <div class="meta-grid" style="margin-top:0;"><div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div><div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div><div class="meta-item"><span>المحكمة</span><b>${esc(c.court)}</b></div><div class="meta-item"><span>الجلسة</span>${countdownBadge(c.nextSession)}</div></div>
-          <div class="setting-block"><div class="progress-head"><span>📊 نسبة الإنجاز</span><span>${prog}%</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${prog}%"></div></div><input type="range" min="0" max="100" step="5" value="${prog}" onchange="app.updateCaseProgress('${id}', this.value)" /></div>
-          <div class="setting-block"><h4>✅ مراحل الإنجاز</h4>${stages.map((s,i)=>`<div class="stage-item ${s.done?'done':''}"><div class="stage-left"><input type="checkbox" ${s.done?'checked':''} onchange="app.toggleStage('${id}',${i},this.checked)" /><span class="stage-text">${esc(s.text)}</span></div><button class="btn btn-red btn-sm" onclick="app.deleteStage('${id}',${i})">✕</button></div>`).join("")}<div class="input-row" style="margin-top:8px;"><input type="text" id="newStageInput" placeholder="أضف خطوة جديدة..." /><button class="btn btn-primary btn-sm" onclick="app.addStage('${id}')">إضافة</button></div></div>
-          <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4><div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
-          <div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 إرسال واتساب</button>`:''}</div>`;
+          <div class="meta-grid" style="margin-top:0;">
+            <div class="meta-item"><span>الموكل</span><b>${esc(c.clientName)}</b></div>
+            <div class="meta-item"><span>الخصم</span><b>${esc(c.opponent||'—')}</b></div>
+            <div class="meta-item"><span>المحكمة</span><b>${esc(c.court)}</b></div>
+            <div class="meta-item"><span>الجلسة</span>${countdownBadge(c.nextSession)}</div>
+            ${c.assignedToName ? `<div class="meta-item"><span>المحامي المسؤول</span><b>👨‍⚖️ ${esc(c.assignedToName)}</b></div>` : ''}
+          </div>
+          <div class="setting-block"><div class="progress-head"><span>📊 نسبة الإنجاز</span><span>${prog}%</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${prog}%"></div></div>${isEd ? `<input type="range" min="0" max="100" step="5" value="${prog}" onchange="app.updateCaseProgress('${id}', this.value)" />` : ''}</div>
+          <div class="setting-block"><h4>✅ مراحل الإنجاز</h4>${stages.map((s,i)=>`<div class="stage-item ${s.done?'done':''}"><div class="stage-left"><input type="checkbox" ${s.done?'checked':''} ${isEd?'':'disabled'} onchange="app.toggleStage('${id}',${i},this.checked)" /><span class="stage-text">${esc(s.text)}</span></div>${isEd ? `<button class="btn btn-red btn-sm" onclick="app.deleteStage('${id}',${i})">✕</button>` : ''}</div>`).join("")}${isEd ? `<div class="input-row" style="margin-top:8px;"><input type="text" id="newStageInput" placeholder="أضف خطوة جديدة..." /><button class="btn btn-primary btn-sm" onclick="app.addStage('${id}')">إضافة</button></div>` : ''}</div>
+          <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
+          <div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">🖨️ طباعة تقرير</button>${c.nextSession?`<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${id}')">📅 إضافة للتقويم</button>`:''}${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 إرسال واتساب</button>`:''}</div>`;
         $("caseDetailsModal").classList.add("open");
       },
-      async updateCaseProgress(id, val) { await updateDoc(doc(db, "cases", id), { progress: Number(val), updatedAt: new Date().toISOString() }); showToast(`تم التحديث إلى ${val}%`); },
-      async toggleStage(id, idx, done) { const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).map(s=>({...s})); if(!st[idx]) return; st[idx].done = done; await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) }); },
-      async addStage(id) { const txt = $("newStageInput").value.trim(); if(!txt) return; const c = allCases.find(x=>x.id===id); const st = [...(c.stages||[]), { text: txt, done: false }]; await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) }); },
-      async deleteStage(id, idx) { const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).filter((_,i)=>i!==idx); await updateDoc(doc(db, "cases", id), { stages: st, progress: st.length?Math.round((st.filter(s=>s.done).length/st.length)*100):0 }); },
-      async addQuickReport(id) { const txt = $("quickReportInput").value.trim(); if(!txt) return; const c = allCases.find(x=>x.id===id); await updateDoc(doc(db, "cases", id), { reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"" }], notes: txt }); showToast("تم نشر التقرير"); },
-      sendClientLoginWa(id) { const c = allClients.find(x=>x.id===id); if(!c||!c.phone) return; const m = `مرحباً أ/ ${c.name}\nلمتابعة قضيتك في *${officeSettings.officeName}* ⚖️:\n🔗 ${getPortalUrl()}\n📱 رقم الدخول: ${c.phone}\n🔐 كلمة المرور: ${c.password||''}`; window.open(`https://wa.me/${formatWaPhone(c.phone)}?text=${encodeURIComponent(m)}`,"_blank"); },
-      copyClientLogin(id) { const c = allClients.find(x=>x.id===id); if(!c) return; navigator.clipboard.writeText(`الرابط: ${getPortalUrl()}\nرقم الدخول: ${c.phone}\nكلمة المرور: ${c.password||''}`); showToast("تم النسخ"); },
-      sendCaseWhatsApp(id) { const c = allCases.find(x=>x.id===id); if(!c||!c.clientPhone) return; const st = Array.isArray(c.stages) ? c.stages : []; const done = st.filter(s=>s.done).map(s=>"✅ "+s.text).join("\n"); const todo = st.filter(s=>!s.done).map(s=>"⏳ "+s.text).join("\n"); const m = `تقرير متابعة من *${officeSettings.officeName}* ⚖️\nالموكل: أ/ ${c.clientName}\nالقضية: ${c.caseNumber}/${c.caseYear} (${c.court})\nالحالة: ${c.status||'متداولة'} | الإنجاز: ${c.progress||0}%\n📅 الجلسة القادمة: ${c.nextSession||'غير محددة'}\n\n${done ? "*ما تم إنجازه:*\n"+done+"\n\n" : ""}${todo ? "*المتبقي:*\n"+todo+"\n\n" : ""}${c.notes ? "*آخر تقرير:*\n"+c.notes+"\n\n" : ""}لمتابعة ملفك بالكامل: ${getPortalUrl()}`; window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(m)}`,"_blank"); },
+      async updateCaseProgress(id, val) {
+        if (!canEdit()) return;
+        const c = allCases.find(x => x.id === id);
+        await updateDoc(doc(db, "cases", id), { progress: Number(val), updatedAt: new Date().toISOString() });
+        if (c) await logActivity("تعديل", "تحديث نسبة إنجاز", `قضية ${c.caseNumber}/${c.caseYear}`, `النسبة: ${val}%`);
+        showToast(`تم التحديث إلى ${val}%`);
+      },
+      async toggleStage(id, idx, done) {
+        if (!canEdit()) return;
+        const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).map(s=>({...s})); if(!st[idx]) return;
+        st[idx].done = done;
+        await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+      },
+      async addStage(id) {
+        if (!canEdit()) return;
+        const txt = $("newStageInput").value.trim(); if(!txt) return;
+        const c = allCases.find(x=>x.id===id); const st = [...(c.stages||[]), { text: txt, done: false }];
+        await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+      },
+      async deleteStage(id, idx) {
+        if (!canEdit()) return;
+        const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).filter((_,i)=>i!==idx);
+        await updateDoc(doc(db, "cases", id), { stages: st, progress: st.length?Math.round((st.filter(s=>s.done).length/st.length)*100):0 });
+      },
+      async addQuickReport(id) {
+        if (!canEdit()) return;
+        const txt = $("quickReportInput").value.trim(); if(!txt) return;
+        const c = allCases.find(x=>x.id===id);
+        await updateDoc(doc(db, "cases", id), { reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"", by: currentStaff.name || "" }], notes: txt });
+        await logActivity("تعديل", "نشر تقرير سريع", `قضية ${c.caseNumber}/${c.caseYear}`, txt.slice(0, 70));
+        showToast("تم نشر التقرير");
+      },
+      sendClientLoginWa(id) {
+        const c = allClients.find(x=>x.id===id); if(!c||!c.phone) return;
+        const m = `مرحباً أ/ ${c.name}\nلمتابعة قضاياك في *${officeSettings.officeName}* ⚖️:\n🔗 رابط البوابة: ${getPortalUrl()}\n📱 رقم الدخول: ${c.phone}\n🔐 أدخل كلمة المرور الخاصة بك التي استلمتها من المكتب.`;
+        window.open(`https://wa.me/${formatWaPhone(c.phone)}?text=${encodeURIComponent(m)}`,"_blank");
+      },
+      copyClientLogin(id) {
+        const c = allClients.find(x=>x.id===id); if(!c) return;
+        navigator.clipboard.writeText(`الرابط: ${getPortalUrl()}\nرقم الدخول: ${c.phone}`);
+        showToast("تم نسخ رابط ورقم دخول الموكل");
+      },
+      addToPhoneCalendar(id) {
+        const c = allCases.find(x => x.id === id);
+        if (!c || !c.nextSession) return showToast("لا يوجد تاريخ جلسة محدد لهذه القضية", true);
+        const dt = c.nextSession.replace(/-/g, "");
+        const dObj = new Date(c.nextSession + "T00:00:00");
+        dObj.setDate(dObj.getDate() + 1);
+        const dtNext = `${dObj.getFullYear()}${String(dObj.getMonth()+1).padStart(2,"0")}${String(dObj.getDate()).padStart(2,"0")}`;
+        const title = `جلسة قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
+        const location = `${c.court || ""}${c.circuit ? " - " + c.circuit : ""}`;
+        const desc = `الموكل: ${c.clientName || ""} | الخصم: ${c.opponent || "—"}\nنوع القضية: ${c.caseType || ""}\nآخر تقرير: ${c.notes || "—"}`;
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+        const escIcs = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+        const ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//El-Sabbagh Law Office//AR", "BEGIN:VEVENT",
+          `UID:sabbagh-${c.id}-${dt}@elsabbagh.app`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${dt}`, `DTEND;VALUE=DATE:${dtNext}`,
+          `SUMMARY:${escIcs(title)}`, `LOCATION:${escIcs(location)}`, `DESCRIPTION:${escIcs(desc)}`,
+          "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:تذكير غداً: ${escIcs(title)}`, "END:VALARM",
+          "BEGIN:VALARM", "TRIGGER:PT8H", "ACTION:DISPLAY", `DESCRIPTION:جلسة اليوم: ${escIcs(title)}`, "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `session-${c.caseNumber}-${c.caseYear}.ics`;
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast("تم تجهيز حدث التقويم مع تنبيه قبل الجلسة بيوم");
+      },
+      sendCaseWhatsApp(id) {
+        const c = allCases.find(x=>x.id===id); if(!c||!c.clientPhone) return;
+        const st = Array.isArray(c.stages) ? c.stages : [];
+        const done = st.filter(s=>s.done).map(s=>"✅ "+s.text).join("\n");
+        const todo = st.filter(s=>!s.done).map(s=>"⏳ "+s.text).join("\n");
+        const m = `تقرير متابعة من *${officeSettings.officeName}* ⚖️\nالموكل: أ/ ${c.clientName}\nالقضية: ${c.caseNumber}/${c.caseYear} (${c.court})\nالحالة: ${c.status||'متداولة'} | الإنجاز: ${c.progress||0}%\n📅 الجلسة القادمة: ${c.nextSession||'غير محددة'}\n\n${done ? "*ما تم إنجازه:*\n"+done+"\n\n" : ""}${todo ? "*المتبقي:*\n"+todo+"\n\n" : ""}${c.notes ? "*آخر تقرير:*\n"+c.notes+"\n\n" : ""}لمتابعة ملفك بالكامل: ${getPortalUrl()}`;
+        window.open(`https://wa.me/${formatWaPhone(c.clientPhone)}?text=${encodeURIComponent(m)}`,"_blank");
+      },
       printCaseReport(id) {
         const c = allCases.find(x=>x.id===id); if(!c) return;
         const st = c.stages||[], done = st.filter(s=>s.done), todo = st.filter(s=>!s.done), reps = [...(c.reports||[])].reverse();
@@ -1063,10 +2062,37 @@
         $("printArea").innerHTML = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;"><h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1><div>${esc(officeSettings.lawyerName)} ${officeSettings.phone?' • '+esc(officeSettings.phone):''} ${officeSettings.address?' • '+esc(officeSettings.address):''}</div><h3>تقرير متابعة قضية رسمي رقم ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${getTodayStr()}</h3></div><div class="print-box"><b>الموكل:</b> ${esc(c.clientName)} (${esc(c.clientRole||'موكل')}) | <b>الخصم:</b> ${esc(c.opponent||'—')}<br><b>المحكمة:</b> ${esc(c.court)} ${c.circuit?'- '+esc(c.circuit):''} | <b>الحالة:</b> ${esc(c.status||'متداولة')} | <b>الإنجاز:</b> ${c.progress||0}% | <b>الجلسة القادمة:</b> ${esc(c.nextSession||'—')}</div><div class="print-box"><b>✅ ما تم إنجازه:</b><ul>${done.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>جاري بدء الإجراءات</li>'}</ul><b>⏳ المتبقي في القضية:</b><ul>${todo.map(s=>`<li>${esc(s.text)}</li>`).join("")||'<li>مكتملة</li>'}</ul></div><div class="print-box"><b>📜 سجل التحديثات والقرارات:</b>${reps.map(r=>`<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")||`<p>${esc(c.notes||'لا توجد تقارير مسجلة')}</p>`}</div>${officeSettings.showFeesToClient ? `<div class="print-box"><b>💰 الملخص المالي:</b> إجمالي الأتعاب: ${formatMoney(c.totalFees)} ج.م &nbsp;|&nbsp; المدفوع: ${formatMoney(c.paidFees)} ج.م &nbsp;|&nbsp; المتبقي: ${formatMoney(remain)} ج.م</div>` : ''}`;
         window.print();
       },
-      async toggleTask(id, done) { await updateDoc(doc(db, "tasks", id), { done }); },
-      async deleteTask(id) { await deleteDoc(doc(db, "tasks", id)); showToast("تم الحذف"); },
-      async deleteCase(id) { if(confirm("حذف القضية نهائياً؟")) { await deleteDoc(doc(db, "cases", id)); showToast("تم الحذف"); } },
-      async deleteClient(id) { if(confirm("حذف الموكل؟")) { await deleteDoc(doc(db, "clients", id)); showToast("تم الحذف"); } }
+      async toggleTask(id, done) {
+        if (!canEdit()) return;
+        const t = allTasks.find(x => x.id === id);
+        await updateDoc(doc(db, "tasks", id), { done });
+        if (t) await logActivity("تعديل", done ? "إنجاز مهمة" : "إعادة فتح مهمة", t.title);
+      },
+      async deleteTask(id) {
+        if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
+        const t = allTasks.find(x => x.id === id);
+        await deleteDoc(doc(db, "tasks", id));
+        if (t) await logActivity("حذف", "حذف مهمة", t.title);
+        showToast("تم الحذف");
+      },
+      async deleteCase(id) {
+        if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
+        const c = allCases.find(x => x.id === id);
+        if (confirm("حذف القضية نهائياً؟")) {
+          await deleteDoc(doc(db, "cases", id));
+          if (c) await logActivity("حذف", "حذف قضية", `قضية ${c.caseNumber}/${c.caseYear}`, `الموكل: ${c.clientName}`);
+          showToast("تم الحذف");
+        }
+      },
+      async deleteClient(id) {
+        if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
+        const c = allClients.find(x => x.id === id);
+        if (confirm("حذف الموكل؟")) {
+          await deleteDoc(doc(db, "clients", id));
+          if (c) await logActivity("حذف", "حذف موكل", c.name, `موبايل: ${c.phone}`);
+          showToast("تم الحذف");
+        }
+      }
     };
   </script>
 </body>
