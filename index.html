@@ -53,18 +53,30 @@
     .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 14px; margin-bottom: 18px; border: 1px solid var(--border); }
     .role-btn { border: none; background: transparent; color: var(--muted); padding: 10px 8px; border-radius: 10px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--accent); color: var(--accent-text); }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-left: 44px; }
+    .pass-eye { position: absolute; left: 6px; background: transparent; border: none; color: var(--muted); font-size: 17px; cursor: pointer; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
     #appLockOverlay { position: fixed; inset: 0; background: rgba(7,7,7,0.96); backdrop-filter: blur(18px); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 1500; }
     #appLockOverlay.open { display: flex; }
     .lock-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 360px; text-align: center; box-shadow: var(--shadow); }
     .pin-input { text-align: center; letter-spacing: 10px; font-size: 1.4rem; font-weight: 900; direction: ltr; }
-    header { position: sticky; top: 0; z-index: 60; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge { width: 42px; height: 42px; border-radius: 12px; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
-    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 38px; height: 38px; border-radius: 11px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .role-banner { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 14px; font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    header { position: sticky; top: 0; z-index: 60; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-badge { width: 40px; height: 40px; border-radius: 11px; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand span { font-size: 0.7rem; color: var(--muted); display: block; }
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 10px; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .role-banner { position: sticky; top: 61px; z-index: 55; background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 12px; font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .undo-bar { display: inline-flex; align-items: center; gap: 4px; }
+    .undo-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+    .undo-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    #offlineBanner { display: none; padding: 8px 14px; font-size: 0.78rem; font-weight: 700; text-align: center; border-bottom: 1px solid var(--border); }
+    #offlineBanner.offline { display: block; background: var(--warn-soft); color: var(--warn); }
+    #offlineBanner.online { display: block; background: var(--green-soft); color: var(--green); }
+    .reminder-banner { background: var(--blue-soft); border: 1px solid rgba(56,189,248,0.35); color: var(--text); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; }
+    .reminder-banner.show { display: flex; }
     main { max-width: 820px; margin: 0 auto; padding: 14px; }
     .tab-section { display: none; animation: fadeIn 0.2s ease; }
     .tab-section.active { display: block; }
@@ -79,7 +91,7 @@
     .section-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
     input, select, textarea { width: 100%; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
     input[type="range"] { padding: 0; accent-color: var(--accent); }
     .search-box { margin-bottom: 10px; }
     .pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
@@ -156,10 +168,13 @@
     .staff-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .log-item { background: var(--surface-2); border: 1px solid var(--border); border-right: 3px solid var(--accent); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; font-size: 0.82rem; }
     .log-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; font-size: 0.8rem; }
+    .radio-card { display: flex; align-items: flex-start; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; cursor: pointer; font-size: 0.82rem; }
     .helper-hint { font-size: 0.74rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-90px); background: var(--accent); color: var(--accent-text); padding: 10px 20px; border-radius: 12px; font-weight: 800; font-size: 0.86rem; z-index: 2000; transition: transform 0.25s ease; box-shadow: var(--shadow); border: 1px solid var(--border); max-width: 90%; text-align: center; }
+    #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-110px); background: var(--accent); color: var(--accent-text); padding: 10px 16px; border-radius: 13px; font-weight: 800; font-size: 0.84rem; z-index: 2000; transition: transform 0.25s ease; box-shadow: var(--shadow); border: 1px solid var(--border); max-width: 94%; display: flex; align-items: center; gap: 10px; }
     #toast.show { transform: translateX(-50%) translateY(0); }
     #toast.error { background: var(--red); color: #fff; }
+    .toast-undo-btn { background: var(--accent-text); color: var(--accent); border: none; border-radius: 8px; padding: 4px 10px; font-family: inherit; font-size: 0.78rem; font-weight: 900; cursor: pointer; white-space: nowrap; }
     #printArea { display: none; }
     @media print {
       body * { visibility: hidden !important; }
@@ -170,7 +185,7 @@
   </style>
 </head>
 <body>
-  <div id="toast"></div>
+  <div id="toast"><span id="toastText"></span><button type="button" id="toastUndoBtn" class="toast-undo-btn" style="display:none;" onclick="app.undoLast()">↩️ تراجع</button></div>
   <div id="printArea"></div>
 
   <!-- شاشة قفل التطبيق السريع -->
@@ -214,7 +229,10 @@
         </div>
         <div class="form-group">
           <label>كلمة المرور الخاصة بك</label>
-          <input type="password" id="clLoginPass" required placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+          <div class="pass-wrap">
+            <input type="password" id="clLoginPass" required placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+            <button type="button" class="pass-eye" onclick="uiTogglePass('clLoginPass', this)" title="إظهار / إخفاء">👁️</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary btn-full" id="clLoginBtn">دخول لمتابعة قضاياك</button>
       </form>
@@ -226,7 +244,10 @@
         </div>
         <div class="form-group">
           <label>كلمة المرور</label>
-          <input type="password" id="adLoginPass" required placeholder="أدخل كلمة مرور حسابك" autocomplete="current-password" />
+          <div class="pass-wrap">
+            <input type="password" id="adLoginPass" required placeholder="أدخل كلمة مرور حسابك" autocomplete="current-password" />
+            <button type="button" class="pass-eye" onclick="uiTogglePass('adLoginPass', this)" title="إظهار / إخفاء">👁️</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary btn-full" id="adLoginBtn">دخول لوحة المحامي</button>
       </form>
@@ -269,6 +290,13 @@
       localStorage.setItem("sabbagh_theme", cur === "dark" ? "light" : "dark");
       uiApplyPrefs();
     }
+    function uiTogglePass(inputId, btn) {
+      var inp = document.getElementById(inputId);
+      if (!inp) return;
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "🙈" : "👁️";
+    }
     function uiSwitchRole(role) {
       var err = document.getElementById("loginError");
       if (err) err.textContent = "";
@@ -294,6 +322,9 @@
     });
   </script>
 
+  <!-- شريط حالة الاتصال (أوفلاين / أونلاين) -->
+  <div id="offlineBanner"></div>
+
   <!-- واجهة الإدارة -->
   <div id="adminApp" style="display:none;">
     <header>
@@ -312,11 +343,26 @@
       </div>
     </header>
     <div class="role-banner" id="staffRoleBanner">
-      <span id="staffUserInfo">جاري تحميل الحساب...</span>
-      <span class="badge badge-accent" id="staffRoleBadge">—</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="staffUserInfo">جاري تحميل الحساب...</span>
+        <span class="badge badge-accent" id="staffRoleBadge">—</span>
+      </div>
+      <div class="undo-bar edit-only" id="undoToolbar">
+        <button type="button" class="undo-btn" id="undoBtn" onclick="app.undoLast()" disabled title="تراجع (Ctrl+Z)">↩️ تراجع</button>
+        <button type="button" class="undo-btn" id="redoBtn" onclick="app.redoLast()" disabled title="إعادة (Ctrl+Y)">↪️ إعادة</button>
+        <button type="button" class="undo-btn" id="historyBtn" onclick="app.openHistoryModal()" title="آخر 30 حركة">▾</button>
+      </div>
     </div>
 
     <main>
+      <div id="backupReminderBanner" class="reminder-banner admin-only">
+        <div>💾 <b>تذكير أسبوعي:</b> احتفظ بنسخة احتياطية خارجية لبيانات المكتب على هاتفك أو Drive.</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="app.downloadBackupNow()">📥 تحميل الآن</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.snoozeBackupReminder()">لاحقاً</button>
+        </div>
+      </div>
+
       <section id="tab-agenda" class="tab-section active">
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">إجمالي القضايا</div><div class="stat-value" id="statTotalCases">0</div></div>
@@ -498,7 +544,7 @@
     </div>
   </div>
 
-  <!-- نافذة عرض بيانات الدخول مرة واحدة بعد الإنشاء -->
+  <!-- نافذة عرض بيانات الدخول مرة واحدة -->
   <div class="modal-overlay" id="oneTimeCredModal">
     <div class="modal">
       <div class="modal-head"><h3>🔐 بيانات الدخول الجديدة (تُعرض مرة واحدة)</h3><button class="icon-btn" onclick="app.closeModal('oneTimeCredModal')">✕</button></div>
@@ -564,6 +610,73 @@
     </div>
   </div>
 
+  <!-- نافذة قائمة التراجع والإعادة (آخر 30 حركة) -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal">
+      <div class="modal-head"><h3>↩️ سجل التراجع والإعادة (آخر 30 حركة)</h3><button class="icon-btn" onclick="app.closeModal('historyModal')">✕</button></div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" id="modalUndoBtn" onclick="app.undoLast()">↩️ تراجع عن الأخيرة</button>
+        <button class="btn btn-secondary btn-sm" id="modalRedoBtn" onclick="app.redoLast()">↪️ إعادة الأخيرة</button>
+      </div>
+      <div id="historyListContainer"></div>
+    </div>
+  </div>
+
+  <!-- نافذة سلة المحذوفات الشاملة -->
+  <div class="modal-overlay" id="recycleBinModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🗑️ سلة المحذوفات</h3><button class="icon-btn" onclick="app.closeModal('recycleBinModal')">✕</button></div>
+      <div class="helper-hint" style="margin-bottom:10px;">أي عنصر محذوف يبقى هنا بأمان ويمكن استعادته بضغطة زر. الحذف النهائي متاح لمدير المكتب فقط.</div>
+      <div class="pills" id="binFilterPills">
+        <button class="pill active" data-bin="all">الكل</button>
+        <button class="pill" data-bin="cases">قضايا</button>
+        <button class="pill" data-bin="clients">موكلين</button>
+        <button class="pill" data-bin="tasks">مهام</button>
+        <button class="pill" data-bin="payments">دفعات أتعاب</button>
+      </div>
+      <div id="recycleBinList"></div>
+      <div class="admin-only" style="margin-top:12px;" id="emptyBinWrap">
+        <button class="btn btn-red btn-full btn-sm" onclick="app.emptyRecycleBin()">🧹 تفريغ سلة المحذوفات نهائياً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الاستعادة المتقدمة (معاينة + دمج/استبدال + نقطة أمان) -->
+  <div class="modal-overlay" id="restoreModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📤 استعادة نسخة احتياطية (مع معاينة)</h3><button class="icon-btn" onclick="app.closeModal('restoreModal')">✕</button></div>
+      <div class="setting-block">
+        <h4>١. اختر مصدر النسخة الاحتياطية</h4>
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none;" />
+        <button type="button" class="btn btn-primary btn-full btn-sm" onclick="document.getElementById('restoreFileInput').click()">📁 اختيار ملف (.json) من الجهاز</button>
+        <div class="form-group" style="margin-top:10px;margin-bottom:6px;">
+          <label>أو الصق نص النسخة الاحتياطية مباشرة هنا:</label>
+          <textarea id="restoreJsonText" rows="3" placeholder='{"app":"El-Sabbagh..."}'></textarea>
+        </div>
+        <button type="button" class="btn btn-secondary btn-full btn-sm" onclick="app.previewPastedBackup()">🔍 فحص ومعاينة النص الملصق</button>
+      </div>
+
+      <div id="restorePreviewWrap" style="display:none;">
+        <div class="setting-block">
+          <h4>٢. معاينة محتوى النسخة قبل التطبيق</h4>
+          <div id="restorePreviewSummary" class="cred-box" style="margin-top:0;line-height:1.8;"></div>
+        </div>
+        <div class="setting-block">
+          <h4>٣. طريقة الاستعادة</h4>
+          <label class="radio-card">
+            <input type="radio" name="restoreMode" value="merge" checked />
+            <div><b>🔀 دمج مع الموجود (مُوصى به)</b><div class="helper-hint">يضيف العناصر الجديدة ويحدّث المطابقة بدون مسح أي بيانات حالية لم تكن في النسخة.</div></div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="restoreMode" value="replace" />
+            <div><b>🔁 استبدال كامل للقاعدة</b><div class="helper-hint">يستبدل القضايا والموكلين والمهام الحالية بالكامل بمحتوى النسخة (مع حفظ نقطة أمان تلقائية لوضعك الحالي أولاً).</div></div>
+          </label>
+        </div>
+        <button type="button" class="btn btn-warn btn-full" id="confirmRestoreBtn" onclick="app.executeRestore()">✅ حفظ نقطة أمان تلقائية وتنفيذ الاستعادة</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إدارة فريق المكتب والصلاحيات -->
   <div class="modal-overlay" id="staffModal">
     <div class="modal">
@@ -608,7 +721,7 @@
         <button class="pill active" data-log="all">الكل</button>
         <button class="pill" data-log="إضافة">إضافة</button>
         <button class="pill" data-log="تعديل">تعديل</button>
-        <button class="pill" data-log="حذف">حذف</button>
+        <button class="pill" data-log="حذف">سلة وحذف</button>
         <button class="pill" data-log="أتعاب">أتعاب</button>
         <button class="pill" data-log="أمان">فريق وأمان</button>
       </div>
@@ -632,10 +745,28 @@
       </div>
 
       <div class="setting-block admin-only">
-        <h4>👥 فريق المكتب والصلاحيات وسجل النشاط</h4>
+        <h4>👥 الإدارة وسلة المحذوفات وسجل النشاط</h4>
         <div class="form-grid">
-          <button class="btn btn-primary btn-sm" onclick="app.openStaffModal()">👥 إدارة فريق المكتب</button>
-          <button class="btn btn-secondary btn-sm" onclick="app.openActivityLog()">📋 عرض سجل النشاط</button>
+          <button class="btn btn-primary btn-sm" onclick="app.openStaffModal()">👥 فريق المكتب</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.openActivityLog()">📋 سجل النشاط</button>
+        </div>
+        <button class="btn btn-red btn-full btn-sm" style="margin-top:8px;" onclick="app.openRecycleBin()">🗑️ سلة المحذوفات (<span id="settingsBinCount">0</span>)</button>
+      </div>
+
+      <div class="setting-block">
+        <h4>💾 النسخ الاحتياطي التلقائي والاستعادة المتقدمة</h4>
+        <div class="form-grid">
+          <button class="btn btn-blue btn-sm" id="exportBackupBtn">📥 تحميل نسخة (JSON)</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.copyBackupText()">📋 نسخ كنص</button>
+          <button class="btn btn-green btn-sm" id="exportCsvBtn">📊 تصدير إكسل (CSV)</button>
+          <button class="btn btn-warn btn-sm admin-only" onclick="app.openRestoreModal()">📤 استعادة بمعاينة</button>
+        </div>
+        <div class="admin-only" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.8rem;font-weight:700;">🕒 النسخ التلقائية على الجهاز (آخر 5 نسخ)</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.takeManualAutoSnapshot()">+ حفظ لقطة الآن</button>
+          </div>
+          <div id="autoSnapshotsList"><div class="helper-hint">جاري فحص النسخ المحلية...</div></div>
         </div>
       </div>
 
@@ -689,23 +820,14 @@
       </div>
 
       <div class="setting-block">
-        <h4>💾 النسخ الاحتياطي والتصدير</h4>
-        <div class="form-grid">
-          <button class="btn btn-blue btn-sm" id="exportBackupBtn">📥 تحميل نسخة (JSON)</button>
-          <button class="btn btn-green btn-sm" id="exportCsvBtn">📊 تصدير إكسل (CSV)</button>
-        </div>
-        <div class="admin-only" style="margin-top:8px;">
-          <input type="file" id="restoreFileInput" accept=".json" style="display:none;" />
-          <button class="btn btn-warn btn-full btn-sm" onclick="document.getElementById('restoreFileInput').click()">📤 استعادة نسخة احتياطية</button>
-        </div>
-      </div>
-
-      <div class="setting-block">
         <h4>🔐 أمان حسابي وتسجيل الخروج</h4>
         <div class="form-group">
           <label>تغيير كلمة مرور حسابك الحالي (6+ أحرف/أرقام)</label>
           <div class="input-row">
-            <input type="password" id="newPasswordInput" minlength="6" placeholder="كلمة المرور الجديدة" />
+            <div class="pass-wrap" style="flex:1;">
+              <input type="password" id="newPasswordInput" minlength="6" placeholder="كلمة المرور الجديدة" />
+              <button type="button" class="pass-eye" onclick="uiTogglePass('newPasswordInput', this)" title="إظهار / إخفاء">👁️</button>
+            </div>
             <button class="btn btn-primary btn-sm" id="savePasswordBtn">تغيير</button>
           </div>
         </div>
@@ -721,6 +843,7 @@
       signOut, onAuthStateChanged, updatePassword, setPersistence, inMemoryPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
+      initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
       setDoc, getDoc, getDocs, onSnapshot, query, where, deleteField
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -738,12 +861,22 @@
     const OWNER_EMAIL = "01003768900@m.app";
     const MAX_LOGIN_ATTEMPTS = 5;
     const LOCKOUT_MS = 15 * 60 * 1000;
+    const MAX_HISTORY = 30;
+    const MAX_AUTO_SNAPSHOTS = 5;
 
     const fbApp = initializeApp(firebaseConfig);
     const auth = getAuth(fbApp);
-    const db = getFirestore(fbApp);
 
-    // Secondary Auth instance in memory so Admin can create Client/Staff Auth accounts without signing out
+    // Phase 2: Enable full Offline Persistence (IndexedDB + multi-tab) with safe fallback
+    let db;
+    try {
+      db = initializeFirestore(fbApp, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (_) {
+      db = getFirestore(fbApp);
+    }
+
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryAuth");
     const secondaryAuth = getAuth(secondaryApp);
     setPersistence(secondaryAuth, inMemoryPersistence).catch(() => {});
@@ -777,16 +910,27 @@
       welcomeMsg: "يمكنك متابعة حالة قضاياك، نسبة الإنجاز، ما تم وما هو متبقي، ومواعيد الجلسات لحظة بلحظة.",
       showFeesToClient: true, showOpponentToClient: true
     };
+    try {
+      const cachedSet = JSON.parse(localStorage.getItem("sabbagh_office_settings_cache") || "null");
+      if (cachedSet) officeSettings = { ...officeSettings, ...cachedSet };
+    } catch (_) {}
 
+    let allCasesRaw = [], allClientsRaw = [], allTasksRaw = [];
     let allCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [];
     let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null;
-    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all";
+    let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all", binFilter = "all";
     let unsubscribers = [];
-    let idleTimer = null;
-    let oneTimeCredCache = null;
+    let idleTimer = null, toastTimer = null, autoSnapScheduled = false;
+    let oneTimeCredCache = null, pendingRestoreData = null;
+
+    // Undo / Redo Stacks (last 30 operations)
+    let undoStack = [];
+    let redoStack = [];
+    let historyBusy = false;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const cloneObj = (o) => JSON.parse(JSON.stringify(o));
     const normPhone = (p) => {
       let s = String(p || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
       if (s.startsWith("0020")) s = s.slice(3);
@@ -807,6 +951,7 @@
     const getTodayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatMoney = (n) => Number(n || 0).toLocaleString("ar-EG");
     const getPortalUrl = () => location.origin + location.pathname + "?portal=client";
+    const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) : "—";
 
     const canEdit = () => !!(currentStaff && (currentStaff.role === "admin" || currentStaff.role === "editor"));
     const canAdmin = () => !!(currentStaff && currentStaff.role === "admin");
@@ -816,11 +961,262 @@
       unsubscribers = [];
     }
 
-    function showToast(msg, isError = false) {
-      const t = $("toast"); t.textContent = msg;
+    function showToast(msg, isError = false, allowUndo = false) {
+      const t = $("toast");
+      $("toastText").textContent = msg;
+      $("toastUndoBtn").style.display = (allowUndo && !isError && undoStack.length > 0 && canEdit()) ? "inline-flex" : "none";
       t.className = isError ? "show error" : "show";
-      setTimeout(() => { t.className = ""; }, 2800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = ""; }, allowUndo ? 5000 : 2800);
     }
+
+    // --- Network Status Banner (Offline Mode UI) ---
+    let onlineBannerTimer = null;
+    function updateNetworkUI(justReconnected = false) {
+      const b = $("offlineBanner");
+      if (!b) return;
+      if (!navigator.onLine) {
+        if (onlineBannerTimer) clearTimeout(onlineBannerTimer);
+        b.className = "offline";
+        b.textContent = "🟠 وضع بدون نت — التعديلات تُحفظ محلياً على جهازك وتتزامن تلقائياً فور عودة الشبكة";
+      } else if (justReconnected) {
+        b.className = "online";
+        b.textContent = "🟢 عاد الاتصال بالإنترنت — جاري مزامنة بياناتك مع السحابة";
+        if (onlineBannerTimer) clearTimeout(onlineBannerTimer);
+        onlineBannerTimer = setTimeout(() => { b.className = ""; b.textContent = ""; }, 3500);
+      } else {
+        b.className = "";
+        b.textContent = "";
+      }
+    }
+    window.addEventListener("offline", () => updateNetworkUI(false));
+    window.addEventListener("online", () => updateNetworkUI(true));
+    updateNetworkUI(false);
+
+    // --- IndexedDB Storage for Auto-Snapshots (Last 5 + Pre-restore safety points) ---
+    const SNAP_DB_NAME = "sabbagh_auto_backups_v1";
+    const SNAP_STORE = "snapshots";
+
+    function openSnapDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(SNAP_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(SNAP_STORE)) {
+            idb.createObjectStore(SNAP_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSnapshotToDevice(label, type = "auto") {
+      const payload = buildFullBackupObject();
+      const record = {
+        id: `${type}_${Date.now()}`,
+        type,
+        day: getTodayStr(),
+        label,
+        createdAt: new Date().toISOString(),
+        counts: {
+          cases: payload.cases.length,
+          clients: payload.clients.length,
+          tasks: payload.tasks.length
+        },
+        payload
+      };
+      try {
+        const idb = await openSnapDB();
+        await new Promise((resolve, reject) => {
+          const tx = idb.transaction(SNAP_STORE, "readwrite");
+          tx.objectStore(SNAP_STORE).put(record);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        // Prune to keep last MAX_AUTO_SNAPSHOTS auto snapshots + last 3 pre-restore points
+        const all = await listDeviceSnapshots();
+        const autos = all.filter(x => x.type !== "pre-restore");
+        const preRes = all.filter(x => x.type === "pre-restore");
+        const toDelete = [...autos.slice(MAX_AUTO_SNAPSHOTS), ...preRes.slice(3)];
+        if (toDelete.length) {
+          await new Promise((resolve, reject) => {
+            const tx = idb.transaction(SNAP_STORE, "readwrite");
+            const store = tx.objectStore(SNAP_STORE);
+            toDelete.forEach(item => store.delete(item.id));
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+        return record;
+      } catch (err) {
+        // Fallback to localStorage for small datasets
+        try {
+          const list = JSON.parse(localStorage.getItem("sabbagh_snaps_fallback") || "[]");
+          list.unshift(record);
+          localStorage.setItem("sabbagh_snaps_fallback", JSON.stringify(list.slice(0, 3)));
+          return record;
+        } catch (err2) {
+          showToast("⚠️ فشل حفظ النسخة الاحتياطية التلقائية على الجهاز (المساحة ممتلئة)", true);
+          return null;
+        }
+      }
+    }
+
+    async function listDeviceSnapshots() {
+      try {
+        const idb = await openSnapDB();
+        const items = await new Promise((resolve, reject) => {
+          const tx = idb.transaction(SNAP_STORE, "readonly");
+          const req = tx.objectStore(SNAP_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        return items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      } catch (_) {
+        try { return JSON.parse(localStorage.getItem("sabbagh_snaps_fallback") || "[]"); }
+        catch (__) { return []; }
+      }
+    }
+
+    async function getDeviceSnapshotById(id) {
+      const list = await listDeviceSnapshots();
+      return list.find(x => x.id === id) || null;
+    }
+
+    async function maybeRunDailyAutoSnapshot() {
+      if (!canAdmin() || autoSnapScheduled) return;
+      autoSnapScheduled = true;
+      setTimeout(async () => {
+        if (!canAdmin()) return;
+        const today = getTodayStr();
+        const lastDay = localStorage.getItem("sabbagh_last_auto_snap_day");
+        if (lastDay !== today && (allCasesRaw.length || allClientsRaw.length || allTasksRaw.length)) {
+          const saved = await saveSnapshotToDevice(`نسخة تلقائية يومية (${today})`, "auto");
+          if (saved) localStorage.setItem("sabbagh_last_auto_snap_day", today);
+        }
+        checkWeeklyBackupReminder();
+      }, 3000);
+    }
+
+    function checkWeeklyBackupReminder() {
+      const b = $("backupReminderBanner");
+      if (!b || !canAdmin()) return;
+      const snoozeDay = localStorage.getItem("sabbagh_backup_snooze_day");
+      if (snoozeDay === getTodayStr()) { b.classList.remove("show"); return; }
+      const lastManual = Number(localStorage.getItem("sabbagh_last_manual_backup_ts") || 0);
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      const hasData = (allCasesRaw.length + allClientsRaw.length) > 0;
+      if (hasData && (!lastManual || (Date.now() - lastManual) > sevenDays)) {
+        b.classList.add("show");
+      } else {
+        b.classList.remove("show");
+      }
+    }
+
+    function buildFullBackupObject() {
+      const safeClients = allClientsRaw.map(({ password, ...rest }) => rest);
+      return {
+        app: "El-Sabbagh v4 (Offline & Safety)",
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        officeSettings,
+        cases: allCasesRaw,
+        clients: safeClients,
+        tasks: allTasksRaw,
+        activity_logs: allLogs
+      };
+    }
+
+    async function renderAutoSnapshotsList() {
+      const box = $("autoSnapshotsList");
+      if (!box) return;
+      const list = await listDeviceSnapshots();
+      if (!list.length) {
+        box.innerHTML = `<div class="helper-hint">لا توجد نسخ تلقائية محفوظة على هذا الجهاز بعد — اضغط «حفظ لقطة الآن» أو ستُحفظ تلقائياً يومياً.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(s => `
+        <div class="staff-row" style="margin-bottom:6px;">
+          <div class="staff-row-top" style="margin-bottom:4px;">
+            <div>
+              <b style="font-size:0.82rem;">${s.type === "pre-restore" ? "🛡️ " : "🕒 "}${esc(s.label)}</b>
+              <div class="helper-hint" style="margin:0;">${esc(fmtDateTime(s.createdAt))} • قضايا: ${s.counts?.cases ?? 0} | موكلين: ${s.counts?.clients ?? 0} | مهام: ${s.counts?.tasks ?? 0}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button type="button" class="btn btn-warn btn-sm" onclick="app.previewAutoSnapshot('${esc(s.id)}')">👁️ معاينة واستعادة</button>
+            <button type="button" class="btn btn-blue btn-sm" onclick="app.downloadAutoSnapshot('${esc(s.id)}')">📥 تنزيل</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- Undo / Redo Engine ---
+    function syncUndoUI() {
+      const uBtn = $("undoBtn"), rBtn = $("redoBtn"), hBtn = $("historyBtn");
+      const mU = $("modalUndoBtn"), mR = $("modalRedoBtn");
+      if (uBtn) {
+        uBtn.disabled = historyBusy || undoStack.length === 0;
+        uBtn.textContent = undoStack.length ? `↩️ تراجع (${undoStack.length})` : "↩️ تراجع";
+      }
+      if (rBtn) {
+        rBtn.disabled = historyBusy || redoStack.length === 0;
+        rBtn.textContent = redoStack.length ? `↪️ إعادة (${redoStack.length})` : "↪️ إعادة";
+      }
+      if (hBtn) hBtn.textContent = `▾`;
+      if (mU) mU.disabled = historyBusy || undoStack.length === 0;
+      if (mR) mR.disabled = historyBusy || redoStack.length === 0;
+      if ($("historyModal")?.classList.contains("open")) renderHistoryModalList();
+    }
+
+    function pushHistory(label, undoFn, redoFn) {
+      if (!canEdit()) return;
+      const nowTime = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      undoStack.push({ label, time: nowTime, undoFn, redoFn });
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack = [];
+      syncUndoUI();
+    }
+
+    function renderHistoryModalList() {
+      const box = $("historyListContainer");
+      if (!box) return;
+      if (!undoStack.length && !redoStack.length) {
+        box.innerHTML = `<div class="empty-state">لم يتم تسجيل حركات في هذه الجلسة بعد.</div>`;
+        return;
+      }
+      let html = "";
+      if (redoStack.length) {
+        html += `<div style="font-size:0.78rem;font-weight:800;color:var(--muted);margin-bottom:6px;">↪️ متاح للإعادة (${redoStack.length}):</div>`;
+        html += [...redoStack].reverse().map(item => `
+          <div class="log-item" style="border-right-color:var(--warn);opacity:0.85;">
+            <div class="log-meta"><span class="badge badge-warn">تم التراجع عنه</span><span>🕒 ${esc(item.time)}</span></div>
+            <div><b>${esc(item.label)}</b></div>
+          </div>`).join("");
+      }
+      if (undoStack.length) {
+        html += `<div style="font-size:0.78rem;font-weight:800;color:var(--muted);margin:10px 0 6px;">↩️ متاح للتراجع (${undoStack.length}):</div>`;
+        html += [...undoStack].reverse().map((item, idx) => `
+          <div class="log-item" style="border-right-color:var(--green);">
+            <div class="log-meta"><span class="badge badge-green">${idx === 0 ? "آخر حركة" : "منفّذة"}</span><span>🕒 ${esc(item.time)}</span></div>
+            <div><b>${esc(item.label)}</b></div>
+          </div>`).join("");
+      }
+      box.innerHTML = html;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!canEdit()) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        e.preventDefault(); window.app.undoLast();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+        e.preventDefault(); window.app.redoLast();
+      }
+    });
 
     async function hashString(str) {
       if (window.crypto && crypto.subtle) {
@@ -832,7 +1228,7 @@
       return "fb_" + Math.abs(h).toString(16);
     }
 
-    // --- Login Rate Limiter (5 failed attempts -> 15 min lockout) ---
+    // --- Login Rate Limiter ---
     function getLoginGuard() {
       try { return JSON.parse(localStorage.getItem("sabbagh_login_guard") || '{"attempts":0,"lockedUntil":0}'); }
       catch (_) { return { attempts: 0, lockedUntil: 0 }; }
@@ -843,22 +1239,16 @@
       const now = Date.now();
       if (g.lockedUntil && now < g.lockedUntil) {
         const remSec = Math.ceil((g.lockedUntil - now) / 1000);
-        const mins = Math.floor(remSec / 60);
-        const secs = remSec % 60;
-        return `تم قفل محاولات الدخول مؤقتاً للحماية بعد 5 محاولات خاطئة. حاول مرة أخرى بعد ${mins} دقيقة و ${secs} ثانية.`;
+        return `تم قفل محاولات الدخول مؤقتاً للحماية بعد 5 محاولات خاطئة. حاول مرة أخرى بعد ${Math.floor(remSec / 60)} دقيقة و ${remSec % 60} ثانية.`;
       }
-      if (g.lockedUntil && now >= g.lockedUntil) {
-        setLoginGuard({ attempts: 0, lockedUntil: 0 });
-      }
+      if (g.lockedUntil && now >= g.lockedUntil) setLoginGuard({ attempts: 0, lockedUntil: 0 });
       return null;
     }
     function recordFailedLogin() {
       const g = getLoginGuard();
       g.attempts = (g.attempts || 0) + 1;
       if (g.attempts >= MAX_LOGIN_ATTEMPTS) {
-        g.lockedUntil = Date.now() + LOCKOUT_MS;
-        g.attempts = 0;
-        setLoginGuard(g);
+        g.lockedUntil = Date.now() + LOCKOUT_MS; g.attempts = 0; setLoginGuard(g);
         return "تم تجاوز 5 محاولات دخول خاطئة. تم قفل الدخول مؤقتاً لمدة 15 دقيقة لحماية الحساب.";
       }
       setLoginGuard(g);
@@ -878,7 +1268,7 @@
       } catch (_) {}
     }
 
-    // --- App Quick Lock (PIN + Biometrics) ---
+    // --- App Quick Lock ---
     function isPinEnabled() { return !!localStorage.getItem("sabbagh_pin_hash"); }
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
@@ -904,13 +1294,10 @@
       const pin = $("unlockPinInput").value.trim();
       const hashed = await hashString(pin);
       if (hashed === localStorage.getItem("sabbagh_pin_hash")) {
-        $("unlockPinInput").value = "";
-        $("unlockPinError").textContent = "";
-        $("appLockOverlay").classList.remove("open");
-        resetIdleTimer();
+        $("unlockPinInput").value = ""; $("unlockPinError").textContent = "";
+        $("appLockOverlay").classList.remove("open"); resetIdleTimer();
       } else {
-        $("unlockPinError").textContent = "رمز القفل غير صحيح";
-        $("unlockPinInput").value = "";
+        $("unlockPinError").textContent = "رمز القفل غير صحيح"; $("unlockPinInput").value = "";
       }
     });
 
@@ -928,6 +1315,7 @@
     function applyOfficeSettingsUI() {
       document.title = officeSettings.officeName;
       localStorage.setItem("sabbagh_office_name", officeSettings.officeName);
+      localStorage.setItem("sabbagh_office_settings_cache", JSON.stringify(officeSettings));
       $("loginOfficeName").textContent = officeSettings.officeName;
       $("adminOfficeTitle").textContent = officeSettings.officeName;
       $("clientOfficeTitle").textContent = officeSettings.officeName;
@@ -941,27 +1329,51 @@
       const qb = $("adminQuickBar");
       if (qb) qb.style.display = isEd ? "grid" : "none";
       if (currentStaff) {
-        $("staffUserInfo").textContent = `👤 ${currentStaff.name || currentStaff.phone} (${currentStaff.phone || currentStaff.email})`;
+        $("staffUserInfo").textContent = `👤 ${currentStaff.name || currentStaff.phone}`;
         $("staffRoleBadge").textContent = ROLE_LABELS[currentStaff.role] || currentStaff.role;
         $("staffRoleBadge").className = "badge " + (isAd ? "badge-green" : isEd ? "badge-blue" : "badge-warn");
       }
       syncPinUI();
+      syncUndoUI();
     }
 
     function populateStaffDropdowns() {
       const activeList = allStaff.filter(u => u.active !== false);
       const opts = `<option value="">— عام للمكتب / غير محدد —</option>` +
         activeList.map(u => `<option value="${esc(u.uid)}">${esc(u.name || u.phone)} (${esc(ROLE_LABELS[u.role] || u.role)})</option>`).join("");
-      const cSel = $("caseAssignedTo");
-      const tSel = $("taskAssignedTo");
+      const cSel = $("caseAssignedTo"), tSel = $("taskAssignedTo");
       if (cSel) { const v = cSel.value; cSel.innerHTML = opts; if (v) cSel.value = v; }
       if (tSel) { const v = tSel.value; tSel.innerHTML = opts; if (v) tSel.value = v; }
+    }
+
+    function getDeletedItemsSummary() {
+      const dCases = allCasesRaw.filter(c => c.deleted);
+      const dClients = allClientsRaw.filter(c => c.deleted);
+      const dTasks = allTasksRaw.filter(t => t.deleted);
+      const dPayments = [];
+      allCasesRaw.forEach(c => {
+        (c.payments || []).forEach((p, idx) => {
+          if (p && p.deleted) {
+            dPayments.push({ caseId: c.id, caseNumber: c.caseNumber, caseYear: c.caseYear, clientName: c.clientName, payIdx: idx, ...p });
+          }
+        });
+      });
+      return { dCases, dClients, dTasks, dPayments, total: dCases.length + dClients.length + dTasks.length + dPayments.length };
+    }
+
+    function syncBinCountUI() {
+      const sum = getDeletedItemsSummary();
+      const el = $("settingsBinCount");
+      if (el) el.textContent = sum.total;
+      if ($("recycleBinModal")?.classList.contains("open")) renderRecycleBin();
     }
 
     function showLoginScreen(errMsg = "") {
       clearListeners();
       currentUser = null; currentStaff = null; currentClient = null;
+      allCasesRaw = []; allClientsRaw = []; allTasksRaw = [];
       allCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = [];
+      undoStack = []; redoStack = []; autoSnapScheduled = false;
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "none";
       $("appLockOverlay").classList.remove("open");
@@ -970,14 +1382,11 @@
       if (errMsg) $("loginError").textContent = errMsg;
     }
 
-    // --- Auth State Listener (Single Source of Truth) ---
+    // --- Auth State Listener ---
     $("authCheckingHint").textContent = "جاري التحقق من حالة الجلسة...";
     onAuthStateChanged(auth, async (user) => {
       clearListeners();
-      if (!user) {
-        showLoginScreen();
-        return;
-      }
+      if (!user) { showLoginScreen(); return; }
       currentUser = user;
       const email = String(user.email || "").toLowerCase();
 
@@ -986,34 +1395,44 @@
         return;
       }
 
-      // Staff authentication verification
       try {
         const isOwner = email === OWNER_EMAIL;
         const userRef = doc(db, "users", user.uid);
-        let snap = await getDoc(userRef);
+        let snap = null;
+        try { snap = await getDoc(userRef); } catch (_) {}
 
-        if (isOwner && !snap.exists()) {
-          const ownerDoc = {
-            uid: user.uid,
-            name: "مدير المكتب",
-            phone: "01003768900",
-            email: OWNER_EMAIL,
-            role: "admin",
-            active: true,
-            isOwner: true,
-            createdAt: new Date().toISOString()
-          };
-          await setDoc(userRef, ownerDoc);
-          currentStaff = ownerDoc;
-        } else if (isOwner && snap.exists()) {
-          currentStaff = { uid: user.uid, ...snap.data(), role: "admin", active: true, isOwner: true };
-        } else {
-          if (!snap.exists() || snap.data().active !== true) {
-            await signOut(auth);
-            showLoginScreen("هذا الحساب غير مفعّل أو تم إيقافه من قِبل مدير المكتب.");
-            return;
+        if (isOwner) {
+          if (snap && snap.exists()) {
+            currentStaff = { uid: user.uid, ...snap.data(), role: "admin", active: true, isOwner: true };
+          } else {
+            const ownerDoc = {
+              uid: user.uid, name: "مدير المكتب", phone: "01003768900", email: OWNER_EMAIL,
+              role: "admin", active: true, isOwner: true, createdAt: new Date().toISOString()
+            };
+            try { await setDoc(userRef, ownerDoc); } catch (_) {}
+            currentStaff = ownerDoc;
           }
-          currentStaff = { uid: user.uid, ...snap.data(), isOwner: false };
+          localStorage.setItem("sabbagh_staff_cache_" + user.uid, JSON.stringify(currentStaff));
+        } else {
+          if (snap && snap.exists()) {
+            if (snap.data().active !== true) {
+              await signOut(auth);
+              showLoginScreen("هذا الحساب غير مفعّل أو تم إيقافه من قِبل مدير المكتب.");
+              return;
+            }
+            currentStaff = { uid: user.uid, ...snap.data(), isOwner: false };
+            localStorage.setItem("sabbagh_staff_cache_" + user.uid, JSON.stringify(currentStaff));
+          } else {
+            // Offline fallback for already-verified staff
+            const cached = JSON.parse(localStorage.getItem("sabbagh_staff_cache_" + user.uid) || "null");
+            if (cached && cached.active === true && !navigator.onLine) {
+              currentStaff = cached;
+            } else {
+              await signOut(auth);
+              showLoginScreen("هذا الحساب غير مفعّل أو تم إيقافه من قِبل مدير المكتب.");
+              return;
+            }
+          }
         }
 
         clearLoginGuard();
@@ -1024,60 +1443,44 @@
       }
     });
 
-    // --- Admin / Staff Login Submit ---
+    // --- Login Handlers ---
     $("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const lockMsg = checkLoginLockout();
       if (lockMsg) { $("loginError").textContent = lockMsg; return; }
-
       const email = toStaffAuthEmail($("adLoginPhone").value);
       const pass = $("adLoginPass").value;
       if (!email || !pass) { $("loginError").textContent = "أدخل رقم التليفون وكلمة المرور."; return; }
-
-      $("adLoginBtn").disabled = true;
-      $("adLoginBtn").textContent = "جاري التحقق الآمن...";
-      $("loginError").textContent = "";
+      $("adLoginBtn").disabled = true; $("adLoginBtn").textContent = "جاري التحقق الآمن..."; $("loginError").textContent = "";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
         $("adLoginPass").value = "";
       } catch (err) {
-        if (err.code === "auth/too-many-requests") {
-          $("loginError").textContent = "تم حظر المحاولات مؤقتاً من الخادم لكثرة المحاولات الخاطئة. انتظر قليلاً ثم أعد المحاولة.";
-        } else {
-          $("loginError").textContent = recordFailedLogin();
-        }
+        if (err.code === "auth/network-request-failed") $("loginError").textContent = "تسجيل الدخول لأول مرة يتطلب اتصالاً بالإنترنت.";
+        else if (err.code === "auth/too-many-requests") $("loginError").textContent = "تم حظر المحاولات مؤقتاً من الخادم لكثرة المحاولات الخاطئة. انتظر قليلاً ثم أعد المحاولة.";
+        else $("loginError").textContent = recordFailedLogin();
       } finally {
-        $("adLoginBtn").disabled = false;
-        $("adLoginBtn").textContent = "دخول لوحة المحامي";
+        $("adLoginBtn").disabled = false; $("adLoginBtn").textContent = "دخول لوحة المحامي";
       }
     });
 
-    // --- Client Login Submit ---
     $("clientLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const lockMsg = checkLoginLockout();
       if (lockMsg) { $("loginError").textContent = lockMsg; return; }
-
       const email = toClientAuthEmail($("clLoginPhone").value);
       const pass = $("clLoginPass").value;
       if (!email || !pass) { $("loginError").textContent = "أدخل رقم التليفون وكلمة المرور."; return; }
-
-      $("clLoginBtn").disabled = true;
-      $("clLoginBtn").textContent = "جاري التحقق الآمن...";
-      $("loginError").textContent = "";
+      $("clLoginBtn").disabled = true; $("clLoginBtn").textContent = "جاري التحقق الآمن..."; $("loginError").textContent = "";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-        $("clLoginPass").value = "";
-        clearLoginGuard();
+        $("clLoginPass").value = ""; clearLoginGuard();
       } catch (err) {
-        if (err.code === "auth/too-many-requests") {
-          $("loginError").textContent = "تم حظر المحاولات مؤقتاً لكثرة المحاولات الخاطئة. انتظر قليلاً ثم حاول مجدداً.";
-        } else {
-          $("loginError").textContent = recordFailedLogin();
-        }
+        if (err.code === "auth/network-request-failed") $("loginError").textContent = "تسجيل الدخول يتطلب اتصالاً بالإنترنت.";
+        else if (err.code === "auth/too-many-requests") $("loginError").textContent = "تم حظر المحاولات مؤقتاً من الخادم لكثرة المحاولات الخاطئة.";
+        else $("loginError").textContent = recordFailedLogin();
       } finally {
-        $("clLoginBtn").disabled = false;
-        $("clLoginBtn").textContent = "دخول لمتابعة قضاياك";
+        $("clLoginBtn").disabled = false; $("clLoginBtn").textContent = "دخول لمتابعة قضاياك";
       }
     });
 
@@ -1086,8 +1489,10 @@
       $("clientApp").style.display = "none";
       $("adminApp").style.display = "block";
       $("authCheckingHint").textContent = "";
+      applyOfficeSettingsUI();
       applyRoleVisibility();
       resetIdleTimer();
+      updateNetworkUI(false);
 
       unsubscribers.push(onSnapshot(doc(db, "settings", "office"), (snap) => {
         if (snap.exists()) officeSettings = { ...officeSettings, ...snap.data() };
@@ -1101,36 +1506,32 @@
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "cases"), (snap) => {
-        allCases = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(c => !c.deleted)
-          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        allCasesRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        allCases = allCasesRaw.filter(c => !c.deleted);
         renderAdminAll();
+        syncBinCountUI();
+        maybeRunDailyAutoSnapshot();
         if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId);
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "clients"), (snap) => {
-        allClients = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(c => !c.deleted)
-          .sort((a,b) => (a.name||"").localeCompare(b.name||"", "ar"));
+        allClientsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.name||"").localeCompare(b.name||"", "ar"));
+        allClients = allClientsRaw.filter(c => !c.deleted);
         $("clientsDatalist").innerHTML = allClients.map(c => `<option value="${esc(c.name)}"></option>`).join("");
         renderAdminAll();
+        syncBinCountUI();
+        maybeRunDailyAutoSnapshot();
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "tasks"), (snap) => {
-        allTasks = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(t => !t.deleted)
-          .sort((a,b) => Number(a.done)-Number(b.done) || (a.dueDate||"9999").localeCompare(b.dueDate||"9999"));
+        allTasksRaw = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => Number(a.done)-Number(b.done) || (a.dueDate||"9999").localeCompare(b.dueDate||"9999"));
+        allTasks = allTasksRaw.filter(t => !t.deleted);
         renderAdminAll();
+        syncBinCountUI();
       }));
 
       unsubscribers.push(onSnapshot(collection(db, "activity_logs"), (snap) => {
-        allLogs = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""))
-          .slice(0, 120);
+        allLogs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||"")).slice(0, 150);
         if ($("activityLogModal").classList.contains("open")) renderActivityLogs();
       }));
     }
@@ -1140,16 +1541,15 @@
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "block";
       $("authCheckingHint").textContent = "";
+      applyOfficeSettingsUI();
 
       const clientEmail = String(user.email || "").toLowerCase();
 
       unsubscribers.push(onSnapshot(doc(db, "settings", "office"), (snap) => {
         if (snap.exists()) officeSettings = { ...officeSettings, ...snap.data() };
-        applyOfficeSettingsUI();
-        renderClientPortal();
+        applyOfficeSettingsUI(); renderClientPortal();
       }));
 
-      // Strict query matching Firestore Rules: client can ONLY read their own document
       const qClient = query(collection(db, "clients"), where("authEmail", "==", clientEmail));
       unsubscribers.push(onSnapshot(qClient, (snap) => {
         const activeDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d.deleted);
@@ -1157,13 +1557,9 @@
         renderClientPortal();
       }));
 
-      // Strict query matching Firestore Rules: client can ONLY read cases linked to their authEmail
       const qCases = query(collection(db, "cases"), where("clientAuthEmail", "==", clientEmail));
       unsubscribers.push(onSnapshot(qCases, (snap) => {
-        allCases = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(c => !c.deleted)
-          .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        allCases = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => !c.deleted).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
         renderClientPortal();
       }));
     }
@@ -1245,8 +1641,7 @@
     }
 
     function renderAgenda() {
-      const today = getTodayStr();
-      const isEd = canEdit();
+      const today = getTodayStr(), isEd = canEdit();
       const list = allCases
         .filter(c => c.nextSession && c.status !== "منتهية")
         .filter(c => agendaOwnerFilter === "all" || (currentStaff && c.assignedToUid === currentStaff.uid))
@@ -1302,7 +1697,7 @@
               ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openDecisionModal('${c.id}')">📝 قرار</button>` : ''}
               ${c.nextSession ? `<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${c.id}')">📅 للتقويم</button>` : ''}
               ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">✏️</button>` : ''}
-              ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')">🗑️</button>` : ''}
+              ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteCase('${c.id}')" title="نقل لسلة المحذوفات">🗑️</button>` : ''}
             </div>
           </div>`;
       }).join("");
@@ -1323,7 +1718,7 @@
             <button class="btn btn-secondary btn-sm" onclick="app.copyClientLogin('${c.id}')">📋 نسخ الرابط</button>
             ${c.phone ? `<a class="btn btn-blue btn-sm" href="tel:${normPhone(c.phone)}">📞</a>` : ''}
             ${isEd ? `<button class="btn btn-secondary btn-sm" onclick="app.openClientModal('${c.id}')">✏️</button>` : ''}
-            ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteClient('${c.id}')">🗑️</button>` : ''}
+            ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteClient('${c.id}')" title="نقل لسلة المحذوفات">🗑️</button>` : ''}
           </div>
         </div>`).join("");
     }
@@ -1346,12 +1741,12 @@
               <div style="font-size:0.74rem;color:var(--muted);">${t.priority==='عاجل'?'🔴 عاجل • ':''}${t.dueDate?'📅 '+esc(t.dueDate):''} ${t.assignedToName?'• 👨‍⚖️ '+esc(t.assignedToName):''} ${t.caseRef?'• 📂 '+esc(t.caseRef):''}</div>
             </div>
           </div>
-          ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteTask('${t.id}')">✕</button>` : ''}
+          ${isAd ? `<button class="btn btn-red btn-sm" onclick="app.deleteTask('${t.id}')" title="نقل لسلة المحذوفات">🗑️</button>` : ''}
         </div>`).join("");
     }
 
     function renderFees() {
-      const isEd = canEdit();
+      const isEd = canEdit(), isAd = canAdmin();
       const list = allCases.filter(c => {
         const total = Number(c.totalFees||0), paid = Number(c.paidFees||0), remain = Math.max(0, total - paid);
         return feesFilter === "remaining" ? remain > 0 : feesFilter === "paid" ? (total > 0 && remain === 0) : (total > 0 || paid > 0 || Number(c.expenses||0) > 0);
@@ -1359,13 +1754,77 @@
       if (!list.length) { $("feesList").innerHTML = `<div class="empty-state">لا توجد حسابات أتعاب في هذا القسم.</div>`; return; }
       $("feesList").innerHTML = list.map(c => {
         const remain = Math.max(0, Number(c.totalFees||0) - Number(c.paidFees||0));
+        const activePays = (c.payments || []).map((p, idx) => ({ ...p, _idx: idx })).filter(p => !p.deleted);
         return `
           <div class="card">
             <div class="card-top"><div><h3 class="card-title">${esc(c.clientName)}</h3><div class="card-sub">قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.court)}</div></div><span class="badge ${remain===0?'badge-green':'badge-red'}">${remain===0?'خالص ✅':'متبقي '+formatMoney(remain)+' ج.م'}</span></div>
-            <div class="meta-grid"><div class="meta-item"><span>الإجمالي</span><b>${formatMoney(c.totalFees)} ج.م</b></div><div class="meta-item"><span>المدفوع</span><b class="val-green">${formatMoney(c.paidFees)} ج.م</b></div><div class="meta-item"><span>مصروفات</span><b class="val-warn">${formatMoney(c.expenses)} ج.م</b></div><div class="meta-item"><span>الدفعات</span><b>${(c.payments||[]).length} دفعة</b></div></div>
+            <div class="meta-grid"><div class="meta-item"><span>الإجمالي</span><b>${formatMoney(c.totalFees)} ج.م</b></div><div class="meta-item"><span>المدفوع</span><b class="val-green">${formatMoney(c.paidFees)} ج.م</b></div><div class="meta-item"><span>مصروفات</span><b class="val-warn">${formatMoney(c.expenses)} ج.م</b></div><div class="meta-item"><span>الدفعات</span><b>${activePays.length} دفعة</b></div></div>
+            ${activePays.length ? `
+              <div style="margin-top:6px;">
+                ${activePays.slice(-5).reverse().map(p => `
+                  <div class="pay-row">
+                    <div><b>${formatMoney(p.amount)} ج.م</b> <span style="color:var(--muted);">• ${esc(p.date||'')} ${p.note ? '— '+esc(p.note) : ''}</span></div>
+                    ${isAd ? `<button class="btn btn-red btn-sm" style="padding:3px 7px;font-size:0.72rem;" onclick="app.deletePayment('${c.id}', ${p._idx})" title="نقل الدفعة للسلة">🗑️</button>` : ''}
+                  </div>`).join("")}
+              </div>` : ''}
             ${isEd ? `<div class="card-actions"><button class="btn btn-primary btn-sm" onclick="app.openPaymentModal('${c.id}')">💵 + دفعة</button><button class="btn btn-secondary btn-sm" onclick="app.openCaseModal('${c.id}')">تعديل</button></div>` : ''}
           </div>`;
       }).join("");
+    }
+
+    function renderRecycleBin() {
+      const sum = getDeletedItemsSummary();
+      const box = $("recycleBinList");
+      const emptyBtnWrap = $("emptyBinWrap");
+      if (emptyBtnWrap) emptyBtnWrap.style.display = (canAdmin() && sum.total > 0) ? "block" : "none";
+
+      const items = [];
+      if (binFilter === "all" || binFilter === "cases") {
+        sum.dCases.forEach(c => items.push({
+          kind: "case", badge: "قضية", title: `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`,
+          sub: `${c.court || ""}`, deletedAt: c.deletedAt, deletedBy: c.deletedBy, id: c.id
+        }));
+      }
+      if (binFilter === "all" || binFilter === "clients") {
+        sum.dClients.forEach(c => items.push({
+          kind: "client", badge: "موكل", title: `👤 ${c.name}`,
+          sub: `📱 ${c.phone || "—"}`, deletedAt: c.deletedAt, deletedBy: c.deletedBy, id: c.id
+        }));
+      }
+      if (binFilter === "all" || binFilter === "tasks") {
+        sum.dTasks.forEach(t => items.push({
+          kind: "task", badge: "مهمة", title: `✅ ${t.title}`,
+          sub: t.dueDate ? `📅 ${t.dueDate}` : "", deletedAt: t.deletedAt, deletedBy: t.deletedBy, id: t.id
+        }));
+      }
+      if (binFilter === "all" || binFilter === "payments") {
+        sum.dPayments.forEach(p => items.push({
+          kind: "payment", badge: "دفعة أتعاب", title: `💵 ${formatMoney(p.amount)} ج.م — ${p.clientName}`,
+          sub: `قضية ${p.caseNumber}/${p.caseYear} ${p.note ? "• " + p.note : ""}`, deletedAt: p.deletedAt, deletedBy: p.deletedBy, id: p.caseId, payIdx: p.payIdx
+        }));
+      }
+      items.sort((a, b) => (b.deletedAt || "").localeCompare(a.deletedAt || ""));
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-state">سلة المحذوفات فارغة تماماً ✨</div>`;
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="staff-row">
+          <div class="staff-row-top">
+            <div>
+              <span class="badge badge-red">${esc(it.badge)}</span>
+              <b style="margin-right:4px;">${esc(it.title)}</b>
+              ${it.sub ? `<div class="helper-hint" style="margin:2px 0 0;">${esc(it.sub)}</div>` : ''}
+            </div>
+          </div>
+          <div class="helper-hint">🗑️ حُذف بواسطة: <b>${esc(it.deletedBy || "المدير")}</b> • 🕒 ${esc(fmtDateTime(it.deletedAt))}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="btn btn-green btn-sm" onclick="app.restoreFromBin('${it.kind}', '${esc(it.id)}', ${it.payIdx ?? -1})">♻️ استعادة</button>
+            <button class="btn btn-red btn-sm" onclick="app.permanentDeleteFromBin('${it.kind}', '${esc(it.id)}', ${it.payIdx ?? -1})">❌ حذف نهائي</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderStaffList() {
@@ -1399,13 +1858,12 @@
       const list = allLogs.filter(l => logFilter === "all" || l.category === logFilter);
       if (!list.length) { $("activityLogList").innerHTML = `<div class="empty-state">لا توجد أنشطة مسجلة في هذا التصنيف بعد.</div>`; return; }
       $("activityLogList").innerHTML = list.map(l => {
-        const dt = l.createdAt ? new Date(l.createdAt).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) : "";
         const bCls = l.category === "حذف" ? "badge-red" : l.category === "إضافة" ? "badge-green" : l.category === "أتعاب" ? "badge-blue" : "badge-accent";
         return `
           <div class="log-item">
             <div class="log-meta">
               <span class="badge ${bCls}">${esc(l.action)}</span>
-              <span>👤 ${esc(l.actorName)} • 🕒 ${esc(dt)}</span>
+              <span>👤 ${esc(l.actorName)} • 🕒 ${esc(fmtDateTime(l.createdAt))}</span>
             </div>
             <div><b>${esc(l.targetLabel)}</b>${l.details ? ' — ' + esc(l.details) : ''}</div>
           </div>`;
@@ -1443,9 +1901,10 @@
     document.querySelectorAll("#taskFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#taskFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); taskFilter = p.dataset.filter; renderTasks(); }));
     document.querySelectorAll("#feesFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#feesFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); feesFilter = p.dataset.filter; renderFees(); }));
     document.querySelectorAll("#logFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#logFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); logFilter = p.dataset.log; renderActivityLogs(); }));
+    document.querySelectorAll("#binFilterPills .pill").forEach(p => p.addEventListener("click", () => { document.querySelectorAll("#binFilterPills .pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); binFilter = p.dataset.bin; renderRecycleBin(); }));
     $("caseClientName").addEventListener("change", () => { const f = allClients.find(c => c.name === $("caseClientName").value.trim()); if (f && f.phone) $("caseClientPhone").value = f.phone; });
 
-    // --- Form Submissions ---
+    // --- Form Submissions (with Real Undo/Redo History) ---
     $("caseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
@@ -1467,18 +1926,33 @@
       };
       try {
         if (id) {
+          const prev = allCasesRaw.find(x => x.id === id);
+          const before = prev ? cloneObj(Object.fromEntries(Object.keys(data).map(k => [k, prev[k] ?? ""]))) : null;
+          const after = cloneObj(data);
           await updateDoc(doc(db, "cases", id), data);
+          if (before) {
+            pushHistory(`تعديل قضية ${data.caseNumber}/${data.caseYear}`,
+              async () => { await updateDoc(doc(db, "cases", id), before); },
+              async () => { await updateDoc(doc(db, "cases", id), after); }
+            );
+          }
           await logActivity("تعديل", "تعديل قضية", `قضية ${data.caseNumber}/${data.caseYear}`, `الموكل: ${data.clientName}`);
-          showToast("تم تحديث القضية");
+          showToast("تم تحديث القضية", false, !!before);
         } else {
           data.deleted = false;
           data.createdAt = new Date().toISOString();
           data.stages = DEFAULT_STAGES.map(s => ({ ...s }));
           data.reports = data.notes ? [{ date: getTodayStr(), text: data.notes, nextSession: data.nextSession }] : [];
-          data.payments = data.paidFees > 0 ? [{ date: getTodayStr(), amount: data.paidFees, note: "مقدم أتعاب" }] : [];
-          await addDoc(collection(db, "cases"), data);
+          data.payments = data.paidFees > 0 ? [{ date: getTodayStr(), amount: data.paidFees, note: "مقدم أتعاب", deleted: false }] : [];
+          const ref = await addDoc(collection(db, "cases"), data);
+          if (canAdmin()) {
+            pushHistory(`إضافة قضية ${data.caseNumber}/${data.caseYear}`,
+              async () => { await updateDoc(doc(db, "cases", ref.id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: "تراجع" }); },
+              async () => { await updateDoc(doc(db, "cases", ref.id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+            );
+          }
           await logActivity("إضافة", "إضافة قضية", `قضية ${data.caseNumber}/${data.caseYear}`, `الموكل: ${data.clientName} — ${data.court}`);
-          showToast("تمت إضافة القضية");
+          showToast("تمت إضافة القضية", false, canAdmin());
         }
         window.app.closeModal("caseModal");
       } catch (err) { showToast("خطأ: " + err.message, true); }
@@ -1494,27 +1968,20 @@
       const authEmail = toClientAuthEmail(phone);
       if (!authEmail) return showToast("رقم الموبايل غير صالح", true);
 
-      $("saveClientBtn").disabled = true;
-      $("saveClientBtn").textContent = "جاري الحفظ والتشفير...";
+      $("saveClientBtn").disabled = true; $("saveClientBtn").textContent = "جاري الحفظ والتشفير...";
       try {
-        let createdAuthNow = false;
-        let authNote = "";
-
+        let createdAuthNow = false, authNote = "";
         if (!id || pass.length >= 6) {
-          if (!id && pass.length < 6) {
-            throw new Error("كلمة مرور الموكل يجب أن لا تقل عن 6 أرقام أو أحرف");
-          }
+          if (!id && pass.length < 6) throw new Error("كلمة مرور الموكل يجب أن لا تقل عن 6 أرقام أو أحرف");
           if (pass.length >= 6) {
+            if (!navigator.onLine) throw new Error("إنشاء حساب دخول جديد للموكل يتطلب اتصالاً بالإنترنت");
             try {
               await createUserWithEmailAndPassword(secondaryAuth, authEmail, pass);
               await signOut(secondaryAuth);
               createdAuthNow = true;
             } catch (authErr) {
-              if (authErr.code === "auth/email-already-in-use") {
-                authNote = "ملاحظة: يوجد حساب دخول مسجّل مسبقاً لهذا الرقم، تم ربط الملف به.";
-              } else {
-                throw authErr;
-              }
+              if (authErr.code === "auth/email-already-in-use") authNote = "ملاحظة: يوجد حساب دخول مسجّل مسبقاً لهذا الرقم، تم ربط الملف به.";
+              else throw authErr;
             }
           }
         }
@@ -1527,30 +1994,38 @@
         };
 
         if (id) {
+          const prev = allClientsRaw.find(x => x.id === id);
+          const before = prev ? cloneObj(Object.fromEntries(Object.keys(data).map(k => [k, prev[k] ?? ""]))) : null;
+          const after = cloneObj(data);
           await updateDoc(doc(db, "clients", id), { ...data, password: deleteField() });
+          if (before) {
+            pushHistory(`تعديل موكل: ${name}`,
+              async () => { await updateDoc(doc(db, "clients", id), before); },
+              async () => { await updateDoc(doc(db, "clients", id), after); }
+            );
+          }
           await logActivity("تعديل", "تعديل موكل", name, `موبايل: ${phone}`);
-          showToast(authNote || "تم تحديث بيانات الموكل بأمان");
+          showToast(authNote || "تم تحديث بيانات الموكل بأمان", false, !!before);
         } else {
-          data.deleted = false;
-          data.createdAt = new Date().toISOString();
-          await addDoc(collection(db, "clients"), data);
+          data.deleted = false; data.createdAt = new Date().toISOString();
+          const ref = await addDoc(collection(db, "clients"), data);
+          if (canAdmin()) {
+            pushHistory(`إضافة موكل: ${name}`,
+              async () => { await updateDoc(doc(db, "clients", ref.id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: "تراجع" }); },
+              async () => { await updateDoc(doc(db, "clients", ref.id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+            );
+          }
           await logActivity("إضافة", "إضافة موكل وحساب", name, `موبايل: ${phone}`);
-          showToast("تمت إضافة الموكل وتشفير حسابه");
+          showToast("تمت إضافة الموكل وتشفير حسابه", false, canAdmin());
         }
 
         window.app.closeModal("clientModal");
         if (createdAuthNow) {
           const msg = `مرحباً أ/ ${name}\nتم إنشاء حساب متابعة قضاياك في *${officeSettings.officeName}* ⚖️:\n🔗 رابط البوابة: ${getPortalUrl()}\n📱 رقم الدخول: ${phone}\n🔐 كلمة المرور: ${pass}`;
           showOneTimeCredentials("بيانات دخول الموكل", msg, phone);
-        } else if (authNote) {
-          showToast(authNote);
-        }
-      } catch (err) {
-        showToast("خطأ: " + err.message, true);
-      } finally {
-        $("saveClientBtn").disabled = false;
-        $("saveClientBtn").textContent = "حفظ بيانات وحساب الموكل";
-      }
+        } else if (authNote) showToast(authNote);
+      } catch (err) { showToast("خطأ: " + err.message, true); }
+      finally { $("saveClientBtn").disabled = false; $("saveClientBtn").textContent = "حفظ بيانات وحساب الموكل"; }
     });
 
     $("decisionForm").addEventListener("submit", async (e) => {
@@ -1558,10 +2033,16 @@
       if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
       const id = $("decCaseId").value, c = allCases.find(x => x.id === id); if (!c) return;
       const text = $("decReportText").value.trim(), nextDate = $("decNextDate").value;
+      const before = cloneObj({ nextSession: c.nextSession || "", status: c.status || "متداولة", progress: Number(c.progress || 0), notes: c.notes || "", reports: c.reports || [] });
       const reports = [...(c.reports || []), { date: getTodayStr(), text, nextSession: nextDate, by: currentStaff.name || "" }];
-      await updateDoc(doc(db, "cases", id), { nextSession: nextDate, status: $("decStatus").value, progress: Number($("decProgress").value || 0), notes: text, reports, updatedAt: new Date().toISOString() });
+      const after = cloneObj({ nextSession: nextDate, status: $("decStatus").value, progress: Number($("decProgress").value || 0), notes: text, reports, updatedAt: new Date().toISOString() });
+      await updateDoc(doc(db, "cases", id), after);
+      pushHistory(`قرار جلسة قضية ${c.caseNumber}/${c.caseYear}`,
+        async () => { await updateDoc(doc(db, "cases", id), before); },
+        async () => { await updateDoc(doc(db, "cases", id), after); }
+      );
       await logActivity("تعديل", "قرار جلسة", `قضية ${c.caseNumber}/${c.caseYear}`, `${text.slice(0, 70)}${nextDate ? ' | التالية: ' + nextDate : ''}`);
-      showToast("تم تحديث الجلسة والتقرير"); window.app.closeModal("decisionModal");
+      showToast("تم تحديث الجلسة والتقرير", false, true); window.app.closeModal("decisionModal");
     });
 
     $("taskForm").addEventListener("submit", async (e) => {
@@ -1570,14 +2051,20 @@
       const assignedUid = $("taskAssignedTo").value;
       const assignedObj = allStaff.find(u => u.uid === assignedUid);
       const title = $("taskTitle").value.trim();
-      await addDoc(collection(db, "tasks"), {
+      const ref = await addDoc(collection(db, "tasks"), {
         title, dueDate: $("taskDueDate").value, priority: $("taskPriority").value,
         caseRef: $("taskCaseRef").value.trim(), assignedToUid: assignedUid || "",
         assignedToName: assignedObj ? (assignedObj.name || assignedObj.phone) : "",
         done: false, deleted: false, createdAt: new Date().toISOString()
       });
+      if (canAdmin()) {
+        pushHistory(`إضافة مهمة: ${title}`,
+          async () => { await updateDoc(doc(db, "tasks", ref.id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: "تراجع" }); },
+          async () => { await updateDoc(doc(db, "tasks", ref.id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+        );
+      }
       await logActivity("إضافة", "إضافة مهمة", title, assignedObj ? `مسندة إلى: ${assignedObj.name}` : "");
-      showToast("تمت إضافة المهمة"); window.app.closeModal("taskModal");
+      showToast("تمت إضافة المهمة", false, canAdmin()); window.app.closeModal("taskModal");
     });
 
     $("paymentForm").addEventListener("submit", async (e) => {
@@ -1586,16 +2073,22 @@
       const id = $("payCaseId").value, c = allCases.find(x => x.id === id), amount = Number($("payAmount").value || 0);
       if (!c || amount <= 0) return;
       const note = $("payNote").value.trim();
-      const payments = [...(c.payments || []), { date: $("payDate").value || getTodayStr(), amount, note, by: currentStaff.name || "" }];
-      await updateDoc(doc(db, "cases", id), { paidFees: Number(c.paidFees || 0) + amount, payments, updatedAt: new Date().toISOString() });
+      const before = cloneObj({ paidFees: Number(c.paidFees || 0), payments: c.payments || [] });
+      const payments = [...(c.payments || []), { date: $("payDate").value || getTodayStr(), amount, note, by: currentStaff.name || "", deleted: false }];
+      const after = cloneObj({ paidFees: Number(c.paidFees || 0) + amount, payments, updatedAt: new Date().toISOString() });
+      await updateDoc(doc(db, "cases", id), after);
+      pushHistory(`دفعة أتعاب ${formatMoney(amount)} ج.م — ${c.clientName}`,
+        async () => { await updateDoc(doc(db, "cases", id), before); },
+        async () => { await updateDoc(doc(db, "cases", id), after); }
+      );
       await logActivity("أتعاب", "تسجيل دفعة أتعاب", `${c.clientName} (قضية ${c.caseNumber}/${c.caseYear})`, `المبلغ: ${formatMoney(amount)} ج.م ${note ? '— ' + note : ''}`);
-      showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م`); window.app.closeModal("paymentModal");
+      showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م`, false, true); window.app.closeModal("paymentModal");
     });
 
-    // --- Add Staff Member (Admin Only) ---
     $("addStaffForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canAdmin()) return showToast("هذه الصلاحية لمدير المكتب فقط", true);
+      if (!navigator.onLine) return showToast("إنشاء حساب موظف جديد يتطلب اتصالاً بالإنترنت", true);
       const name = $("newStaffName").value.trim();
       const phone = normPhone($("newStaffPhone").value);
       const pass = $("newStaffPass").value.trim();
@@ -1603,16 +2096,12 @@
       if (!phone || phone.length < 8) return showToast("أدخل رقم موبايل صحيح", true);
       if (pass.length < 6) return showToast("كلمة المرور يجب أن تكون 6 أحرف/أرقام على الأقل", true);
       const email = `${phone}@m.app`;
-
-      $("addStaffBtn").disabled = true;
-      $("addStaffBtn").textContent = "جاري إنشاء الحساب...";
+      $("addStaffBtn").disabled = true; $("addStaffBtn").textContent = "جاري إنشاء الحساب...";
       try {
         const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
         const newUid = cred.user.uid;
         await signOut(secondaryAuth);
-        await setDoc(doc(db, "users", newUid), {
-          uid: newUid, name, phone, email, role, active: true, isOwner: false, createdAt: new Date().toISOString()
-        });
+        await setDoc(doc(db, "users", newUid), { uid: newUid, name, phone, email, role, active: true, isOwner: false, createdAt: new Date().toISOString() });
         await logActivity("أمان", "إضافة عضو فريق", name, `الصلاحية: ${ROLE_LABELS[role]} | موبايل: ${phone}`);
         $("addStaffForm").reset();
         showToast("تم إنشاء حساب الموظف بنجاح");
@@ -1621,10 +2110,7 @@
       } catch (err) {
         if (err.code === "auth/email-already-in-use") showToast("هذا الرقم مسجّل بالفعل كعضو في المكتب", true);
         else showToast("خطأ: " + err.message, true);
-      } finally {
-        $("addStaffBtn").disabled = false;
-        $("addStaffBtn").textContent = "إنشاء حساب الموظف";
-      }
+      } finally { $("addStaffBtn").disabled = false; $("addStaffBtn").textContent = "إنشاء حساب الموظف"; }
     });
 
     $("saveOfficeSettingsBtn").addEventListener("click", async () => {
@@ -1647,20 +2133,20 @@
         await logActivity("أمان", "تغيير كلمة المرور", currentStaff.name || currentStaff.phone);
         showToast("تم تغيير كلمة مرور حسابك بأمان ✅");
       } catch (err) {
-        if (err.code === "auth/requires-recent-login") {
-          showToast("لأسباب أمنية، سجّل خروج وأعد الدخول أولاً ثم غيّر كلمة المرور", true);
-        } else {
-          showToast("تعذر التغيير: " + err.message, true);
-        }
+        if (err.code === "auth/requires-recent-login") showToast("لأسباب أمنية، سجّل خروج وأعد الدخول أولاً ثم غيّر كلمة المرور", true);
+        else showToast("تعذر التغيير: " + err.message, true);
       }
     });
 
-    $("exportBackupBtn").addEventListener("click", () => {
-      const safeClients = allClients.map(({ password, ...rest }) => rest);
-      const blob = new Blob([JSON.stringify({ app: "El-Sabbagh v3 (Secure)", exportedAt: new Date().toISOString(), officeSettings, cases: allCases, clients: safeClients, tasks: allTasks }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `el-sabbagh-backup-${getTodayStr()}.json`; a.click();
-      showToast("تم تحميل النسخة الاحتياطية الآمنة");
-    });
+    function triggerBackupDownload(payloadObj, filePrefix = "el-sabbagh-backup") {
+      const blob = new Blob([JSON.stringify(payloadObj, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filePrefix}-${getTodayStr()}.json`;
+      a.click();
+    }
+
+    $("exportBackupBtn").addEventListener("click", () => window.app.downloadBackupNow());
 
     $("exportCsvBtn").addEventListener("click", () => {
       const h = ["رقم القضية","السنة","النوع","الحالة","المحكمة","الموكل","الموبايل","الخصم","المحامي المسؤول","الجلسة","الإنجاز","الأتعاب","المدفوع","المتبقي"];
@@ -1670,33 +2156,33 @@
       showToast("تم تصدير ملف إكسل");
     });
 
+    function showBackupPreview(parsed, sourceLabel = "ملف خارجي") {
+      if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.cases) && !Array.isArray(parsed.clients) && !Array.isArray(parsed.tasks))) {
+        return showToast("البيانات لا تحتوي على نسخة احتياطية صالحة", true);
+      }
+      pendingRestoreData = parsed;
+      const cases = parsed.cases || [], clients = parsed.clients || [], tasks = parsed.tasks || [];
+      const activeCases = cases.filter(x => !x.deleted).length, binCases = cases.filter(x => x.deleted).length;
+      const activeClients = clients.filter(x => !x.deleted).length, binClients = clients.filter(x => x.deleted).length;
+      const activeTasks = tasks.filter(x => !x.deleted).length, binTasks = tasks.filter(x => x.deleted).length;
+      $("restorePreviewSummary").innerHTML = `
+        📌 <b>المصدر:</b> ${esc(sourceLabel)}<br>
+        🕒 <b>تاريخ النسخة:</b> ${esc(fmtDateTime(parsed.exportedAt))}<br>
+        📂 <b>القضايا:</b> ${activeCases} شغالة ${binCases ? `(+ ${binCases} بالسلة)` : ''}<br>
+        👥 <b>الموكلين:</b> ${activeClients} شغال ${binClients ? `(+ ${binClients} بالسلة)` : ''}<br>
+        ✅ <b>المهام:</b> ${activeTasks} شغالة ${binTasks ? `(+ ${binTasks} بالسلة)` : ''}<br>
+        🏛️ <b>إعدادات المكتب:</b> ${parsed.officeSettings ? 'موجودة ✅' : 'غير مضمّنة'}
+      `;
+      $("restorePreviewWrap").style.display = "block";
+    }
+
     $("restoreFileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
-      if (!canAdmin()) { e.target.value = ""; return showToast("الاستعادة لمدير المكتب فقط", true); }
-      if (!file || !confirm("هل تريد استعادة البيانات من هذا الملف؟")) { e.target.value = ""; return; }
+      if (!file) return;
       try {
-        const data = JSON.parse(await file.text());
-        if (data.officeSettings) await setDoc(doc(db, "settings", "office"), data.officeSettings, { merge: true });
-        for (const item of (data.clients || [])) {
-          const { id, password, ...rest } = item;
-          if (rest.phone && !rest.authEmail) rest.authEmail = toClientAuthEmail(rest.phone);
-          rest.deleted = false;
-          id ? await setDoc(doc(db, "clients", id), rest, { merge: true }) : await addDoc(collection(db, "clients"), rest);
-        }
-        for (const item of (data.cases || [])) {
-          const { id, ...rest } = item;
-          if (rest.clientPhone && !rest.clientAuthEmail) rest.clientAuthEmail = toClientAuthEmail(rest.clientPhone);
-          rest.deleted = false;
-          id ? await setDoc(doc(db, "cases", id), rest, { merge: true }) : await addDoc(collection(db, "cases"), rest);
-        }
-        for (const item of (data.tasks || [])) {
-          const { id, ...rest } = item;
-          rest.deleted = false;
-          id ? await setDoc(doc(db, "tasks", id), rest, { merge: true }) : await addDoc(collection(db, "tasks"), rest);
-        }
-        await logActivity("أمان", "استعادة نسخة احتياطية", file.name);
-        showToast("تمت الاستعادة بنجاح!");
-      } catch (err) { showToast("ملف غير صالح: " + err.message, true); }
+        const parsed = JSON.parse(await file.text());
+        showBackupPreview(parsed, file.name);
+      } catch (err) { showToast("ملف JSON غير صالح: " + err.message, true); }
       e.target.value = "";
     });
 
@@ -1708,24 +2194,270 @@
         if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("loginInstallBtn").style.display = "none"; }
         else alert("لتثبيت التطبيق بأيقونة:\n• آيفون (Safari): زر المشاركة بالأسفل ← إضافة إلى الشاشة الرئيسية.\n• أندرويد (Chrome): الثلاث نقاط (⋮) بالأعلى ← تثبيت التطبيق.");
       },
+
+      // --- Undo / Redo Public Methods ---
+      async undoLast() {
+        if (!canEdit() || historyBusy || !undoStack.length) return;
+        const item = undoStack.pop();
+        historyBusy = true; syncUndoUI();
+        try {
+          await item.undoFn();
+          redoStack.push(item);
+          if (redoStack.length > MAX_HISTORY) redoStack.shift();
+          await logActivity("تعديل", "تراجع عن إجراء", item.label);
+          showToast(`↩️ تم التراجع عن: ${item.label}`);
+        } catch (err) {
+          undoStack.push(item);
+          showToast("تعذر التراجع: " + err.message, true);
+        } finally {
+          historyBusy = false; syncUndoUI();
+        }
+      },
+      async redoLast() {
+        if (!canEdit() || historyBusy || !redoStack.length) return;
+        const item = redoStack.pop();
+        historyBusy = true; syncUndoUI();
+        try {
+          await item.redoFn();
+          undoStack.push(item);
+          if (undoStack.length > MAX_HISTORY) undoStack.shift();
+          await logActivity("تعديل", "إعادة إجراء", item.label);
+          showToast(`↪️ تم تنفيذ الإعادة: ${item.label}`);
+        } catch (err) {
+          redoStack.push(item);
+          showToast("تعذر الإعادة: " + err.message, true);
+        } finally {
+          historyBusy = false; syncUndoUI();
+        }
+      },
+      openHistoryModal() {
+        if (!canEdit()) return;
+        renderHistoryModalList();
+        syncUndoUI();
+        $("historyModal").classList.add("open");
+      },
+
+      // --- Backup & Advanced Restore Public Methods ---
+      downloadBackupNow() {
+        triggerBackupDownload(buildFullBackupObject(), "el-sabbagh-backup");
+        localStorage.setItem("sabbagh_last_manual_backup_ts", String(Date.now()));
+        $("backupReminderBanner")?.classList.remove("show");
+        showToast("تم تحميل النسخة الاحتياطية الشاملة ✅");
+      },
+      snoozeBackupReminder() {
+        localStorage.setItem("sabbagh_backup_snooze_day", getTodayStr());
+        $("backupReminderBanner")?.classList.remove("show");
+      },
+      copyBackupText() {
+        const txt = JSON.stringify(buildFullBackupObject());
+        navigator.clipboard.writeText(txt).then(() => {
+          localStorage.setItem("sabbagh_last_manual_backup_ts", String(Date.now()));
+          showToast("تم نسخ نص النسخة الاحتياطية الشاملة 📋");
+        }).catch(() => showToast("تعذر النسخ التلقائي — استخدم زر التحميل", true));
+      },
+      async takeManualAutoSnapshot() {
+        if (!canAdmin()) return;
+        const saved = await saveSnapshotToDevice(`لقطة يدوية (${getTodayStr()})`, "auto");
+        if (saved) {
+          await renderAutoSnapshotsList();
+          showToast("تم حفظ لقطة احتياطية على الجهاز ✅");
+        }
+      },
+      openRestoreModal() {
+        if (!canAdmin()) return showToast("الاستعادة لمدير المكتب فقط", true);
+        pendingRestoreData = null;
+        $("restoreJsonText").value = "";
+        $("restorePreviewWrap").style.display = "none";
+        $("restoreModal").classList.add("open");
+      },
+      previewPastedBackup() {
+        const raw = $("restoreJsonText").value.trim();
+        if (!raw) return showToast("الصق نص النسخة الاحتياطية أولاً", true);
+        try { showBackupPreview(JSON.parse(raw), "نص ملصق"); }
+        catch (err) { showToast("النص ليس JSON صالحاً", true); }
+      },
+      async previewAutoSnapshot(snapId) {
+        const snap = await getDeviceSnapshotById(snapId);
+        if (!snap || !snap.payload) return showToast("تعذر قراءة هذه اللقطة", true);
+        this.closeModal("settingsModal");
+        this.openRestoreModal();
+        showBackupPreview(snap.payload, snap.label);
+      },
+      async downloadAutoSnapshot(snapId) {
+        const snap = await getDeviceSnapshotById(snapId);
+        if (!snap || !snap.payload) return showToast("تعذر قراءة هذه اللقطة", true);
+        triggerBackupDownload(snap.payload, "el-sabbagh-snapshot");
+        showToast("تم تنزيل اللقطة");
+      },
+      async executeRestore() {
+        if (!canAdmin() || !pendingRestoreData) return;
+        const mode = document.querySelector('input[name="restoreMode"]:checked')?.value || "merge";
+        const msg = mode === "replace"
+          ? "تحذير: سيؤدي الاستبدال الكامل لاستبدال البيانات الحالية بمحتوى النسخة (سيتم حفظ نقطة أمان لوضعك الحالي أولاً). هل تريد المتابعة؟"
+          : "هل تريد دمج محتوى النسخة الاحتياطية مع بياناتك الحالية (مع حفظ نقطة أمان تلقائية أولاً)؟";
+        if (!confirm(msg)) return;
+
+        const btn = $("confirmRestoreBtn");
+        btn.disabled = true; btn.textContent = "جاري حفظ نقطة الأمان والاستعادة...";
+        try {
+          // 1. Automatic Safety Snapshot before restore!
+          await saveSnapshotToDevice(`نقطة أمان قبل الاستعادة (${getTodayStr()})`, "pre-restore");
+
+          const data = pendingRestoreData;
+          if (data.officeSettings) {
+            await setDoc(doc(db, "settings", "office"), data.officeSettings, { merge: true });
+          }
+
+          if (mode === "replace") {
+            const incomingClientIds = new Set((data.clients || []).map(x => x.id).filter(Boolean));
+            const incomingCaseIds = new Set((data.cases || []).map(x => x.id).filter(Boolean));
+            const incomingTaskIds = new Set((data.tasks || []).map(x => x.id).filter(Boolean));
+            for (const c of allClientsRaw) { if (!incomingClientIds.has(c.id)) await deleteDoc(doc(db, "clients", c.id)); }
+            for (const c of allCasesRaw) { if (!incomingCaseIds.has(c.id)) await deleteDoc(doc(db, "cases", c.id)); }
+            for (const t of allTasksRaw) { if (!incomingTaskIds.has(t.id)) await deleteDoc(doc(db, "tasks", t.id)); }
+          }
+
+          for (const item of (data.clients || [])) {
+            const { id, password, ...rest } = item;
+            if (rest.phone && !rest.authEmail) rest.authEmail = toClientAuthEmail(rest.phone);
+            if (typeof rest.deleted !== "boolean") rest.deleted = false;
+            id ? await setDoc(doc(db, "clients", id), rest, { merge: true }) : await addDoc(collection(db, "clients"), rest);
+          }
+          for (const item of (data.cases || [])) {
+            const { id, ...rest } = item;
+            if (rest.clientPhone && !rest.clientAuthEmail) rest.clientAuthEmail = toClientAuthEmail(rest.clientPhone);
+            if (typeof rest.deleted !== "boolean") rest.deleted = false;
+            id ? await setDoc(doc(db, "cases", id), rest, { merge: true }) : await addDoc(collection(db, "cases"), rest);
+          }
+          for (const item of (data.tasks || [])) {
+            const { id, ...rest } = item;
+            if (typeof rest.deleted !== "boolean") rest.deleted = false;
+            id ? await setDoc(doc(db, "tasks", id), rest, { merge: true }) : await addDoc(collection(db, "tasks"), rest);
+          }
+
+          await logActivity("أمان", "استعادة نسخة احتياطية", mode === "replace" ? "استبدال كامل" : "دمج مع الموجود", "تم حفظ نقطة أمان تلقائية قبل التنفيذ");
+          this.closeModal("restoreModal");
+          showToast("✅ تمت الاستعادة بنجاح وحُفظت نقطة أمان لوضعك السابق");
+        } catch (err) {
+          showToast("خطأ أثناء الاستعادة: " + err.message, true);
+        } finally {
+          btn.disabled = false; btn.textContent = "✅ حفظ نقطة أمان تلقائية وتنفيذ الاستعادة";
+        }
+      },
+
+      // --- Recycle Bin Public Methods ---
+      openRecycleBin() {
+        if (!canAdmin()) return showToast("سلة المحذوفات لمدير المكتب فقط", true);
+        renderRecycleBin();
+        $("recycleBinModal").classList.add("open");
+      },
+      async restoreFromBin(kind, id, payIdx = -1) {
+        if (!canAdmin()) return;
+        try {
+          if (kind === "case") {
+            const c = allCasesRaw.find(x => x.id === id);
+            await updateDoc(doc(db, "cases", id), { deleted: false, deletedAt: "", deletedBy: "" });
+            pushHistory(`استعادة قضية ${c ? c.caseNumber + "/" + c.caseYear : ""}`,
+              async () => { await updateDoc(doc(db, "cases", id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || "المدير" }); },
+              async () => { await updateDoc(doc(db, "cases", id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+            );
+            await logActivity("حذف", "استعادة قضية من السلة", c ? `قضية ${c.caseNumber}/${c.caseYear}` : id);
+          } else if (kind === "client") {
+            const c = allClientsRaw.find(x => x.id === id);
+            await updateDoc(doc(db, "clients", id), { deleted: false, deletedAt: "", deletedBy: "" });
+            pushHistory(`استعادة موكل: ${c ? c.name : ""}`,
+              async () => { await updateDoc(doc(db, "clients", id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || "المدير" }); },
+              async () => { await updateDoc(doc(db, "clients", id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+            );
+            await logActivity("حذف", "استعادة موكل من السلة", c ? c.name : id);
+          } else if (kind === "task") {
+            const t = allTasksRaw.find(x => x.id === id);
+            await updateDoc(doc(db, "tasks", id), { deleted: false, deletedAt: "", deletedBy: "" });
+            pushHistory(`استعادة مهمة: ${t ? t.title : ""}`,
+              async () => { await updateDoc(doc(db, "tasks", id), { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || "المدير" }); },
+              async () => { await updateDoc(doc(db, "tasks", id), { deleted: false, deletedAt: "", deletedBy: "" }); }
+            );
+            await logActivity("حذف", "استعادة مهمة من السلة", t ? t.title : id);
+          } else if (kind === "payment") {
+            const c = allCasesRaw.find(x => x.id === id);
+            if (!c || !c.payments || !c.payments[payIdx]) return;
+            const before = cloneObj({ paidFees: Number(c.paidFees || 0), payments: c.payments });
+            const newPays = cloneObj(c.payments);
+            const amt = Number(newPays[payIdx].amount || 0);
+            newPays[payIdx].deleted = false;
+            delete newPays[payIdx].deletedAt;
+            delete newPays[payIdx].deletedBy;
+            const after = cloneObj({ paidFees: Number(c.paidFees || 0) + amt, payments: newPays });
+            await updateDoc(doc(db, "cases", id), after);
+            pushHistory(`استعادة دفعة ${formatMoney(amt)} ج.م`,
+              async () => { await updateDoc(doc(db, "cases", id), before); },
+              async () => { await updateDoc(doc(db, "cases", id), after); }
+            );
+            await logActivity("أتعاب", "استعادة دفعة أتعاب من السلة", `${c.clientName} (${formatMoney(amt)} ج.م)`);
+          }
+          showToast("♻️ تمت الاستعادة بنجاح", false, true);
+        } catch (err) { showToast("تعذر الاستعادة: " + err.message, true); }
+      },
+      async permanentDeleteFromBin(kind, id, payIdx = -1) {
+        if (!canAdmin()) return;
+        if (!confirm("تحذير: سيتم الحذف نهائياً ولا يمكن التراجع عنه أبداً! هل أنت متأكد؟")) return;
+        try {
+          if (kind === "case") {
+            const c = allCasesRaw.find(x => x.id === id);
+            await deleteDoc(doc(db, "cases", id));
+            await logActivity("حذف", "حذف نهائي لقضية", c ? `قضية ${c.caseNumber}/${c.caseYear}` : id);
+          } else if (kind === "client") {
+            const c = allClientsRaw.find(x => x.id === id);
+            await deleteDoc(doc(db, "clients", id));
+            await logActivity("حذف", "حذف نهائي لموكل", c ? c.name : id);
+          } else if (kind === "task") {
+            const t = allTasksRaw.find(x => x.id === id);
+            await deleteDoc(doc(db, "tasks", id));
+            await logActivity("حذف", "حذف نهائي لمهمة", t ? t.title : id);
+          } else if (kind === "payment") {
+            const c = allCasesRaw.find(x => x.id === id);
+            if (!c || !c.payments || !c.payments[payIdx]) return;
+            const amt = Number(c.payments[payIdx].amount || 0);
+            const newPays = c.payments.filter((_, i) => i !== payIdx);
+            await updateDoc(doc(db, "cases", id), { payments: newPays });
+            await logActivity("حذف", "حذف نهائي لدفعة أتعاب", `${c.clientName} (${formatMoney(amt)} ج.م)`);
+          }
+          showToast("تم الحذف النهائي");
+        } catch (err) { showToast("خطأ: " + err.message, true); }
+      },
+      async emptyRecycleBin() {
+        if (!canAdmin()) return;
+        const sum = getDeletedItemsSummary();
+        if (!sum.total) return;
+        if (!confirm(`هل أنت متأكد من حذف جميع العناصر في السلة (${sum.total} عنصر) نهائياً؟ لا يمكن التراجع عن هذه الخطوة!`)) return;
+        try {
+          for (const c of sum.dCases) await deleteDoc(doc(db, "cases", c.id));
+          for (const c of sum.dClients) await deleteDoc(doc(db, "clients", c.id));
+          for (const t of sum.dTasks) await deleteDoc(doc(db, "tasks", t.id));
+          const caseIdsWithDeletedPay = [...new Set(sum.dPayments.map(p => p.caseId))];
+          for (const cid of caseIdsWithDeletedPay) {
+            const c = allCasesRaw.find(x => x.id === cid);
+            if (c && !c.deleted) {
+              await updateDoc(doc(db, "cases", cid), { payments: (c.payments || []).filter(p => !p.deleted) });
+            }
+          }
+          await logActivity("حذف", "تفريغ سلة المحذوفات نهائياً", `${sum.total} عنصر`);
+          showToast("تم تفريغ سلة المحذوفات");
+        } catch (err) { showToast("خطأ: " + err.message, true); }
+      },
+
       openSettings() {
         $("setOfficeName").value = officeSettings.officeName || ""; $("setLawyerName").value = officeSettings.lawyerName || "";
         $("setOfficePhone").value = officeSettings.phone || ""; $("setOfficeWa").value = officeSettings.whatsapp || "";
         $("setOfficeAddress").value = officeSettings.address || ""; $("setWelcomeMsg").value = officeSettings.welcomeMsg || "";
         $("setShowFees").checked = officeSettings.showFeesToClient !== false; $("setShowOpponent").checked = officeSettings.showOpponentToClient !== false;
         $("clientPortalLinkInput").value = getPortalUrl();
-        window.uiApplyPrefs(); applyRoleVisibility();
+        window.uiApplyPrefs(); applyRoleVisibility(); syncBinCountUI();
+        if (canAdmin()) renderAutoSnapshotsList();
         $("settingsModal").classList.add("open");
       },
-      openStaffModal() {
-        if (!canAdmin()) return showToast("للمدير فقط", true);
-        renderStaffList();
-        $("staffModal").classList.add("open");
-      },
-      openActivityLog() {
-        renderActivityLogs();
-        $("activityLogModal").classList.add("open");
-      },
+      openStaffModal() { if (!canAdmin()) return showToast("للمدير فقط", true); renderStaffList(); $("staffModal").classList.add("open"); },
+      openActivityLog() { renderActivityLogs(); $("activityLogModal").classList.add("open"); },
       async updateStaffRole(uid, role) {
         if (!canAdmin()) return;
         const target = allStaff.find(u => u.uid === uid);
@@ -1742,11 +2474,11 @@
       },
       async runLegacyMigration() {
         if (!canAdmin()) return showToast("للمدير فقط", true);
+        if (!navigator.onLine) return showToast("الترحيل يتطلب اتصالاً بالإنترنت", true);
         const btn = $("runMigrationBtn");
         btn.disabled = true; btn.textContent = "جاري الفحص والترحيل...";
         const lines = [];
         try {
-          // 1. Delete legacy plaintext admin password doc if present
           try {
             const oldAuthSnap = await getDoc(doc(db, "settings", "auth"));
             if (oldAuthSnap.exists()) {
@@ -1754,8 +2486,6 @@
               lines.push("✅ تم حذف كلمة المرور النصية القديمة نهائياً من قاعدة البيانات.");
             }
           } catch (_) {}
-
-          // 2. Link legacy cases to clientAuthEmail
           let linkedCases = 0;
           const casesSnap = await getDocs(collection(db, "cases"));
           for (const d of casesSnap.docs) {
@@ -1766,8 +2496,6 @@
             }
           }
           lines.push(`📂 القضايا المربوطة بالنظام الجديد: ${linkedCases}`);
-
-          // 3. Migrate legacy clients to Firebase Auth & wipe plaintext password
           let migratedClients = 0;
           const generatedCreds = [];
           const clientsSnap = await getDocs(collection(db, "clients"));
@@ -1775,63 +2503,43 @@
             const c = d.data();
             const authEmail = toClientAuthEmail(c.phone);
             if (!authEmail) continue;
-            const needsMigration = !c.authEmail || c.password !== undefined;
-            if (!needsMigration) continue;
-
-            let passToUse = String(c.password || "").trim();
-            let wasGenerated = false;
-            if (passToUse.length < 6) {
-              passToUse = String(Math.floor(100000 + Math.random() * 900000));
-              wasGenerated = true;
-            }
+            if (c.authEmail && c.password === undefined) continue;
+            let passToUse = String(c.password || "").trim(), wasGenerated = false;
+            if (passToUse.length < 6) { passToUse = String(Math.floor(100000 + Math.random() * 900000)); wasGenerated = true; }
             try {
               await createUserWithEmailAndPassword(secondaryAuth, authEmail, passToUse);
               await signOut(secondaryAuth);
               if (wasGenerated) generatedCreds.push(`- ${c.name} (${c.phone}): كلمة مرور جديدة ${passToUse}`);
             } catch (authErr) {
-              if (authErr.code !== "auth/email-already-in-use") {
-                lines.push(`⚠️ تعذر إنشاء حساب لـ ${c.name}: ${authErr.message}`);
-              }
+              if (authErr.code !== "auth/email-already-in-use") lines.push(`⚠️ تعذر إنشاء حساب لـ ${c.name}: ${authErr.message}`);
             }
             await updateDoc(doc(db, "clients", d.id), { authEmail, hasAuthAccount: true, password: deleteField() });
             migratedClients++;
           }
           lines.push(`👥 حسابات الموكلين التي تم تأمينها وترحيلها: ${migratedClients}`);
-          if (generatedCreds.length) {
-            lines.push("\n🔐 كلمات مرور جديدة (انسخها الآن لأنها لن تظهر مرة أخرى):\n" + generatedCreds.join("\n"));
-          }
+          if (generatedCreds.length) lines.push("\n🔐 كلمات مرور جديدة (انسخها الآن):\n" + generatedCreds.join("\n"));
           await logActivity("أمان", "ترحيل البيانات القديمة", `قضايا: ${linkedCases} | موكلين: ${migratedClients}`);
           $("migrationResultBox").textContent = lines.join("\n");
           $("migrationResultBox").style.display = "block";
           showToast("تم الفحص والترحيل بنجاح ✅");
-        } catch (err) {
-          showToast("خطأ أثناء الترحيل: " + err.message, true);
-        } finally {
-          btn.disabled = false; btn.textContent = "🔄 تشغيل الفحص والترحيل الآمن الآن";
-        }
+        } catch (err) { showToast("خطأ أثناء الترحيل: " + err.message, true); }
+        finally { btn.disabled = false; btn.textContent = "🔄 تشغيل الفحص والترحيل الآمن الآن"; }
       },
       async savePinLock() {
         const pin = $("setPinInput").value.trim();
         if (!/^\d{4}$/.test(pin)) return showToast("أدخل رمزاً مكوناً من 4 أرقام بالضبط", true);
-        const hashed = await hashString(pin);
-        localStorage.setItem("sabbagh_pin_hash", hashed);
+        localStorage.setItem("sabbagh_pin_hash", await hashString(pin));
         localStorage.setItem("sabbagh_lock_mins", $("setLockTimeout").value);
-        $("setPinInput").value = "";
-        syncPinUI();
-        resetIdleTimer();
+        $("setPinInput").value = ""; syncPinUI(); resetIdleTimer();
         showToast("تم تفعيل قفل التطبيق السريع 🔒");
       },
       disablePinLock() {
-        localStorage.removeItem("sabbagh_pin_hash");
-        localStorage.removeItem("sabbagh_bio_cred_id");
-        if (idleTimer) clearTimeout(idleTimer);
-        syncPinUI();
-        showToast("تم إلغاء القفل السريع");
+        localStorage.removeItem("sabbagh_pin_hash"); localStorage.removeItem("sabbagh_bio_cred_id");
+        if (idleTimer) clearTimeout(idleTimer); syncPinUI(); showToast("تم إلغاء القفل السريع");
       },
       lockNow() {
         if (!isPinEnabled()) return;
-        $("unlockPinInput").value = "";
-        $("unlockPinError").textContent = "";
+        $("unlockPinInput").value = ""; $("unlockPinError").textContent = "";
         $("unlockBioBtn").style.display = (localStorage.getItem("sabbagh_bio_cred_id") && window.PublicKeyCredential) ? "inline-flex" : "none";
         $("appLockOverlay").classList.add("open");
       },
@@ -1842,8 +2550,7 @@
           const userId = new Uint8Array(16); crypto.getRandomValues(userId);
           const cred = await navigator.credentials.create({
             publicKey: {
-              challenge,
-              rp: { name: officeSettings.officeName || "مكتب الصباغ" },
+              challenge, rp: { name: officeSettings.officeName || "مكتب الصباغ" },
               user: { id: userId, name: currentStaff.email || "staff", displayName: currentStaff.name || "المحامي" },
               pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
               authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
@@ -1851,52 +2558,28 @@
             }
           });
           if (cred && cred.rawId) {
-            const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-            localStorage.setItem("sabbagh_bio_cred_id", b64);
+            localStorage.setItem("sabbagh_bio_cred_id", btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
             showToast("تم ربط البصمة / الوجه بنجاح 👆");
           }
-        } catch (err) {
-          showToast("تعذر تفعيل البصمة على هذا المتصفح، رمز الـ 4 أرقام يعمل بنجاح", true);
-        }
+        } catch (_) { showToast("تعذر تفعيل البصمة على هذا المتصفح، رمز الـ 4 أرقام يعمل بنجاح", true); }
       },
       async unlockWithBiometric() {
         try {
-          const b64 = localStorage.getItem("sabbagh_bio_cred_id");
-          if (!b64) return;
+          const b64 = localStorage.getItem("sabbagh_bio_cred_id"); if (!b64) return;
           const rawId = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
           const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-          await navigator.credentials.get({
-            publicKey: {
-              challenge,
-              allowCredentials: [{ id: rawId, type: "public-key" }],
-              userVerification: "required",
-              timeout: 60000
-            }
-          });
-          $("appLockOverlay").classList.remove("open");
-          resetIdleTimer();
-        } catch (_) {
-          $("unlockPinError").textContent = "تعذر التحقق بالبصمة، استخدم رمز الـ 4 أرقام.";
-        }
+          await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: rawId, type: "public-key" }], userVerification: "required", timeout: 60000 } });
+          $("appLockOverlay").classList.remove("open"); resetIdleTimer();
+        } catch (_) { $("unlockPinError").textContent = "تعذر التحقق بالبصمة، استخدم رمز الـ 4 أرقام."; }
       },
-      async logoutFromLock() {
-        localStorage.removeItem("sabbagh_pin_hash");
-        localStorage.removeItem("sabbagh_bio_cred_id");
-        await this.logout();
-      },
+      async logoutFromLock() { localStorage.removeItem("sabbagh_pin_hash"); localStorage.removeItem("sabbagh_bio_cred_id"); await this.logout(); },
       copyPortalLink() { navigator.clipboard.writeText(getPortalUrl()); showToast("تم نسخ رابط بوابة الموكلين"); },
       genClientPass() { $("clientPassword").value = String(Math.floor(100000 + Math.random() * 900000)); },
       genStaffPass() { $("newStaffPass").value = String(Math.floor(100000 + Math.random() * 900000)); },
-      async logout() {
-        clearListeners();
-        if (idleTimer) clearTimeout(idleTimer);
-        await signOut(auth);
-        showLoginScreen();
-      },
+      async logout() { clearListeners(); if (idleTimer) clearTimeout(idleTimer); await signOut(auth); showLoginScreen(); },
       openCaseModal(id = "") {
         if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
-        $("caseForm").reset(); $("caseId").value = id;
-        populateStaffDropdowns();
+        $("caseForm").reset(); $("caseId").value = id; populateStaffDropdowns();
         if (id) {
           const c = allCases.find(x => x.id === id); if (!c) return;
           $("caseModalTitle").textContent = "تعديل القضية";
@@ -1911,8 +2594,7 @@
           $("caseExpenses").value = c.expenses||0; $("caseDocLink").value = c.docLink||""; $("caseNotes").value = c.notes||"";
         } else {
           $("caseModalTitle").textContent = "إضافة قضية جديدة";
-          $("caseYear").value = new Date().getFullYear();
-          $("caseProgress").value = 15;
+          $("caseYear").value = new Date().getFullYear(); $("caseProgress").value = 15;
           if (currentStaff) $("caseAssignedTo").value = currentStaff.uid;
         }
         $("caseModal").classList.add("open");
@@ -1924,8 +2606,7 @@
           const c = allClients.find(x => x.id === id); if (!c) return;
           $("clientModalTitle").textContent = "تعديل بيانات الموكل";
           $("clientName").value = c.name||""; $("clientPhone").value = c.phone||"";
-          $("clientPassword").value = "";
-          $("clientPassword").required = false;
+          $("clientPassword").value = ""; $("clientPassword").required = false;
           $("clientPassHint").textContent = "اتركها فارغة للإبقاء على كلمة المرور المشفّرة الحالية.";
           $("clientPoa").value = c.poa||""; $("clientPoaType").value = c.poaType||"توكيل عام قضايا";
           $("clientNationalId").value = c.nationalId||""; $("clientDocLink").value = c.docLink||""; $("clientNotes").value = c.notes||"";
@@ -1980,35 +2661,70 @@
       },
       async updateCaseProgress(id, val) {
         if (!canEdit()) return;
-        const c = allCases.find(x => x.id === id);
-        await updateDoc(doc(db, "cases", id), { progress: Number(val), updatedAt: new Date().toISOString() });
-        if (c) await logActivity("تعديل", "تحديث نسبة إنجاز", `قضية ${c.caseNumber}/${c.caseYear}`, `النسبة: ${val}%`);
-        showToast(`تم التحديث إلى ${val}%`);
+        const c = allCases.find(x => x.id === id); if (!c) return;
+        const prevVal = Number(c.progress || 0), newVal = Number(val);
+        await updateDoc(doc(db, "cases", id), { progress: newVal, updatedAt: new Date().toISOString() });
+        pushHistory(`نسبة إنجاز قضية ${c.caseNumber}/${c.caseYear} (${newVal}%)`,
+          async () => { await updateDoc(doc(db, "cases", id), { progress: prevVal }); },
+          async () => { await updateDoc(doc(db, "cases", id), { progress: newVal }); }
+        );
+        await logActivity("تعديل", "تحديث نسبة إنجاز", `قضية ${c.caseNumber}/${c.caseYear}`, `النسبة: ${newVal}%`);
+        showToast(`تم التحديث إلى ${newVal}%`, false, true);
       },
       async toggleStage(id, idx, done) {
         if (!canEdit()) return;
-        const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).map(s=>({...s})); if(!st[idx]) return;
+        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
+        const st = (c.stages||[]).map(s=>({...s})); if(!st[idx]) return;
         st[idx].done = done;
-        await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+        const after = cloneObj({ stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+        await updateDoc(doc(db, "cases", id), after);
+        pushHistory(`مرحلة إنجاز (${c.caseNumber}/${c.caseYear})`,
+          async () => { await updateDoc(doc(db, "cases", id), before); },
+          async () => { await updateDoc(doc(db, "cases", id), after); }
+        );
+        showToast(done ? "تم إنجاز المرحلة" : "تم إلغاء تحديد المرحلة", false, true);
       },
       async addStage(id) {
         if (!canEdit()) return;
         const txt = $("newStageInput").value.trim(); if(!txt) return;
-        const c = allCases.find(x=>x.id===id); const st = [...(c.stages||[]), { text: txt, done: false }];
-        await updateDoc(doc(db, "cases", id), { stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
+        const st = [...(c.stages||[]), { text: txt, done: false }];
+        const after = cloneObj({ stages: st, progress: Math.round((st.filter(s=>s.done).length/st.length)*100) });
+        await updateDoc(doc(db, "cases", id), after);
+        pushHistory(`إضافة مرحلة: ${txt.slice(0, 30)}`,
+          async () => { await updateDoc(doc(db, "cases", id), before); },
+          async () => { await updateDoc(doc(db, "cases", id), after); }
+        );
+        showToast("تمت إضافة المرحلة", false, true);
       },
       async deleteStage(id, idx) {
         if (!canEdit()) return;
-        const c = allCases.find(x=>x.id===id); const st = (c.stages||[]).filter((_,i)=>i!==idx);
-        await updateDoc(doc(db, "cases", id), { stages: st, progress: st.length?Math.round((st.filter(s=>s.done).length/st.length)*100):0 });
+        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const before = cloneObj({ stages: c.stages || [], progress: Number(c.progress || 0) });
+        const st = (c.stages||[]).filter((_,i)=>i!==idx);
+        const after = cloneObj({ stages: st, progress: st.length?Math.round((st.filter(s=>s.done).length/st.length)*100):0 });
+        await updateDoc(doc(db, "cases", id), after);
+        pushHistory(`حذف مرحلة (${c.caseNumber}/${c.caseYear})`,
+          async () => { await updateDoc(doc(db, "cases", id), before); },
+          async () => { await updateDoc(doc(db, "cases", id), after); }
+        );
+        showToast("تم حذف المرحلة", false, true);
       },
       async addQuickReport(id) {
         if (!canEdit()) return;
         const txt = $("quickReportInput").value.trim(); if(!txt) return;
-        const c = allCases.find(x=>x.id===id);
-        await updateDoc(doc(db, "cases", id), { reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"", by: currentStaff.name || "" }], notes: txt });
+        const c = allCases.find(x=>x.id===id); if (!c) return;
+        const before = cloneObj({ reports: c.reports || [], notes: c.notes || "" });
+        const after = cloneObj({ reports: [...(c.reports||[]), { date: getTodayStr(), text: txt, nextSession: c.nextSession||"", by: currentStaff.name || "" }], notes: txt });
+        await updateDoc(doc(db, "cases", id), after);
+        pushHistory(`تقرير سريع (${c.caseNumber}/${c.caseYear})`,
+          async () => { await updateDoc(doc(db, "cases", id), before); },
+          async () => { await updateDoc(doc(db, "cases", id), after); }
+        );
         await logActivity("تعديل", "نشر تقرير سريع", `قضية ${c.caseNumber}/${c.caseYear}`, txt.slice(0, 70));
-        showToast("تم نشر التقرير");
+        showToast("تم نشر التقرير", false, true);
       },
       sendClientLoginWa(id) {
         const c = allClients.find(x=>x.id===id); if(!c||!c.phone) return;
@@ -2024,8 +2740,7 @@
         const c = allCases.find(x => x.id === id);
         if (!c || !c.nextSession) return showToast("لا يوجد تاريخ جلسة محدد لهذه القضية", true);
         const dt = c.nextSession.replace(/-/g, "");
-        const dObj = new Date(c.nextSession + "T00:00:00");
-        dObj.setDate(dObj.getDate() + 1);
+        const dObj = new Date(c.nextSession + "T00:00:00"); dObj.setDate(dObj.getDate() + 1);
         const dtNext = `${dObj.getFullYear()}${String(dObj.getMonth()+1).padStart(2,"0")}${String(dObj.getDate()).padStart(2,"0")}`;
         const title = `جلسة قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}`;
         const location = `${c.court || ""}${c.circuit ? " - " + c.circuit : ""}`;
@@ -2041,9 +2756,7 @@
           "END:VEVENT", "END:VCALENDAR"
         ].join("\r\n");
         const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `session-${c.caseNumber}-${c.caseYear}.ics`;
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `session-${c.caseNumber}-${c.caseYear}.ics`;
         document.body.appendChild(a); a.click(); a.remove();
         showToast("تم تجهيز حدث التقويم مع تنبيه قبل الجلسة بيوم");
       },
@@ -2066,32 +2779,72 @@
         if (!canEdit()) return;
         const t = allTasks.find(x => x.id === id);
         await updateDoc(doc(db, "tasks", id), { done });
+        pushHistory(`${done ? "إنجاز" : "إعادة فتح"} مهمة: ${t ? t.title : ""}`,
+          async () => { await updateDoc(doc(db, "tasks", id), { done: !done }); },
+          async () => { await updateDoc(doc(db, "tasks", id), { done }); }
+        );
         if (t) await logActivity("تعديل", done ? "إنجاز مهمة" : "إعادة فتح مهمة", t.title);
+        showToast(done ? "تم إنجاز المهمة ✅" : "تمت إعادة فتح المهمة", false, true);
       },
+
+      // --- Soft Deletes (Move to Recycle Bin + Undo) ---
       async deleteTask(id) {
         if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
         const t = allTasks.find(x => x.id === id);
-        await deleteDoc(doc(db, "tasks", id));
-        if (t) await logActivity("حذف", "حذف مهمة", t.title);
-        showToast("تم الحذف");
+        const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || currentStaff.phone || "المدير" };
+        await updateDoc(doc(db, "tasks", id), delMeta);
+        pushHistory(`نقل مهمة للسلة: ${t ? t.title : ""}`,
+          async () => { await updateDoc(doc(db, "tasks", id), { deleted: false, deletedAt: "", deletedBy: "" }); },
+          async () => { await updateDoc(doc(db, "tasks", id), delMeta); }
+        );
+        if (t) await logActivity("حذف", "نقل مهمة لسلة المحذوفات", t.title);
+        showToast("تم نقل المهمة لسلة المحذوفات 🗑️", false, true);
       },
       async deleteCase(id) {
         if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
         const c = allCases.find(x => x.id === id);
-        if (confirm("حذف القضية نهائياً؟")) {
-          await deleteDoc(doc(db, "cases", id));
-          if (c) await logActivity("حذف", "حذف قضية", `قضية ${c.caseNumber}/${c.caseYear}`, `الموكل: ${c.clientName}`);
-          showToast("تم الحذف");
-        }
+        if (!confirm("نقل القضية إلى سلة المحذوفات؟ (يمكنك استعادتها لاحقاً)")) return;
+        const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || currentStaff.phone || "المدير" };
+        await updateDoc(doc(db, "cases", id), delMeta);
+        pushHistory(`نقل قضية ${c ? c.caseNumber + "/" + c.caseYear : ""} للسلة`,
+          async () => { await updateDoc(doc(db, "cases", id), { deleted: false, deletedAt: "", deletedBy: "" }); },
+          async () => { await updateDoc(doc(db, "cases", id), delMeta); }
+        );
+        if (c) await logActivity("حذف", "نقل قضية لسلة المحذوفات", `قضية ${c.caseNumber}/${c.caseYear}`, `الموكل: ${c.clientName}`);
+        showToast("تم نقل القضية لسلة المحذوفات 🗑️", false, true);
       },
       async deleteClient(id) {
         if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
         const c = allClients.find(x => x.id === id);
-        if (confirm("حذف الموكل؟")) {
-          await deleteDoc(doc(db, "clients", id));
-          if (c) await logActivity("حذف", "حذف موكل", c.name, `موبايل: ${c.phone}`);
-          showToast("تم الحذف");
-        }
+        if (!confirm("نقل الموكل إلى سلة المحذوفات؟ (يمكنك استعادته لاحقاً)")) return;
+        const delMeta = { deleted: true, deletedAt: new Date().toISOString(), deletedBy: currentStaff.name || currentStaff.phone || "المدير" };
+        await updateDoc(doc(db, "clients", id), delMeta);
+        pushHistory(`نقل موكل للسلة: ${c ? c.name : ""}`,
+          async () => { await updateDoc(doc(db, "clients", id), { deleted: false, deletedAt: "", deletedBy: "" }); },
+          async () => { await updateDoc(doc(db, "clients", id), delMeta); }
+        );
+        if (c) await logActivity("حذف", "نقل موكل لسلة المحذوفات", c.name, `موبايل: ${c.phone}`);
+        showToast("تم نقل الموكل لسلة المحذوفات 🗑️", false, true);
+      },
+      async deletePayment(caseId, payIdx) {
+        if (!canAdmin()) return showToast("الحذف لمدير المكتب فقط", true);
+        const c = allCases.find(x => x.id === caseId);
+        if (!c || !c.payments || !c.payments[payIdx]) return;
+        const p = c.payments[payIdx];
+        if (!confirm(`نقل دفعة ${formatMoney(p.amount)} ج.م إلى سلة المحذوفات؟`)) return;
+        const before = cloneObj({ paidFees: Number(c.paidFees || 0), payments: c.payments });
+        const newPays = cloneObj(c.payments);
+        newPays[payIdx].deleted = true;
+        newPays[payIdx].deletedAt = new Date().toISOString();
+        newPays[payIdx].deletedBy = currentStaff.name || currentStaff.phone || "المدير";
+        const after = cloneObj({ paidFees: Math.max(0, Number(c.paidFees || 0) - Number(p.amount || 0)), payments: newPays });
+        await updateDoc(doc(db, "cases", caseId), after);
+        pushHistory(`نقل دفعة ${formatMoney(p.amount)} ج.م للسلة`,
+          async () => { await updateDoc(doc(db, "cases", caseId), before); },
+          async () => { await updateDoc(doc(db, "cases", caseId), after); }
+        );
+        await logActivity("حذف", "نقل دفعة أتعاب للسلة", `${c.clientName} (${formatMoney(p.amount)} ج.م)`);
+        showToast("تم نقل الدفعة لسلة المحذوفات 🗑️", false, true);
       }
     };
   </script>
