@@ -99,6 +99,17 @@
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     .data-table th, .data-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: right; }
     .data-table th { background: var(--surface-2); font-weight: 800; }
+    .mic-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 3px 9px; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .mic-btn.recording { background: var(--red); color: #fff; border-color: var(--red); animation: pulseMic 1s infinite; }
+    @keyframes pulseMic { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .label-row label { margin-bottom: 0; }
+    .sig-pad-wrap { background: #ffffff; border: 2px dashed var(--border); border-radius: 12px; overflow: hidden; touch-action: none; position: relative; }
+    .sig-pad { width: 100%; height: 140px; display: block; cursor: crosshair; touch-action: none; }
+    #delegationView { display: none; min-height: 100vh; background: var(--bg); padding: 14px; max-width: 720px; margin: 0 auto; }
+    .qr-label-card { background: #ffffff; color: #000000; border: 2px solid #000; border-radius: 14px; padding: 16px; text-align: center; max-width: 380px; margin: 0 auto 12px; }
+    .qr-box { display: inline-block; padding: 8px; background: #fff; border: 1px solid #ddd; border-radius: 10px; margin: 8px 0; }
+    .qr-box img, .qr-box svg { display: block; width: 170px; height: 170px; }
     .role-banner { position: sticky; top: 61px; z-index: 55; background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 6px 12px; font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .undo-bar { display: inline-flex; align-items: center; gap: 4px; }
     .undo-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
@@ -237,6 +248,21 @@
       <button type="button" id="unlockBioBtn" class="btn btn-blue btn-full" style="margin-top:8px;display:none;" onclick="app.unlockWithBiometric()">👆 فتح بالبصمة / الوجه</button>
       <div id="unlockPinError" style="color:var(--red);font-size:0.8rem;font-weight:700;margin-top:8px;"></div>
       <button type="button" class="btn btn-secondary btn-sm btn-full" style="margin-top:14px;" onclick="app.logoutFromLock()">نسيت الرمز؟ تسجيل خروج كامل</button>
+    </div>
+  </div>
+
+  <!-- شاشة عرض إنابة الزميل المؤقتة (بدون تسجيل دخول) -->
+  <div id="delegationView">
+    <div class="card" style="margin-top:8px;">
+      <div class="card-top">
+        <div>
+          <h2 id="delViewOffice" style="margin:0;font-size:1.15rem;">⚖️ بطاقة إنابة مؤقتة</h2>
+          <div id="delViewExpiry" class="card-sub"></div>
+        </div>
+        <span class="badge badge-blue" id="delViewBadge">إنابة مؤقتة</span>
+      </div>
+      <div id="delViewBody"></div>
+      <div class="card-actions" id="delViewActions"></div>
     </div>
   </div>
 
@@ -417,6 +443,10 @@
         <div class="tools-grid-3">
           <button class="btn btn-secondary btn-sm" onclick="app.openCourtRollModal()">📜 رول الجلسات</button>
           <button class="btn btn-green btn-sm" id="tomorrowRemindersBtn" onclick="app.openTomorrowRemindersModal()">📲 تذكيرات الغد</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.openTemplatesModal('')">📄 قوالب جاهزة</button>
+        </div>
+        <div class="tools-grid">
+          <button class="btn btn-secondary btn-sm" onclick="app.openLibraryModal()">📚 المكتبة القانونية</button>
           <button class="btn btn-blue btn-sm admin-only" onclick="app.openAnnouncementModal()">📢 إعلان للموكلين</button>
         </div>
         <div class="section-head" style="flex-wrap:wrap;">
@@ -491,8 +521,9 @@
         <div class="tools-grid">
           <button class="btn btn-secondary btn-sm" onclick="app.openOfficeExpensesModal()">🏢 مصروفات المكتب</button>
           <button class="btn btn-secondary btn-sm" onclick="app.openEstimatesModal()">📋 المقايسات والعروض</button>
+          <button class="btn btn-primary btn-sm edit-only" onclick="app.openFeeContractModal('')">✍️ عقد أتعاب وتوقيع</button>
           <button class="btn btn-blue btn-sm" onclick="app.openMonthlyReportModal()">📊 التقرير الشهري</button>
-          <button class="btn btn-green btn-sm" onclick="app.openTaxSummaryModal()">🧾 الملخص الضريبي</button>
+          <button class="btn btn-green btn-sm" style="grid-column:1/-1;" onclick="app.openTaxSummaryModal()">🧾 الملخص الضريبي السنوي</button>
         </div>
         <div class="pills" id="feesFilterPills">
           <button class="pill active" data-filter="all">الكل</button>
@@ -608,7 +639,7 @@
           <div class="form-group"><label>المدفوع حتى الآن (ج.م)</label><input type="number" id="casePaidFees" min="0" value="0" /></div>
           <div class="form-group"><label>مصروفات ورسوم (ج.م)</label><input type="number" id="caseExpenses" min="0" value="0" /></div>
           <div class="form-group"><label>رابط مستندات (Drive)</label><input type="url" id="caseDocLink" placeholder="اختياري" /></div>
-          <div class="form-group full"><label>موضوع القضية / التقرير العام</label><textarea id="caseNotes" rows="3" placeholder="ملخص القضية وآخر المستجدات..."></textarea></div>
+          <div class="form-group full"><div class="label-row"><label>موضوع القضية / التقرير العام</label><button type="button" class="mic-btn" onclick="app.toggleVoiceDictation('caseNotes', this)">🎤 إملاء صوتي</button></div><textarea id="caseNotes" rows="3" placeholder="ملخص القضية وآخر المستجدات..."></textarea></div>
         </div>
         <button type="submit" class="btn btn-primary btn-full">حفظ القضية</button>
       </form>
@@ -694,7 +725,7 @@
           </div>
         </div>
         <div class="form-group"><label>تحديث نسبة الإنجاز: <b id="decProgVal">0%</b></label><input type="range" id="decProgress" min="0" max="100" step="5" oninput="document.getElementById('decProgVal').textContent=this.value+'%'" /></div>
-        <div class="form-group"><label>قرار الجلسة / التقرير الجديد *</label><textarea id="decReportText" rows="3" required placeholder="مثال: تم حضور الجلسة وتقديم المستندات..."></textarea></div>
+        <div class="form-group"><div class="label-row"><label>قرار الجلسة / التقرير الجديد *</label><button type="button" class="mic-btn" onclick="app.toggleVoiceDictation('decReportText', this)">🎤 إملاء صوتي</button></div><textarea id="decReportText" rows="3" required placeholder="مثال: تم حضور الجلسة وتقديم المستندات..."></textarea></div>
         <button type="submit" class="btn btn-primary btn-full">حفظ التحديث وإضافته للتقرير</button>
       </form>
     </div>
@@ -939,6 +970,8 @@
               <option value="حكم / قرار">حكم / قرار</option>
               <option value="عقد / إيصال">عقد / إيصال</option>
               <option value="هوية / بطاقة">هوية / بطاقة</option>
+              <option value="معاينة ميدانية">معاينة ميدانية (مختومة)</option>
+              <option value="عقد أتعاب موقّع">عقد أتعاب موقّع</option>
               <option value="مستندات أخرى">مستندات أخرى</option>
             </select>
           </div>
@@ -950,6 +983,17 @@
         <div class="switch-row">
           <span>📄 تفعيل فلتر المسح الضوئي (أبيض وأسود واضح للمستندات)</span>
           <input type="checkbox" id="docScanFilter" checked />
+        </div>
+        <div class="switch-row">
+          <span>📍 ختم معاينة ميدانية (التاريخ والوقت + الموقع GPS على الصورة)</span>
+          <input type="checkbox" id="docGpsStamp" />
+        </div>
+        <div id="docGpsWrap" style="display:none;margin-bottom:8px;">
+          <div class="input-row">
+            <input type="text" id="docGpsLocationText" placeholder="وصف المكان أو الإحداثيات (يُلتقط تلقائياً)" />
+            <button type="button" class="btn btn-blue btn-sm" onclick="app.captureDocGps()">📍 التقاط GPS</button>
+          </div>
+          <div id="docGpsHint" class="helper-hint">سيتم طباعة التاريخ والوقت والموقع على أسفل الصورة كإثبات حالة.</div>
         </div>
         <div class="switch-row" id="docVisibleRow">
           <span>👁️ السماح للموكل بمشاهدة هذا المستند في بوابته</span>
@@ -1115,6 +1159,180 @@
         </div>
         <button type="submit" class="btn btn-primary btn-full">حفظ ونشر الإعلان</button>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة قوالب المستندات الجاهزة -->
+  <div class="modal-overlay" id="templatesModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📄 قوالب المستندات القانونية الجاهزة</h3><button class="icon-btn" onclick="app.closeModal('templatesModal')">✕</button></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اختر القالب</label>
+          <select id="tplTypeSelect" onchange="app.generateTemplateDraft()">
+            <option value="warning">إنذار رسمي على يد محضر</option>
+            <option value="petition">صحيفة / عريضة دعوى</option>
+            <option value="memo">مذكرة بدفاع</option>
+            <option value="cert">طلب استخراج شهادة / صورة رسمية</option>
+            <option value="receipt_docs">إقرار استلام أصول مستندات</option>
+            <option value="settlement">خطاب تفاوض وتسوية ودية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تعبئة تلقائية من قضية</label>
+          <select id="tplCaseSelect" onchange="app.generateTemplateDraft()"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label>نص المستند (قابل للتعديل بحرية)</label>
+          <button type="button" class="mic-btn" onclick="app.toggleVoiceDictation('tplEditorArea', this)">🎤 إملاء صوتي</button>
+        </div>
+        <textarea id="tplEditorArea" rows="11" style="line-height:1.75;"></textarea>
+      </div>
+      <div class="card-actions" style="margin-top:6px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.exportTemplatePdf()">📄 إنشاء PDF</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="app.sendTemplateWa()">💬 واتساب</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.copyTemplateText()">📋 نسخ النص</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عقد الأتعاب الرقمي والتوقيع باللمس -->
+  <div class="modal-overlay" id="feeContractModal">
+    <div class="modal">
+      <div class="modal-head"><h3>✍️ عقد اتفاق أتعاب وتوقيع باللمس</h3><button class="icon-btn" onclick="app.closeModal('feeContractModal')">✕</button></div>
+      <div class="form-group">
+        <label>ربط بقضية (تعبئة تلقائية وحفظ العقد في ملفها)</label>
+        <select id="conCaseSelect" onchange="app.fillContractFromCase(this.value)"></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>اسم الموكل (الطرف الثاني) *</label><input type="text" id="conClientName" placeholder="الاسم بالكامل" /></div>
+        <div class="form-group"><label>الرقم القومي للموكل</label><input type="text" id="conClientNid" placeholder="14 رقم" /></div>
+        <div class="form-group"><label>موبايل الموكل</label><input type="tel" id="conClientPhone" placeholder="01xxxxxxxxx" /></div>
+        <div class="form-group"><label>إجمالي الأتعاب (ج.م) *</label><input type="number" id="conTotalFees" min="0" value="0" /></div>
+        <div class="form-group"><label>المقدم المدفوع الآن (ج.م)</label><input type="number" id="conPaidFees" min="0" value="0" /></div>
+        <div class="form-group"><label>تاريخ التعاقد</label><input type="date" id="conDate" /></div>
+      </div>
+      <div class="form-group"><label>موضوع التوكيل / القضية *</label><input type="text" id="conSubject" placeholder="مثال: مباشرة الدعوى رقم ... أمام محكمة ..." /></div>
+      <div class="form-group"><label>شروط السداد والبنود الإضافية</label><textarea id="conTerms" rows="3">1. يلتزم الطرف الأول ببذل العناية القانونية اللازمة لمباشرة الدعوى المذكورة.
+2. يُسدد باقي الأتعاب على دفعات متفق عليها، ولا تشمل الأتعاب الرسوم القضائية والانتقالات والخبراء.
+3. يُعد هذا العقد سنداً رسمياً معتمداً وموقّعاً من الطرفين.</textarea></div>
+
+      <div class="setting-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="font-size:0.84rem;">✍️ توقيع الموكل (الطرف الثاني) باللمس:</b>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.clearSigPad('clientSigCanvas')">مسح</button>
+        </div>
+        <div class="sig-pad-wrap"><canvas id="clientSigCanvas" class="sig-pad"></canvas></div>
+      </div>
+
+      <div class="setting-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="font-size:0.84rem;">✍️ توقيع المحامي (الطرف الأول) باللمس:</b>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.clearSigPad('lawyerSigCanvas')">مسح</button>
+        </div>
+        <div class="sig-pad-wrap"><canvas id="lawyerSigCanvas" class="sig-pad"></canvas></div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="saveSignedContractBtn" onclick="app.finalizeSignedContract()">💾 حفظ العقد الموقّع + إنشاء PDF</button>
+    </div>
+  </div>
+
+  <!-- نافذة مشاركة قضية للإنابة بصلاحية مؤقتة -->
+  <div class="modal-overlay" id="delegationModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🤝 إنابة زميل بصلاحية مؤقتة</h3><button class="icon-btn" onclick="app.closeModal('delegationModal')">✕</button></div>
+      <input type="hidden" id="delCaseId" />
+      <p id="delCaseLabel" style="margin-top:0;color:var(--muted);font-size:0.82rem;"></p>
+      <div class="helper-hint" style="margin-bottom:10px;">يُنشئ رابطاً مؤقتاً لزميلك لحضور الجلسة بدون إظهار الأتعاب أو رقم الموكل، وتنتهي صلاحية الرابط تلقائياً بانتهاء المدة.</div>
+      <div class="form-grid">
+        <div class="form-group"><label>اسم الزميل المحامي (اختياري)</label><input type="text" id="delColleagueName" placeholder="أ/ ..." /></div>
+        <div class="form-group">
+          <label>مدة صلاحية الرابط</label>
+          <select id="delDurationHours">
+            <option value="24">24 ساعة (يوم واحد)</option>
+            <option value="48" selected>48 ساعة (يومان)</option>
+            <option value="168">7 أيام (أسبوع)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label>المطلوب تنفيذه في الجلسة *</label>
+          <button type="button" class="mic-btn" onclick="app.toggleVoiceDictation('delInstructions', this)">🎤 إملاء صوتي</button>
+        </div>
+        <textarea id="delInstructions" rows="3" placeholder="مثال: حضور الجلسة وتقديم حافظة المستندات وطلب أجل للاطلاع والرد..."></textarea>
+      </div>
+      <div class="card-actions" style="margin-top:6px;">
+        <button type="button" class="btn btn-green btn-sm" onclick="app.shareDelegationWa()">💬 إرسال للزميل واتساب</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.copyDelegationLink()">🔗 نسخ الرابط المؤقت</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportDelegationPdf()">📄 بطاقة إنابة PDF</button>
+      </div>
+      <div id="delGeneratedBox" class="cred-box" style="display:none;word-break:break-all;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- نافذة كود QR للملف الورقي -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📱 كود QR لملف القضية الورقي</h3><button class="icon-btn" onclick="app.closeModal('qrModal')">✕</button></div>
+      <div class="helper-hint" style="margin-bottom:10px;">اطبع الملصق أو احفظه PDF وألصقه على غلاف الملف الورقي — بمجرد مسح الكود بكاميرا الموبايل يفتح ملف القضية فوراً داخل التطبيق.</div>
+      <div id="qrLabelPreview"></div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="app.exportQrLabelPdf()">📄 حفظ / طباعة الملصق PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.copyCaseDirectLink()">🔗 نسخ رابط القضية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مكتبة المكتب القانونية -->
+  <div class="modal-overlay" id="libraryModal">
+    <div class="modal">
+      <div class="modal-head"><h3>📚 مكتبة المكتب القانونية</h3><button class="icon-btn" onclick="app.closeModal('libraryModal')">✕</button></div>
+      <div class="setting-block edit-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <h4 style="margin:0;" id="libFormHeading">➕ إضافة مبدأ / دفع / صيغة للمكتبة</h4>
+          <button type="button" class="btn btn-blue btn-sm" onclick="app.seedStarterLibrary()">✨ تحميل باقة مبادئ مصرية</button>
+        </div>
+        <form id="libraryForm">
+          <input type="hidden" id="libId" />
+          <div class="form-grid">
+            <div class="form-group"><label>العنوان *</label><input type="text" id="libTitle" required placeholder="مثال: الدفع بانتفاء الركن المادي / مبدأ نقض..." /></div>
+            <div class="form-group">
+              <label>التصنيف</label>
+              <select id="libCategory">
+                <option value="أحكام نقض ومبادئ">أحكام نقض ومبادئ</option>
+                <option value="دفوع قانونية">دفوع قانونية</option>
+                <option value="صيغ ومذكرات">صيغ ومذكرات</option>
+                <option value="مواد قوانين">مواد قوانين</option>
+                <option value="ملاحظات وبحوث">ملاحظات وبحوث</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="label-row">
+              <label>النص الكامل *</label>
+              <button type="button" class="mic-btn" onclick="app.toggleVoiceDictation('libContent', this)">🎤 إملاء صوتي</button>
+            </div>
+            <textarea id="libContent" rows="4" required placeholder="اكتب نص المبدأ أو الدفع أو الصيغة القانونية..."></textarea>
+          </div>
+          <div class="form-grid">
+            <button type="submit" class="btn btn-primary btn-sm">💾 حفظ في المكتبة</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="app.resetLibraryForm()">تفريغ الحقول</button>
+          </div>
+        </form>
+      </div>
+      <div class="search-box"><input type="search" id="libSearchInput" placeholder="🔍 ابحث في المكتبة القانونية..." oninput="app.renderLibraryList()" /></div>
+      <div class="pills" id="libFilterPills">
+        <button class="pill active" data-lib="all">الكل</button>
+        <button class="pill" data-lib="أحكام نقض ومبادئ">أحكام نقض</button>
+        <button class="pill" data-lib="دفوع قانونية">دفوع</button>
+        <button class="pill" data-lib="صيغ ومذكرات">صيغ</button>
+        <button class="pill" data-lib="مواد قوانين">قوانين</button>
+        <button class="pill" data-lib="ملاحظات وبحوث">بحوث</button>
+      </div>
+      <div id="libraryListContainer"></div>
     </div>
   </div>
 
@@ -1340,7 +1558,11 @@
     let allCasesRaw = [], allClientsRaw = [], allTasksRaw = [], allAttachmentsRaw = [], allExpensesRaw = [];
     let allCases = [], archivedCases = [], allNonDeletedCases = [], allClients = [], allTasks = [], allStaff = [], allLogs = [], allAttachments = [], allExpenses = [], allEstimates = [];
     let officeAnnouncement = { active: false, title: '', body: '', style: 'info' };
-    let preparedDocDataUrl = '', preparedDocSizeKb = 0, lastDocRawFile = null;
+    let allLibrary = [], libFilter = 'all';
+    let preparedDocDataUrl = '', preparedDocSizeKb = 0, lastDocRawFile = null, preparedGps = { lat: null, lng: null, text: '' };
+    let activeVoiceRec = null, activeVoiceBtn = null, pendingQrCaseId = null, qrLibPromise = null, currentQrHtml = '';
+    const urlParamsInit = new URLSearchParams(window.location.search);
+    let deepLinkCaseId = urlParamsInit.get('case') || '';
     let currentUser = null, currentStaff = null, currentClient = null, activeDetailsCaseId = null, activeExecCaseId = null;
     let caseFilterStatus = "all", taskFilter = "open", feesFilter = "all", agendaOwnerFilter = "all", logFilter = "all", binFilter = "all", alertFilter = "all";
     let unsubscribers = [];
@@ -1542,8 +1764,8 @@
     function buildFullBackupObject() {
       const safeClients = allClientsRaw.map(({ password, ...rest }) => rest);
       return {
-        app: "El-Sabbagh v6 (Docs & Finance)",
-        version: 6,
+        app: "El-Sabbagh v7 (Full Legal Suite)",
+        version: 7,
         exportedAt: new Date().toISOString(),
         officeSettings,
         officeAnnouncement,
@@ -1552,6 +1774,7 @@
         tasks: allTasksRaw,
         expenses: allExpensesRaw,
         estimates: allEstimates,
+        library: allLibrary,
         attachments: allAttachmentsRaw,
         activity_logs: allLogs
       };
@@ -2162,7 +2385,7 @@
       clearListeners();
       currentUser = null; currentStaff = null; currentClient = null;
       allCasesRaw = []; allClientsRaw = []; allTasksRaw = []; allAttachmentsRaw = []; allExpensesRaw = [];
-      allCases = []; archivedCases = []; allNonDeletedCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = []; allAttachments = []; allExpenses = []; allEstimates = [];
+      allCases = []; archivedCases = []; allNonDeletedCases = []; allClients = []; allTasks = []; allStaff = []; allLogs = []; allAttachments = []; allExpenses = []; allEstimates = []; allLibrary = [];
       undoStack = []; redoStack = []; autoSnapScheduled = false;
       $("adminApp").style.display = "none";
       $("clientApp").style.display = "none";
@@ -2178,7 +2401,7 @@
     $("authCheckingHint").textContent = "جاري التحقق من حالة الجلسة...";
     onAuthStateChanged(auth, async (user) => {
       clearListeners();
-      if (!user) { showLoginScreen(); return; }
+      if (!user) { if (!urlParamsInit.get('delegate')) showLoginScreen(); return; }
       currentUser = user;
       const email = String(user.email || "").toLowerCase();
 
@@ -2305,6 +2528,13 @@
         renderAdminAll();
         syncBinCountUI();
         maybeRunDailyAutoSnapshot();
+        if (deepLinkCaseId) {
+          const hit = allNonDeletedCases.find(x => x.id === deepLinkCaseId);
+          if (hit) {
+            const cid = deepLinkCaseId; deepLinkCaseId = "";
+            setTimeout(() => window.app.openCaseDetails(cid), 250);
+          }
+        }
         if (activeDetailsCaseId && $("caseDetailsModal").classList.contains("open")) window.app.openCaseDetails(activeDetailsCaseId, true);
         if (activeExecCaseId && $("executionModal").classList.contains("open")) window.app.renderExecStepsUI(activeExecCaseId);
       }));
@@ -2355,6 +2585,11 @@
       unsubscribers.push(onSnapshot(collection(db, "estimates"), (snap) => {
         allEstimates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
         if ($("estimatesModal").classList.contains("open")) renderEstimatesList();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "library"), (snap) => {
+        allLibrary = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+        if ($("libraryModal").classList.contains("open")) window.app.renderLibraryList();
       }));
     }
 
@@ -3094,7 +3329,7 @@
     });
 
     // --- Stage 4: Document Scanner & Compression Engine ---
-    function processImageFileToDataUrl(file, applyScanFilter = true) {
+    function processImageFileToDataUrl(file, applyScanFilter = true, stampInfo = null) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
@@ -3129,6 +3364,25 @@
               ctx.putImageData(imgData, 0, 0);
             }
 
+            // Official Inspection Watermark Stamp (Date + Time + GPS Location)
+            if (stampInfo && stampInfo.enabled) {
+              const barH = Math.max(82, Math.round(h * 0.12));
+              ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+              ctx.fillRect(0, h - barH, w, barH);
+              const fSize = Math.max(15, Math.min(24, Math.round(w * 0.023)));
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `bold ${fSize}px Cairo, Tahoma, Arial, sans-serif`;
+              ctx.textAlign = "right";
+              ctx.direction = "rtl";
+              const padX = Math.max(14, Math.round(w * 0.025));
+              const line1 = `⚖️ ${stampInfo.office || "مكتب المحاماة"} ${stampInfo.caseLabel ? "• " + stampInfo.caseLabel : ""}`;
+              const line2 = `🕒 ${stampInfo.timestamp}   |   📍 ${stampInfo.location || "بدون إحداثيات"}`;
+              ctx.fillText(line1, w - padX, h - barH + Math.round(barH * 0.42));
+              ctx.fillStyle = "#fbbf24";
+              ctx.font = `bold ${Math.max(13, fSize - 2)}px Cairo, Tahoma, Arial, sans-serif`;
+              ctx.fillText(line2, w - padX, h - barH + Math.round(barH * 0.80));
+            }
+
             let quality = 0.72;
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
             if (dataUrl.length > 520000) {
@@ -3151,13 +3405,22 @@
       if (!lastDocRawFile) return;
       try {
         $("docPreviewMeta").textContent = "جاري معالجة الصورة وتطبيق الفلتر...";
-        const res = await processImageFileToDataUrl(lastDocRawFile, $("docScanFilter").checked);
+        const gpsOn = $("docGpsStamp").checked;
+        const nowStamp = new Date().toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "medium" });
+        const stampInfo = gpsOn ? {
+          enabled: true,
+          office: officeSettings.officeName,
+          caseLabel: $("docCaseLabel").textContent || "",
+          timestamp: nowStamp,
+          location: $("docGpsLocationText").value.trim() || preparedGps.text || "تم التصوير ميدانياً"
+        } : null;
+        const res = await processImageFileToDataUrl(lastDocRawFile, $("docScanFilter").checked, stampInfo);
         preparedDocDataUrl = res.dataUrl;
         preparedDocSizeKb = res.sizeKb;
         const img = $("docPreviewImg");
         img.src = preparedDocDataUrl;
         img.classList.add("show");
-        $("docPreviewMeta").textContent = `✅ الصورة جاهزة للرفع — الحجم بعد الضغط: ${res.sizeKb} كيلوبايت ${$("docScanFilter").checked ? "(فلتر مسح ضوئي)" : "(ألوان أصلية)"}`;
+        $("docPreviewMeta").textContent = `✅ الصورة جاهزة للرفع — الحجم: ${res.sizeKb} ك.ب ${$("docScanFilter").checked ? "(مسح ضوئي)" : "(ألوان أصلية)"}${gpsOn ? " + 📍 مختومة بالوقت والموقع" : ""}`;
       } catch (err) {
         preparedDocDataUrl = "";
         $("docPreviewMeta").textContent = "⚠️ " + err.message;
@@ -3169,6 +3432,13 @@
       refreshDocPreview();
     });
     $("docScanFilter").addEventListener("change", refreshDocPreview);
+    $("docGpsStamp").addEventListener("change", () => {
+      const on = $("docGpsStamp").checked;
+      $("docGpsWrap").style.display = on ? "block" : "none";
+      if (on && !preparedGps.lat) window.app.captureDocGps();
+      refreshDocPreview();
+    });
+    $("docGpsLocationText").addEventListener("change", refreshDocPreview);
 
     $("uploadDocForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -3213,6 +3483,10 @@
             dataUrl: preparedDocDataUrl,
             sizeKb: preparedDocSizeKb,
             scanMode: $("docScanFilter").checked,
+            gpsStamped: $("docGpsStamp").checked,
+            gpsLat: $("docGpsStamp").checked ? preparedGps.lat : null,
+            gpsLng: $("docGpsStamp").checked ? preparedGps.lng : null,
+            gpsLabel: $("docGpsStamp").checked ? ($("docGpsLocationText").value.trim() || preparedGps.text) : "",
             uploadedBy: "staff",
             uploaderName: currentStaff?.name || currentStaff?.phone || "محامي",
             status: "approved",
@@ -3445,28 +3719,60 @@
 
     async function buildPdfBlobFromCurrent() {
       await loadHtml2PdfLib();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      const prevScrollX = window.scrollX || 0;
+      const prevScrollY = window.scrollY || 0;
+      window.scrollTo(0, 0);
+
+      // Visible top-left stage (always visible at document origin) so html2canvas captures 100% crisp Arabic RTL PDF on mobile
+      const stage = document.createElement("div");
+      stage.style.cssText = "position:absolute;top:0;left:0;width:740px;background:#ffffff;color:#000000;z-index:2500;direction:ltr;padding:0;margin:0;box-sizing:border-box;";
+
       const wrap = document.createElement("div");
       wrap.dir = "rtl";
-      wrap.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#ffffff;color:#000000;padding:24px;font-family:'Cairo',sans-serif;line-height:1.6;";
+      wrap.style.cssText = "position:relative;width:740px;background:#ffffff;color:#000000;padding:24px;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7;box-sizing:border-box;direction:rtl;text-align:right;";
       wrap.innerHTML = `<style>
-        .print-box { border: 1px solid #222; padding: 12px; margin-bottom: 12px; border-radius: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
-        th, td { border: 1px solid #222; padding: 6px 8px; text-align: right; }
-        th { background: #eeeeee; }
-      </style>${currentPdfHtml}`;
-      document.body.appendChild(wrap);
+        .pdf-doc-root, .pdf-doc-root * { color: #000000 !important; box-sizing: border-box; }
+        .pdf-doc-root .print-box { border: 1.5px solid #222; padding: 12px; margin-bottom: 12px; border-radius: 8px; background: #ffffff; page-break-inside: avoid; }
+        .pdf-doc-root table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+        .pdf-doc-root th, .pdf-doc-root td { border: 1px solid #222; padding: 6px 8px; text-align: right; }
+        .pdf-doc-root th { background: #eeeeee !important; font-weight: 700; }
+        .pdf-doc-root img { max-width: 100%; height: auto; }
+      </style><div class="pdf-doc-root">${currentPdfHtml}</div>`;
+      stage.appendChild(wrap);
+      document.body.appendChild(stage);
+
       try {
+        const imgs = [...wrap.querySelectorAll("img")];
+        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
         const opt = {
           margin: [8, 8, 8, 8],
           filename: currentPdfFileName,
           image: { type: "jpeg", quality: 0.95 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 740,
+            windowWidth: 740
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] }
         };
         const blob = await window.html2pdf().set(opt).from(wrap).outputPdf("blob");
         return blob;
       } finally {
-        wrap.remove();
+        stage.remove();
+        window.scrollTo(prevScrollX, prevScrollY);
       }
     }
 
@@ -3576,6 +3882,164 @@
       }
     });
 
+        // --- STAGE 5: Temporary Delegation Link Interceptor (Before Login) ---
+    function b64EncodeUnicode(str) {
+      return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function b64DecodeUnicode(str) {
+      let s = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      return decodeURIComponent(escape(atob(s)));
+    }
+
+    (function checkDelegationMode() {
+      const token = urlParamsInit.get("delegate");
+      if (!token) return;
+      try {
+        const data = JSON.parse(b64DecodeUnicode(token));
+        $("loginScreen").style.display = "none";
+        $("delegationView").style.display = "block";
+        $("delViewOffice").textContent = `⚖️ بطاقة إنابة — ${data.office || "مكتب محاماة"}`;
+        const expired = !data.exp || Date.now() > Number(data.exp);
+        if (expired) {
+          $("delViewBadge").className = "badge badge-red";
+          $("delViewBadge").textContent = "منتهية الصلاحية";
+          $("delViewExpiry").textContent = "انتهت صلاحية هذا الرابط المؤقت.";
+          $("delViewBody").innerHTML = `<div class="alert-box danger show" style="margin-top:10px;">⏳ <b>عذراً، انتهت صلاحية رابط الإنابة المؤقتة.</b><br>يرجى التواصل مع المحامي الأصلي لإرسال رابط محدث إذا لزم الأمر.</div>`;
+          $("delViewActions").innerHTML = `<a class="btn btn-primary btn-sm" href="${location.origin + location.pathname}">فتح التطبيق الرئيسي</a>`;
+          return;
+        }
+        const remHrs = Math.max(1, Math.round((Number(data.exp) - Date.now()) / 3600000));
+        $("delViewBadge").className = "badge badge-green";
+        $("delViewBadge").textContent = `صالح لمدة ${remHrs} ساعة`;
+        $("delViewExpiry").textContent = data.colleague ? `موجّه إلى الأستاذ / ${data.colleague}` : "بطاقة إنابة حضور جلسة (ملخص مؤقت وآمن)";
+        $("delViewBody").innerHTML = `
+          <div class="meta-grid">
+            <div class="meta-item"><span>رقم القضية والسنة</span><b>${esc(data.caseNum)} / ${esc(data.caseYear)} (${esc(data.degree||"أول درجة")})</b></div>
+            <div class="meta-item"><span>المحكمة والدائرة</span><b>${esc(data.court)} ${data.circuit ? "— " + esc(data.circuit) : ""}</b></div>
+            <div class="meta-item"><span>تاريخ الجلسة</span><b>📅 ${esc(data.session || "—")} ${data.time ? "• 🕘 " + esc(data.time) : ""}</b></div>
+            <div class="meta-item"><span>نوع القضية</span><b>${esc(data.type || "—")}</b></div>
+            <div class="meta-item"><span>الموكل وصفته</span><b>${esc(data.client)} (${esc(data.role || "موكل")})</b></div>
+            <div class="meta-item"><span>الخصم</span><b>${esc(data.opponent || "—")}</b></div>
+          </div>
+          <div class="notes-box" style="border-right-color:var(--green);background:var(--green-soft);"><b>🎯 المطلوب تنفيذه في الجلسة:</b><br>${esc(data.inst || "حضور الجلسة وإثبات الحضور")}</div>
+          ${data.lastReports && data.lastReports.length ? `<div style="margin-top:12px;"><div style="font-size:0.82rem;font-weight:800;margin-bottom:6px;">📜 آخر القرارات والتقارير:</div>${data.lastReports.map(r => `<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>` : ""}
+        `;
+        const wa = data.officeWa ? formatWaPhone(data.officeWa) : "";
+        const replyMsg = `تحية طيبة، بخصوص إنابة قضية رقم ${data.caseNum}/${data.caseYear} (${data.court}):\nتم حضور الجلسة والقرار هو: `;
+        $("delViewActions").innerHTML = `
+          ${wa ? `<a class="btn btn-green btn-sm" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(replyMsg)}">💬 إرسال قرار الجلسة للمكتب واتساب</a>` : ""}
+          ${data.officePhone ? `<a class="btn btn-blue btn-sm" href="tel:${normPhone(data.officePhone)}">📞 اتصال بالمحامي الأصلي</a>` : ""}
+        `;
+      } catch (_) {}
+    })();
+
+    // --- STAGE 5: Signature Canvas Pad Initializer (Touch + Mouse) ---
+    const sigPadStates = {};
+    function initSignaturePad(canvasId) {
+      const canvas = $(canvasId);
+      if (!canvas) return;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(280, Math.round(rect.width || 320));
+      const cssH = 140;
+      canvas.width = cssW * ratio;
+      canvas.height = cssH * ratio;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cssW, cssH);
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      sigPadStates[canvasId] = { drawing: false, hasInk: false, cssW, cssH };
+
+      if (canvas.dataset.bound === "1") return;
+      canvas.dataset.bound = "1";
+      const getPos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const start = (ev) => {
+        ev.preventDefault();
+        const st = sigPadStates[canvasId]; if (!st) return;
+        const p = getPos(ev);
+        const c2 = canvas.getContext("2d");
+        st.drawing = true; st.hasInk = true;
+        c2.beginPath(); c2.moveTo(p.x, p.y);
+      };
+      const move = (ev) => {
+        const st = sigPadStates[canvasId]; if (!st || !st.drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        const c2 = canvas.getContext("2d");
+        c2.lineTo(p.x, p.y); c2.stroke();
+      };
+      const end = () => { if (sigPadStates[canvasId]) sigPadStates[canvasId].drawing = false; };
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", end);
+    }
+
+    // --- STAGE 5: QR Code Library Lazy Loader ---
+    function loadQrLib() {
+      if (window.qrcode) return Promise.resolve(window.qrcode);
+      if (qrLibPromise) return qrLibPromise;
+      qrLibPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+        s.onload = () => window.qrcode ? resolve(window.qrcode) : reject(new Error("تعذر تحميل مولّد QR"));
+        s.onerror = () => reject(new Error("إنشاء كود QR يتطلب اتصالاً بالإنترنت"));
+        document.head.appendChild(s);
+      });
+      return qrLibPromise;
+    }
+
+    // --- STAGE 5: Legal Library Form & Filter Pills ---
+    document.querySelectorAll("#libFilterPills .pill").forEach(p => p.addEventListener("click", () => {
+      document.querySelectorAll("#libFilterPills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active"); libFilter = p.dataset.lib; window.app.renderLibraryList();
+    }));
+
+    $("libraryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+      const id = $("libId").value;
+      const data = {
+        title: $("libTitle").value.trim(),
+        category: $("libCategory").value,
+        content: $("libContent").value.trim(),
+        by: currentStaff?.name || "",
+        updatedAt: new Date().toISOString()
+      };
+      if (!data.title || !data.content) return;
+      if (id) {
+        await updateDoc(doc(db, "library", id), data);
+        await logActivity("تعديل", "تحديث مادة بالمكتبة", data.title);
+        showToast("تم تحديث المادة في المكتبة 📚");
+      } else {
+        data.createdAt = new Date().toISOString();
+        await addDoc(collection(db, "library"), data);
+        await logActivity("إضافة", "إضافة للمكتبة القانونية", data.title);
+        showToast("تم الحفظ في المكتبة القانونية 📚");
+      }
+      window.app.resetLibraryForm();
+    });
+
+    const STARTER_LIBRARY_ITEMS = [
+      { category: "دفوع قانونية", title: "الدفع بعدم قبول الدعوى لرفعها بغير الطريق القانوني", content: "ندفع بعدم قبول الدعوى لرفعها بغير الطريق الذي رسمه القانون ولانتفاء الصفة والمصلحة وفقاً لنص المادة (3) من قانون المرافعات المدنية والتجارية." },
+      { category: "دفوع قانونية", title: "الدفع ببطلان إعلان صحيفة الدعوى", content: "ندفع ببطلان صحيفة الدعوى وإعلانها لعدم تمام الإعلان في الموطن القانوني الصحيح للخصم وبالمخالفة لنصوص المواد (10، 11، 19) من قانون المرافعات." },
+      { category: "أحكام نقض ومبادئ", title: "مبدأ نقض مدني — حجية العقود العرفية", content: "المقرر في قضاء محكمة النقض أن العقد العرفي حجة بما ورد فيه على طرفيه وخلفهما العام متى كان موقعاً ممن يُحتج به عليه ولم ينكر توقيعه صراحة وفقاً للمادة (14) من قانون الإثبات." },
+      { category: "أحكام نقض ومبادئ", title: "مبدأ نقض جنائي — بطلان القبض والتفتيش", content: "من المقرر أن بطلان القبض والتفتيش يستتبع بطلان كل دليل مستمد منه، ومن ذلك شهادة من أجراه، عملاً بقاعدة ما بُني على باطل فهو باطل." },
+      { category: "مواد قوانين", title: "مواعيد الطعون الأساسية في القانون المصري", content: "• الاستئناف المدني والأسرة والتجاري: 40 يوماً من تاريخ صدور الحكم.\n• استئناف الأحكام المستعجلة: 15 يوماً.\n• استئناف الجنح والمعارضة في الحكم الغيابي: 10 أيام.\n• الطعن بالنقض والمحكمة الإدارية العليا: 60 يوماً." },
+      { category: "صيغ ومذكرات", title: "خاتمة مذكرة دفاع نموذجية", content: "بناءً عليه، نلتمس من عدالة المحكمة الموقرة القضاء:\nأصلياً: برفض الدعوى (أو ببراءة المتهم مما أُسند إليه).\nواحتياطياً: التصريح باستخراج الشهادات والمستندات المؤيدة للدفاع وإحالة الدعوى للتحقيق.\nمع إلزام الخصم بالمصاريف ومقابل أتعاب المحاماة." }
+    ];
+
         window.app = {
       closeModal(id) {
         const el = $(id);
@@ -3658,22 +4122,480 @@
       },
 
 
+      // --- STAGE 5: Voice Dictation (Arabic Speech-to-Text) ---
+      toggleVoiceDictation(targetInputId, btnEl) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast("المتصفح الحالي لا يدعم الإملاء الصوتي — جرّب متصفح Chrome على الموبايل", true);
+        if (activeVoiceRec) {
+          try { activeVoiceRec.stop(); } catch (_) {}
+          if (activeVoiceBtn === btnEl) return;
+        }
+        const target = $(targetInputId);
+        if (!target) return;
+        const rec = new SR();
+        rec.lang = "ar-EG";
+        rec.continuous = false;
+        rec.interimResults = false;
+        activeVoiceRec = rec;
+        activeVoiceBtn = btnEl;
+        const origHtml = btnEl ? btnEl.innerHTML : "";
+        if (btnEl) { btnEl.classList.add("recording"); btnEl.textContent = "🔴 إيقاف"; }
+        showToast("🎤 تكلّم الآن بالعربية...");
+        rec.onresult = (ev) => {
+          let txt = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) txt += ev.results[i][0].transcript + " ";
+          }
+          txt = txt.trim();
+          if (txt) {
+            target.value = target.value.trim() ? (target.value.trim() + " " + txt) : txt;
+            target.dispatchEvent(new Event("input"));
+            showToast("✅ تم تحويل كلامك إلى نص");
+          }
+        };
+        rec.onerror = (ev) => {
+          if (ev.error === "not-allowed") showToast("يرجى السماح بصلاحية الميكروفون من إعدادات المتصفح", true);
+          else if (ev.error !== "no-speech") showToast("تعذر التقاط الصوت، حاول مرة أخرى", true);
+        };
+        rec.onend = () => {
+          if (btnEl) { btnEl.classList.remove("recording"); btnEl.innerHTML = origHtml || "🎤"; }
+          activeVoiceRec = null; activeVoiceBtn = null;
+        };
+        try { rec.start(); } catch (_) {
+          if (btnEl) { btnEl.classList.remove("recording"); btnEl.innerHTML = origHtml || "🎤"; }
+          activeVoiceRec = null; activeVoiceBtn = null;
+        }
+      },
+
+      // --- STAGE 5: Ready Legal Document Templates ---
+      openTemplatesModal(caseId = "") {
+        const opts = `<option value="">— بدون ربط (بيانات افتراضية) —</option>` +
+          allNonDeletedCases.map(c => `<option value="${esc(c.id)}">قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.clientName)}</option>`).join("");
+        $("tplCaseSelect").innerHTML = opts;
+        if (caseId) $("tplCaseSelect").value = caseId;
+        this.generateTemplateDraft();
+        openModalEl("templatesModal");
+      },
+      generateTemplateDraft() {
+        const type = $("tplTypeSelect").value;
+        const cid = $("tplCaseSelect").value;
+        const c = allNonDeletedCases.find(x => x.id === cid) || {};
+        const cl = allClients.find(x => normPhone(x.phone) === normPhone(c.clientPhone) || (c.clientName && x.name === c.clientName)) || {};
+        const office = officeSettings.officeName || "مكتب المحاماة";
+        const lawyer = officeSettings.lawyerName || "المحامي";
+        const addr = officeSettings.address || ".................";
+        const today = getTodayStr();
+        const client = c.clientName || ".................";
+        const opp = c.opponent || ".................";
+        const court = c.court || ".................";
+        const circuit = c.circuit ? ` (${c.circuit})` : "";
+        const numYr = c.caseNumber ? `${c.caseNumber} لسنة ${c.caseYear}` : ".... لسنة ....";
+        const poa = cl.poa ? `بموجب التوكيل رقم ${cl.poa}` : "بموجب التوكيل الرسمي";
+
+        let txt = "";
+        if (type === "warning") {
+          txt = `إنذار رسمي على يد محضر\n\nإنه في يوم .......... الموافق ${today}\nبناءً على طلب السيد / ${client}، وموطنه المختار ${office} — ${addr}.\n\nأنا ............ محضر محكمة ............ الجزئية قد انتقلت وأعلنت:\nالسيد / ${opp} — المقيم في: ......................\n\nالموضوع:\nينذر الطالب المعلن إليه رسمياً بخصوص: ${c.notes || "........................................"}\nوحيث إن الطالب يطالب المنذر إليه بسرعة الوفاء / التنفيذ خلال مهلة أقصاها ...... أيام من تاريخ استلام هذا الإنذار، وإلا سيضطر الطالب آسفاً لاتخاذ كافة الإجراءات القانونية والقضائية اللازمة مع حفظ كافة حقوقه القانونية والمالية.\n\nبناءً عليه، أنا المحضر سالف الذكر قد سلمت المنذر إليه صورة من هذا الإنذار للعلم بما جاء به ونفاذ مفعوله قانوناً.\nولأجل العلم،،\n\nوكيل المنذر: ${lawyer} (${poa})`;
+        } else if (type === "petition") {
+          txt = `السيد الأستاذ المستشار / رئيس ${court}${circuit}\nتحية طيبة وبعد،،\n\nمقدمه لسيادتكم / ${lawyer} — المحامي، بصفته وكيلاً عن السيد / ${client} (${c.clientRole || "مدعي"}) ${poa}، وموطنه المختار ${office} — ${addr}.\n\nضـــد\nالسيد / ${opp} (مدعى عليه).\n\nالموضوع (دعوى ${c.caseType || "مدني"}):\n١. تتحصل وقائع الدعوى في: ${c.notes || "........................................"}\n٢. وحيث إن حق الطالب ثابت بالمستندات والقانون، وقد تعذر الوصول لحل ودي.\n\nالطلبات:\nيلتمس الطالب من عدالة المحكمة الحكم:\nأولاً: بقبول الدعوى شكلاً.\nثانياً: وفي الموضوع بـ ........................................\nثالثاً: إلزام المدعى عليه بالمصاريف ومقابل أتعاب المحاماة.\n\nوتفضلوا بقبول فائق الاحترام،،\nوكيل الطالب: ${lawyer}\nتحريراً في: ${today}`;
+        } else if (type === "memo") {
+          txt = `محكمة: ${court}${circuit}\nمذكرة بدفاع\n\nمقدمة من السيد / ${client} (${c.clientRole || "مدعي"})\nضد السيد / ${opp}\nفي القضية رقم ${numYr} — جلسة: ${c.nextSession || today}\n\nأولاً — الوقائع:\nتتلخص وقائع الدعوى فيما هو ثابت بالأوراق وملخصه: ${c.notes || "........................................"}\n\nثانياً — الدفوع والدفاع:\n١. ........................................\n٢. ........................................\n\nثالثاً — الطلبات الختامية:\nلما تقدم ولما تراه عدالة المحكمة من أسباب أعدل وأقوم، نصمم على الطلبات الآتية:\nأصلياً: ........................................\nاحتياطياً: ........................................\n\nوكيل الدفاع: ${lawyer} — ${office}`;
+        } else if (type === "cert") {
+          txt = `السيد الأستاذ / رئيس القلم المختص بـ ${court}\nتحية طيبة وبعد،،\n\nمقدمه لسيادتكم / ${lawyer} — المحامي، بصفته وكيلاً عن السيد / ${client} ${poa}.\n\nالرجاء من سيادتكم التكرم بالموافقة على استخراج شهادة رسمية / صورة رسمية من:\n(........................................)\nوذلك في القضية رقم ${numYr} (${c.caseType || ""}) المرفوعة ضد السيد / ${opp}، لحاجتنا إليها في مباشرة الإجراءات القانونية.\n\nولسيادتكم جزيل الشكر والتقدير،،\nمقدمه: ${lawyer} — ${office}\nالتاريخ: ${today}`;
+        } else if (type === "receipt_docs") {
+          txt = `إقرار استلام أصول مستندات\n\nأقر أنا الموقع أدناه السيد / ${client}\nحامل بطاقة رقم قومي: ${cl.nationalId || "........................"}\nبأنني استلمت اليوم الموافق ${today} من ${office} (${lawyer}) أصول المستندات التالية الخاصة بالقضية رقم ${numYr}:\n١. ........................................\n٢. ........................................\n\nوهذا إقرار مني بذلك للاستلام بحالة سليمة وكاملة.\n\nالمقر بما فيه (الموكل): ${client}\nالتوقيع: .......................`;
+        } else {
+          txt = `خطاب تفاوض وتسوية ودية\nالتاريخ: ${today}\n\nالسيد الأستاذ / ${opp}\nتحية طيبة وبعد،،\n\nبصفتنا وكلاء قانونيين عن السيد / ${client} (${office})، نحيط سيادتكم علماً برغبة موكلنا في إنهاء النزاع القائم بشأن: ${c.notes || "........................................"} بالطرق الودية قبل استكمال إجراءات التقاضي.\n\nلذا نرجو التواصل مع مكتبنا خلال (7 أيام) من تاريخه للاتفاق على صيغة تسوية مرضية للطرفين.\n\nمع خالص التقدير،،\n${office}\n${lawyer} ${officeSettings.phone ? "• ت: " + officeSettings.phone : ""}`;
+        }
+        $("tplEditorArea").value = txt;
+      },
+      copyTemplateText() {
+        navigator.clipboard.writeText($("tplEditorArea").value || "");
+        showToast("تم نسخ نص المستند 📋");
+      },
+      sendTemplateWa() {
+        const txt = $("tplEditorArea").value.trim();
+        if (!txt) return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+      },
+      exportTemplatePdf() {
+        const txt = $("tplEditorArea").value.trim();
+        if (!txt) return showToast("النص فارغ", true);
+        const title = $("tplTypeSelect").options[$("tplTypeSelect").selectedIndex]?.text || "مستند قانوني";
+        const html = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <div>${esc(officeSettings.lawyerName)} ${officeSettings.phone ? " • " + esc(officeSettings.phone) : ""} ${officeSettings.address ? " • " + esc(officeSettings.address) : ""}</div>
+          </div>
+          <div style="white-space:pre-wrap;font-size:15px;line-height:2;padding:8px 4px;">${esc(txt)}</div>`;
+        this._openPdfModal(title, html, `template-${getTodayStr()}.pdf`);
+      },
+
+      // --- STAGE 5: Digital Fee Agreement + Touch Signature Pad ---
+      openFeeContractModal(caseId = "") {
+        if (!canEdit()) return showToast("لا تملك صلاحية التعديل", true);
+        const opts = `<option value="">— عقد مستقل (بدون ربط بقضية) —</option>` +
+          allNonDeletedCases.map(c => `<option value="${esc(c.id)}">قضية ${esc(c.caseNumber)}/${esc(c.caseYear)} — ${esc(c.clientName)}</option>`).join("");
+        $("conCaseSelect").innerHTML = opts;
+        $("conDate").value = getTodayStr();
+        if (caseId) {
+          $("conCaseSelect").value = caseId;
+          this.fillContractFromCase(caseId);
+        } else {
+          $("conClientName").value = ""; $("conClientNid").value = ""; $("conClientPhone").value = "";
+          $("conTotalFees").value = 0; $("conPaidFees").value = 0; $("conSubject").value = "";
+        }
+        openModalEl("feeContractModal");
+        setTimeout(() => { initSignaturePad("clientSigCanvas"); initSignaturePad("lawyerSigCanvas"); }, 80);
+      },
+      fillContractFromCase(caseId) {
+        const c = allNonDeletedCases.find(x => x.id === caseId);
+        if (!c) return;
+        const cl = allClients.find(x => normPhone(x.phone) === normPhone(c.clientPhone) || (c.clientName && x.name === c.clientName));
+        $("conClientName").value = c.clientName || "";
+        $("conClientPhone").value = c.clientPhone || "";
+        $("conClientNid").value = cl ? (cl.nationalId || "") : "";
+        $("conTotalFees").value = c.totalFees || 0;
+        $("conPaidFees").value = c.paidFees || 0;
+        $("conSubject").value = `مباشرة القضية رقم ${c.caseNumber}/${c.caseYear} (${c.caseType || ""}) أمام ${c.court}`;
+      },
+      clearSigPad(canvasId) { initSignaturePad(canvasId); },
+      async finalizeSignedContract() {
+        const clientName = $("conClientName").value.trim();
+        const subject = $("conSubject").value.trim();
+        const total = Number($("conTotalFees").value || 0);
+        const paid = Number($("conPaidFees").value || 0);
+        const remain = Math.max(0, total - paid);
+        const dateStr = $("conDate").value || getTodayStr();
+        const nid = $("conClientNid").value.trim();
+        const phone = $("conClientPhone").value.trim();
+        const terms = $("conTerms").value.trim();
+        if (!clientName || !subject) return showToast("أدخل اسم الموكل وموضوع التعاقد أولاً", true);
+
+        const cSig = $("clientSigCanvas").toDataURL("image/png");
+        const lSig = $("lawyerSigCanvas").toDataURL("image/png");
+        const cHas = sigPadStates["clientSigCanvas"]?.hasInk;
+        const lHas = sigPadStates["lawyerSigCanvas"]?.hasInk;
+
+        const html = `
+          <div style="border:2px solid #000;border-radius:10px;padding:18px;">
+            <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+              <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+              <div>${esc(officeSettings.lawyerName)} ${officeSettings.phone ? " • " + esc(officeSettings.phone) : ""} ${officeSettings.address ? " • " + esc(officeSettings.address) : ""}</div>
+              <h2 style="margin:8px 0 0;">عقد اتفاق أتعاب محاماة</h2>
+            </div>
+            <div class="print-box">
+              إنه في يوم الموافق <b>${esc(dateStr)}</b>، تم الاتفاق والتعاقد بين كل من:<br>
+              <b>أولاً (الطرف الأول — المحامي):</b> ${esc(officeSettings.lawyerName || officeSettings.officeName)}<br>
+              <b>ثانياً (الطرف الثاني — الموكل):</b> أ/ ${esc(clientName)} ${nid ? `• رقم قومي: ${esc(nid)}` : ""} ${phone ? `• موبايل: ${esc(phone)}` : ""}
+            </div>
+            <div class="print-box">
+              <b>موضوع التعاقد:</b> ${esc(subject)}<br>
+              <b>إجمالي الأتعاب المتفق عليها:</b> ${formatMoney(total)} ج.م &nbsp;|&nbsp;
+              <b>المقدم المسدّد:</b> ${formatMoney(paid)} ج.م &nbsp;|&nbsp;
+              <b>المتبقي:</b> ${formatMoney(remain)} ج.م
+            </div>
+            <div class="print-box" style="white-space:pre-wrap;"><b>شروط وبنود الاتفاق:</b><br>${esc(terms)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;text-align:center;">
+              <div class="print-box" style="margin:0;">
+                <b>توقيع الطرف الثاني (الموكل)</b><br>
+                ${cHas ? `<img src="${cSig}" style="height:85px;margin-top:6px;border-bottom:1px solid #999;" />` : `<div style="height:85px;line-height:85px;color:#777;">...................</div>`}
+              </div>
+              <div class="print-box" style="margin:0;">
+                <b>توقيع الطرف الأول (المحامي)</b><br>
+                ${lHas ? `<img src="${lSig}" style="height:85px;margin-top:6px;border-bottom:1px solid #999;" />` : `<div style="height:85px;line-height:85px;color:#777;">...................</div>`}
+              </div>
+            </div>
+          </div>`;
+
+        const cid = $("conCaseSelect").value;
+        if (cid && canEdit()) {
+          const c = allNonDeletedCases.find(x => x.id === cid);
+          try {
+            const recCanvas = document.createElement("canvas");
+            recCanvas.width = 720; recCanvas.height = 420;
+            const ctx = recCanvas.getContext("2d");
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 720, 420);
+            ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(10, 10, 700, 400);
+            ctx.fillStyle = "#000"; ctx.textAlign = "right"; ctx.direction = "rtl";
+            ctx.font = "bold 22px Cairo, Arial, sans-serif";
+            ctx.fillText(`عقد أتعاب موقّع — ${officeSettings.officeName}`, 690, 50);
+            ctx.font = "16px Cairo, Arial, sans-serif";
+            ctx.fillText(`التاريخ: ${dateStr}  |  الموكل: ${clientName}`, 690, 90);
+            ctx.fillText(`الموضوع: ${subject.slice(0, 65)}`, 690, 125);
+            ctx.fillText(`الإجمالي: ${formatMoney(total)} ج.م  |  المدفوع: ${formatMoney(paid)} ج.م  |  المتبقي: ${formatMoney(remain)} ج.م`, 690, 160);
+            ctx.fillText("توقيع الموكل:", 690, 215);
+            ctx.fillText("توقيع المحامي:", 330, 215);
+            ctx.drawImage($("clientSigCanvas"), 380, 230, 300, 140);
+            ctx.drawImage($("lawyerSigCanvas"), 30, 230, 300, 140);
+            const snapUrl = recCanvas.toDataURL("image/jpeg", 0.78);
+            await addDoc(collection(db, "attachments"), {
+              caseId: cid,
+              caseLabel: c ? `قضية ${c.caseNumber}/${c.caseYear}` : "",
+              clientName: clientName,
+              clientAuthEmail: c ? (c.clientAuthEmail || toClientAuthEmail(c.clientPhone)) : "",
+              title: `عقد أتعاب موقّع (${dateStr})`,
+              category: "عقد أتعاب موقّع",
+              dataUrl: snapUrl,
+              sizeKb: Math.round((snapUrl.length * 3) / 4 / 1024),
+              uploadedBy: "staff",
+              uploaderName: currentStaff?.name || "محامي",
+              status: "approved",
+              visibleToClient: true,
+              deleted: false,
+              createdAt: new Date().toISOString()
+            });
+            await logActivity("أتعاب", "حفظ عقد أتعاب موقّع", `${clientName} (${formatMoney(total)} ج.م)`);
+          } catch (_) {}
+        }
+
+        this.closeModal("feeContractModal");
+        this._openPdfModal(`عقد أتعاب: ${clientName}`, html, `fee-contract-${dateStr}.pdf`, phone);
+        showToast("✅ تم تجهيز العقد الموقّع وحفظه");
+      },
+
+      // --- STAGE 5: Temporary Colleague Delegation ---
+      openDelegationModal(caseId) {
+        const c = allNonDeletedCases.find(x => x.id === caseId); if (!c) return;
+        $("delCaseId").value = caseId;
+        $("delCaseLabel").textContent = `قضية ${c.caseNumber}/${c.caseYear} — ${c.court} ${c.nextSession ? "• جلسة " + c.nextSession : ""}`;
+        $("delColleagueName").value = "";
+        $("delInstructions").value = "";
+        $("delGeneratedBox").style.display = "none";
+        openModalEl("delegationModal");
+      },
+      _buildDelegationPayload() {
+        const id = $("delCaseId").value;
+        const c = allNonDeletedCases.find(x => x.id === id); if (!c) return null;
+        const hrs = Number($("delDurationHours").value || 48);
+        const exp = Date.now() + hrs * 3600 * 1000;
+        const payload = {
+          office: officeSettings.officeName,
+          officePhone: officeSettings.phone || "",
+          officeWa: officeSettings.whatsapp || officeSettings.phone || "",
+          colleague: $("delColleagueName").value.trim(),
+          caseNum: c.caseNumber || "",
+          caseYear: c.caseYear || "",
+          degree: c.litigationDegree || "أول درجة",
+          type: c.caseType || "",
+          court: c.court || "",
+          circuit: c.circuit || "",
+          session: c.nextSession || "",
+          time: c.sessionTime || "",
+          client: c.clientName || "",
+          role: c.clientRole || "موكل",
+          opponent: c.opponent || "—",
+          inst: $("delInstructions").value.trim() || "حضور الجلسة وإثبات الحضور وموافاتنا بالقرار.",
+          lastReports: (c.reports || []).slice(-3).map(r => ({ date: r.date || "", text: String(r.text || "").slice(0, 160) })),
+          exp
+        };
+        const url = `${location.origin + location.pathname}?delegate=${b64EncodeUnicode(JSON.stringify(payload))}`;
+        return { payload, url, hrs };
+      },
+      copyDelegationLink() {
+        const built = this._buildDelegationPayload(); if (!built) return;
+        $("delGeneratedBox").textContent = built.url;
+        $("delGeneratedBox").style.display = "block";
+        navigator.clipboard.writeText(built.url);
+        showToast(`🔗 تم نسخ رابط الإنابة المؤقت (صالح ${built.hrs} ساعة)`);
+      },
+      shareDelegationWa() {
+        const built = this._buildDelegationPayload(); if (!built) return;
+        const p = built.payload;
+        $("delGeneratedBox").textContent = built.url;
+        $("delGeneratedBox").style.display = "block";
+        const msg = `🤝 *طلب إنابة حضور جلسة — ${p.office}*\n${p.colleague ? "الأستاذ الزميل / " + p.colleague + "\n" : ""}📂 قضية رقم: ${p.caseNum}/${p.caseYear} (${p.degree})\n🏛️ المحكمة: ${p.court} ${p.circuit ? "— " + p.circuit : ""}\n📅 الجلسة: ${p.session || "—"} ${p.time ? "• الساعة " + p.time : ""}\n🎯 المطلوب: ${p.inst}\n\n🔗 *ملف الإنابة المؤقت (صالح ${built.hrs} ساعة):*\n${built.url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      },
+      exportDelegationPdf() {
+        const built = this._buildDelegationPayload(); if (!built) return;
+        const p = built.payload;
+        const html = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(p.office)}</h1>
+            <h3>بطاقة إنابة حضور جلسة ${p.colleague ? "— للأستاذ / " + esc(p.colleague) : ""}</h3>
+          </div>
+          <div class="print-box">
+            <b>رقم القضية:</b> ${esc(p.caseNum)}/${esc(p.caseYear)} (${esc(p.degree)}) | <b>النوع:</b> ${esc(p.type)}<br>
+            <b>المحكمة:</b> ${esc(p.court)} ${p.circuit ? "— " + esc(p.circuit) : ""} | <b>الجلسة:</b> ${esc(p.session || "—")} ${p.time ? "(" + esc(p.time) + ")" : ""}<br>
+            <b>الموكل:</b> ${esc(p.client)} (${esc(p.role)}) | <b>الخصم:</b> ${esc(p.opponent)}
+          </div>
+          <div class="print-box"><b>🎯 المطلوب تنفيذه في الجلسة:</b><br>${esc(p.inst)}</div>
+          ${p.lastReports.length ? `<div class="print-box"><b>📜 آخر القرارات:</b>${p.lastReports.map(r => `<p><b>[${esc(r.date)}]</b> ${esc(r.text)}</p>`).join("")}</div>` : ""}`;
+        this._openPdfModal(`بطاقة إنابة ${p.caseNum}/${p.caseYear}`, html, `delegation-${p.caseNum}-${p.caseYear}.pdf`);
+      },
+
+      // --- STAGE 5: Case Folder Printable QR Code ---
+      async openQrModal(caseId) {
+        const c = allNonDeletedCases.find(x => x.id === caseId); if (!c) return;
+        pendingQrCaseId = caseId;
+        const caseUrl = `${location.origin + location.pathname}?case=${encodeURIComponent(caseId)}`;
+        $("qrLabelPreview").innerHTML = `<div class="helper-hint" style="text-align:center;padding:20px;">⏳ جاري توليد كود QR...</div>`;
+        openModalEl("qrModal");
+        try {
+          const qrFn = await loadQrLib();
+          const qr = qrFn(0, "M");
+          qr.addData(caseUrl);
+          qr.make();
+          const qrImgTag = qr.createImgTag(6, 8);
+          const labelHtml = `
+            <div class="qr-label-card" style="border:2px solid #000;border-radius:12px;padding:16px;text-align:center;max-width:420px;margin:0 auto;background:#fff;color:#000;">
+              <div style="font-weight:900;font-size:16px;margin-bottom:4px;">⚖️ ${esc(officeSettings.officeName)}</div>
+              <div style="font-size:18px;font-weight:900;border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;margin:6px 0;">
+                قضية رقم ${esc(c.caseNumber)} / ${esc(c.caseYear)} — ${esc(c.litigationDegree || "أول درجة")}
+              </div>
+              <div class="qr-box" style="margin:8px auto;">${qrImgTag}</div>
+              <div style="font-size:13px;line-height:1.7;text-align:right;margin-top:8px;">
+                <b>الموكل:</b> ${esc(c.clientName)}<br>
+                <b>الخصم:</b> ${esc(c.opponent || "—")}<br>
+                <b>المحكمة:</b> ${esc(c.court)} ${c.circuit ? "(" + esc(c.circuit) + ")" : ""}
+                ${c.archiveRef ? `<br><b>مكان الأرشيف:</b> ${esc(c.archiveRef)}` : ""}
+              </div>
+              <div style="font-size:11px;color:#444;margin-top:6px;">امسح الكود لفتح ملف القضية مباشرة</div>
+            </div>`;
+          currentQrHtml = labelHtml;
+          $("qrLabelPreview").innerHTML = labelHtml;
+        } catch (err) {
+          currentQrHtml = "";
+          $("qrLabelPreview").innerHTML = `<div class="alert-box danger show">⚠️ ${esc(err.message)}</div>`;
+        }
+      },
+      exportQrLabelPdf() {
+        if (!currentQrHtml) return showToast("لم يتم تجهيز كود QR بعد", true);
+        const c = allNonDeletedCases.find(x => x.id === pendingQrCaseId);
+        this._openPdfModal(`ملصق QR قضية ${c ? c.caseNumber + "/" + c.caseYear : ""}`, currentQrHtml, `qr-${c ? c.caseNumber + "-" + c.caseYear : getTodayStr()}.pdf`);
+      },
+      copyCaseDirectLink() {
+        if (!pendingQrCaseId) return;
+        const url = `${location.origin + location.pathname}?case=${encodeURIComponent(pendingQrCaseId)}`;
+        navigator.clipboard.writeText(url);
+        showToast("تم نسخ الرابط المباشر للقضية 🔗");
+      },
+
+      // --- STAGE 5: Office Legal Library ---
+      openLibraryModal() {
+        this.resetLibraryForm();
+        this.renderLibraryList();
+        openModalEl("libraryModal");
+      },
+      resetLibraryForm() {
+        $("libraryForm")?.reset();
+        if ($("libId")) $("libId").value = "";
+        if ($("libFormHeading")) $("libFormHeading").textContent = "➕ إضافة مبدأ / دفع / صيغة للمكتبة";
+      },
+      renderLibraryList() {
+        const box = $("libraryListContainer"); if (!box) return;
+        const q = ($("libSearchInput")?.value || "").trim().toLowerCase();
+        const list = allLibrary.filter(item => {
+          const matchCat = libFilter === "all" || item.category === libFilter;
+          const matchQ = !q || `${item.title} ${item.content} ${item.category}`.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        if (!list.length) {
+          box.innerHTML = `<div class="empty-state">المكتبة فارغة في هذا القسم — اضغط «✨ تحميل باقة مبادئ مصرية» للبدء فوراً أو أضف مادتك الأولى.</div>`;
+          return;
+        }
+        box.innerHTML = list.map(item => `
+          <div class="staff-row">
+            <div class="staff-row-top">
+              <b>${esc(item.title)}</b>
+              <span class="badge badge-blue">${esc(item.category || "عام")}</span>
+            </div>
+            <div class="notes-box" style="margin-top:6px;">${esc(item.content)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="app.copyLibraryItem('${esc(item.id)}')">📋 نسخ</button>
+              <button class="btn btn-primary btn-sm" onclick="app.exportLibraryItemPdf('${esc(item.id)}')">📄 PDF</button>
+              ${canEdit() ? `<button class="btn btn-secondary btn-sm" onclick="app.editLibraryItem('${esc(item.id)}')">✏️</button>` : ""}
+              ${canAdmin() ? `<button class="btn btn-red btn-sm" onclick="app.deleteLibraryItem('${esc(item.id)}')">🗑️</button>` : ""}
+            </div>
+          </div>`).join("");
+      },
+      editLibraryItem(id) {
+        const it = allLibrary.find(x => x.id === id); if (!it) return;
+        $("libId").value = it.id;
+        $("libTitle").value = it.title || "";
+        $("libCategory").value = it.category || "أحكام نقض ومبادئ";
+        $("libContent").value = it.content || "";
+        $("libFormHeading").textContent = "✏️ تعديل مادة في المكتبة";
+        $("libraryModal").querySelector(".modal").scrollTop = 0;
+      },
+      copyLibraryItem(id) {
+        const it = allLibrary.find(x => x.id === id); if (!it) return;
+        navigator.clipboard.writeText(`${it.title}\n\n${it.content}`);
+        showToast("تم نسخ النص من المكتبة 📋");
+      },
+      exportLibraryItemPdf(id) {
+        const it = allLibrary.find(x => x.id === id); if (!it) return;
+        const html = `
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;">⚖️ ${esc(officeSettings.officeName)}</h1>
+            <h3>${esc(it.title)} (${esc(it.category || "")})</h3>
+          </div>
+          <div class="print-box" style="white-space:pre-wrap;font-size:15px;line-height:1.95;">${esc(it.content)}</div>`;
+        this._openPdfModal(it.title, html, `library-${getTodayStr()}.pdf`);
+      },
+      async deleteLibraryItem(id) {
+        if (!canAdmin() || !confirm("حذف هذه المادة من المكتبة؟")) return;
+        await deleteDoc(doc(db, "library", id));
+        showToast("تم الحذف من المكتبة");
+      },
+      async seedStarterLibrary() {
+        if (!canEdit()) return;
+        const existingTitles = new Set(allLibrary.map(x => x.title));
+        let added = 0;
+        for (const item of STARTER_LIBRARY_ITEMS) {
+          if (!existingTitles.has(item.title)) {
+            await addDoc(collection(db, "library"), { ...item, by: currentStaff?.name || "النظام", createdAt: new Date().toISOString() });
+            added++;
+          }
+        }
+        showToast(added ? `✨ تمت إضافة ${added} مبادئ ودفوع مصرية جاهزة للمكتبة` : "الباقة الجاهزة مضافة بالفعل في مكتبتك ✅");
+      },
+
       // --- Stage 4: Documents & Scanner Public Methods ---
-      openUploadDocModal(caseId, mode = "staff") {
+      openUploadDocModal(caseId, mode = "staff", autoGps = false) {
         $("uploadDocForm").reset();
         $("docCaseId").value = caseId;
         $("docUploaderMode").value = mode;
         preparedDocDataUrl = ""; preparedDocSizeKb = 0; lastDocRawFile = null;
+        preparedGps = { lat: null, lng: null, text: "" };
         $("docPreviewImg").classList.remove("show");
         $("docPreviewImg").src = "";
         $("docPreviewMeta").textContent = "";
-        $("docScanFilter").checked = true;
+        $("docScanFilter").checked = !autoGps;
+        $("docGpsStamp").checked = !!autoGps;
+        $("docGpsWrap").style.display = autoGps ? "block" : "none";
+        $("docGpsLocationText").value = "";
+        if (autoGps) {
+          $("docCategory").value = "معاينة ميدانية";
+          this.captureDocGps();
+        }
         $("docVisibleToClient").checked = true;
         $("docVisibleRow").style.display = mode === "staff" ? "flex" : "none";
-        $("uploadDocTitle").textContent = mode === "client" ? "📤 إرسال مستند للمكتب" : "📷 مسح ضوئي / رفع مستند للقضية";
+        $("uploadDocTitle").textContent = mode === "client" ? "📤 إرسال مستند للمكتب" : (autoGps ? "📍 صورة معاينة مختومة بالتاريخ والموقع" : "📷 مسح ضوئي / رفع مستند للقضية");
         const c = (mode === "client" ? allCases : allNonDeletedCases).find(x => x.id === caseId);
         $("docCaseLabel").textContent = c ? `قضية ${c.caseNumber}/${c.caseYear} — ${c.clientName}` : "";
         openModalEl("uploadDocModal");
+      },
+      captureDocGps() {
+        if (!navigator.geolocation) {
+          $("docGpsHint").textContent = "⚠️ الجهاز لا يدعم GPS — يمكنك كتابة اسم المكان يدوياً بالأعلى.";
+          return;
+        }
+        $("docGpsHint").textContent = "⏳ جاري تحديد موقعك الجغرافي بدقة...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(5);
+            const lng = pos.coords.longitude.toFixed(5);
+            preparedGps = { lat, lng, text: `${lat}, ${lng}` };
+            $("docGpsLocationText").value = `GPS: ${lat}, ${lng}`;
+            $("docGpsHint").textContent = `✅ تم التقاط الموقع بنجاح (دقة ±${Math.round(pos.coords.accuracy)} متر)`;
+            refreshDocPreview();
+          },
+          () => {
+            $("docGpsHint").textContent = "⚠️ تعذر التقاط GPS تلقائياً (فعّل الموقع أو اكتب اسم المكان يدوياً بالأعلى).";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
       },
       openViewDoc(attId) {
         const a = allAttachments.find(x => x.id === attId); if (!a) return;
@@ -3683,7 +4605,8 @@
         const isStaff = !!currentStaff;
         $("viewDocActions").innerHTML = `
           <a class="btn btn-primary btn-sm" href="${a.dataUrl}" download="${esc((a.title||'document').replace(/\s+/g,'_'))}.jpg">📥 تحميل الصورة</a>
-          <button class="btn btn-secondary btn-sm" onclick="app.printAttachment('${esc(a.id)}')">🖨️ طباعة</button>
+          <button class="btn btn-secondary btn-sm" onclick="app.printAttachment('${esc(a.id)}')">📄 PDF</button>
+          ${a.gpsLat && a.gpsLng ? `<a class="btn btn-green btn-sm" target="_blank" href="https://maps.google.com/?q=${a.gpsLat},${a.gpsLng}">🗺️ فتح الموقع على الخريطة</a>` : ''}
           ${isStaff && canEdit() && a.status === "pending" ? `<button class="btn btn-green btn-sm" onclick="app.reviewAttachment('${esc(a.id)}', 'approved');app.closeModal('viewDocModal')">✅ اعتماد وإضافة للملف</button>` : ''}
           ${isStaff && canEdit() ? `<button class="btn btn-blue btn-sm" onclick="app.toggleAttachmentClientVis('${esc(a.id)}', ${a.visibleToClient === false})">${a.visibleToClient === false ? '👁️ إظهار للموكل' : '🙈 إخفاء عن الموكل'}</button>` : ''}
         `;
@@ -4367,6 +5290,10 @@ ${lines}`;
             const { id, ...rest } = item;
             id ? await setDoc(doc(db, "estimates", id), rest, { merge: true }) : await addDoc(collection(db, "estimates"), rest);
           }
+          for (const item of (data.library || [])) {
+            const { id, ...rest } = item;
+            id ? await setDoc(doc(db, "library", id), rest, { merge: true }) : await addDoc(collection(db, "library"), rest);
+          }
           for (const item of (data.attachments || [])) {
             const { id, ...rest } = item;
             if (typeof rest.deleted !== "boolean") rest.deleted = false;
@@ -4970,7 +5897,7 @@ ${lines}`;
             return `<div class="setting-block">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
                 <h4 style="margin:0;">📎 مستندات وصور القضية (${cAtts.length}) ${pendCount ? `<span class="badge badge-warn">${pendCount} بانتظار المراجعة</span>` : ''}</h4>
-                ${isEd ? `<button class="btn btn-primary btn-sm" onclick="app.openUploadDocModal('${id}', 'staff')">📷 مسح / رفع مستند</button>` : ''}
+                ${isEd ? `<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="app.openUploadDocModal('${id}', 'staff', false)">📷 مسح / رفع</button><button class="btn btn-blue btn-sm" onclick="app.openUploadDocModal('${id}', 'staff', true)">📍 معاينة GPS</button></div>` : ''}
               </div>
               ${cAtts.length ? `<div class="att-grid">${cAtts.map(a => `
                 <div class="att-card" style="${a.status==='pending'?'border-color:var(--warn);':''}">
@@ -4984,11 +5911,15 @@ ${lines}`;
                 </div>`).join("")}</div>` : `<div class="helper-hint">لا توجد مستندات مرفوعة لهذه القضية بعد — اضغط «📷 مسح / رفع مستند».</div>`}
             </div>`;
           })()}
-          <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
+          <div class="setting-block"><h4>📜 سجل التقارير (${reports.length})</h4>${isEd ? `<div class="input-row" style="margin-bottom:10px;"><input type="text" id="quickReportInput" placeholder="اكتب تحديث سريع يظهر للعميل..." /><button type="button" class="btn btn-secondary btn-sm" onclick="app.toggleVoiceDictation('quickReportInput', this)" title="إملاء صوتي">🎤</button><button class="btn btn-primary btn-sm" onclick="app.addQuickReport('${id}')">نشر</button></div>` : ''}${reports.map(r=>`<div class="timeline-item"><div class="timeline-date">📅 ${esc(r.date)} ${r.by ? '• ' + esc(r.by) : ''}</div><div class="timeline-text">${esc(r.text)}</div></div>`).join("")}</div>
           <div class="card-actions">
             <button class="btn btn-primary btn-sm" onclick="app.printCaseReport('${id}')">📄 إنشاء PDF</button>
             ${c.nextSession?`<button class="btn btn-blue btn-sm" onclick="app.addToPhoneCalendar('${id}')">📅 للتقويم</button>`:''}
             ${c.clientPhone?`<button class="btn btn-green btn-sm" onclick="app.sendCaseWhatsApp('${id}')">💬 واتساب</button>`:''}
+            <button class="btn btn-secondary btn-sm" onclick="app.openTemplatesModal('${id}')">📄 قوالب</button>
+            ${isEd?`<button class="btn btn-secondary btn-sm" onclick="app.openFeeContractModal('${id}')">✍️ عقد أتعاب</button>`:''}
+            <button class="btn btn-blue btn-sm" onclick="app.openDelegationModal('${id}')">🤝 إنابة زميل</button>
+            <button class="btn btn-secondary btn-sm" onclick="app.openQrModal('${id}')">📱 QR للملف</button>
             ${isEd?`<button class="btn btn-warn btn-sm" onclick="app.toggleArchiveCase('${id}')">${c.archived ? '📤 إخراج من الأرشيف' : '📦 نقل للأرشيف'}</button>`:''}
           </div>`;
         if (!silentRefresh) openModalEl("caseDetailsModal");
